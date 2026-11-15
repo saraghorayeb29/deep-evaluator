@@ -48,3 +48,7 @@ Six tests skip without the pinned FastChat and Agent-as-a-Judge checkouts, an ar
 ## Benchmark data
 
 No benchmark data is in this repository. The AppWorld authors ask that their tasks and API documentation stay out of plain text online, so every file derived from them is left out. To use the human review package on AppWorld runs, generate `tool_descriptions.json` from your own AppWorld installation with `experiments/human_review/extract_tool_descriptions.py`.
+
+## License
+
+MIT. See [`LICENSE`](LICENSE).
