@@ -1,0 +1,62 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "attribution",
+  "attributed_files",
+  "attributed_change",
+  "causal_strength",
+  "verification_performed",
+  "evidence_cited",
+  "verdict_after_code_attribution",
+  "verdict_change_reason"
+ ],
+ "properties": {
+  "attribution": {
+   "type": "string",
+   "enum": [
+    "supported_connection",
+    "no_supported_connection",
+    "insufficient_evidence"
+   ]
+  },
+  "attributed_files": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "attributed_change": {
+   "type": "string"
+  },
+  "causal_strength": {
+   "type": "string",
+   "enum": [
+    "single_change_causal",
+    "plausible_mechanism",
+    "none"
+   ]
+  },
+  "verification_performed": {
+   "type": "string"
+  },
+  "evidence_cited": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "verdict_after_code_attribution": {
+   "type": "string",
+   "enum": [
+    "unchanged",
+    "1_better",
+    "2_better",
+    "no_clear_difference"
+   ]
+  },
+  "verdict_change_reason": {
+   "type": "string"
+  }
+ }
+}

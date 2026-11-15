@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "deep-evaluator-experiments"
+version = "0.0.0"
+description = "Deep Evaluator paper experiment code (packaged so the test suite runs from a clean clone)."
+requires-python = ">=3.11"
+dependencies = ["numpy", "tqdm"]
+
+[tool.setuptools]
+# The experiment code is a single importable package rooted at experiments/.
+packages = [
+    "experiments",
+    "experiments.adapters",
+    "experiments.adapters.asi_bench",
+    "experiments.adapters.autoresearch_eval",
+    "experiments.baselines",
+    "experiments.baselines.agent_as_a_judge",
+    "experiments.evaluator",
+    "experiments.human_review",
+    "experiments.trace_collection",
+]

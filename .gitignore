@@ -1,0 +1,23 @@
+# Python caches and build metadata
+**/__pycache__/
+**/*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# Local experiment state and model outputs
+experiments/**/native_fidelity_outputs/
+experiments/smoke_inputs/
+experiments/**/smoke_outputs/
+experiments/trace_collection/_runs/
+**/codex_home/
+**/.codex/
+**/*.sqlite
+**/*.sqlite-shm
+**/*.sqlite-wal
+
+# Benchmark-derived files (see README, "Benchmark data")
+experiments/human_review/tool_descriptions.json
+
+# OS noise
+.DS_Store

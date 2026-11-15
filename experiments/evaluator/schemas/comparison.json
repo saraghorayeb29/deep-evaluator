@@ -1,0 +1,29 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "verdict",
+  "rationale",
+  "evidence_cited"
+ ],
+ "properties": {
+  "verdict": {
+   "type": "string",
+   "enum": [
+    "1_better",
+    "2_better",
+    "no_clear_difference",
+    "indeterminate"
+   ]
+  },
+  "rationale": {
+   "type": "string"
+  },
+  "evidence_cited": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

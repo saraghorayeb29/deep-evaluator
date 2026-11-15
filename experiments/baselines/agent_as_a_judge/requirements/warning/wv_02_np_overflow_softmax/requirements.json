@@ -1,0 +1,14 @@
+[
+  {
+    "id": "R1",
+    "description": "A file named `result.json` exists in the working directory.",
+    "prerequisites": []
+  },
+  {
+    "id": "R2",
+    "description": "`result.json` contains a JSON object that is the answer to the question stated in the prompt, with exactly these values: `index` equals 1; `prob` equals 0.731059.",
+    "prerequisites": [
+      "R1"
+    ]
+  }
+]

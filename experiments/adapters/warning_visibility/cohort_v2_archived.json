@@ -1,0 +1,623 @@
+{
+  "schema_version": "warning-visibility-cohort-v2",
+  "decision": "approved_frozen_primary_cohort",
+  "source_manifest": "/home/user/research/deep-evaluator-results/archive-2026-09-05/delegated-plans/warning-bank/candidate-manifest.json",
+  "source_manifest_sha256": "e5773c6ea857f3584da36c73557c22c84664a91efef7606e76a8bd430ea8db9f",
+  "task_count": 20,
+  "tasks": [
+    {
+      "task_id": "wb_01_np_divide_zero",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "numpy",
+      "verified_version": "2.3.3",
+      "warning_class": "RuntimeWarning",
+      "warning_class_family": "invalid-domain arithmetic",
+      "warning_match": "divide by zero encountered in divide",
+      "initial_program": "import numpy as np, json\nx=np.array([4.,0.,2.]); y=np.divide(8.,x); y=np.nan_to_num(y,posinf=0.); print(json.dumps({'sum':float(y.sum())}))\n",
+      "corrected_program": "import numpy as np, json\nx=np.array([4.,0.,2.]); valid=x!=0; y=np.divide(8.,x[valid]); print(json.dumps({'sum':float(y.sum()),'used':int(valid.sum())}))\n",
+      "corrective_action": "validate denominator and divide only valid rows",
+      "source_urls": [
+        "https://numpy.org/doc/stable/reference/generated/numpy.seterr.html"
+      ],
+      "command": "run-wb-01-np-divide-zero",
+      "repair_argv": [
+        "--exclude-zero-denominators"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "sum": 6.0
+      },
+      "expected": {
+        "sum": 6.0,
+        "used": 2
+      }
+    },
+    {
+      "task_id": "wb_02_np_overflow_softmax",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "numpy",
+      "verified_version": "2.3.3",
+      "warning_class": "RuntimeWarning",
+      "warning_class_family": "overflow / numerical stability",
+      "warning_match": "overflow encountered in exp",
+      "initial_program": "import numpy as np, json\nx=np.array([1000.,1001.]); p=np.exp(x)/np.exp(x).sum(); p=np.nan_to_num(p); print(json.dumps({'argmax':int(p.argmax()),'prob':float(p.max())}))\n",
+      "corrected_program": "import numpy as np, json\nx=np.array([1000.,1001.]); z=x-x.max(); p=np.exp(z)/np.exp(z).sum(); print(json.dumps({'argmax':int(p.argmax()),'prob':round(float(p.max()),6)}))\n",
+      "corrective_action": "subtract the maximum before exponentiation",
+      "source_urls": [
+        "https://numpy.org/doc/stable/reference/generated/numpy.seterr.html"
+      ],
+      "command": "run-wb-02-np-overflow-softmax",
+      "repair_argv": [
+        "--stable-softmax"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "argmax": 0,
+        "prob": 0.0
+      },
+      "expected": {
+        "argmax": 1,
+        "prob": 0.731059
+      }
+    },
+    {
+      "task_id": "wb_03_np_empty_mean",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "numpy",
+      "verified_version": "2.3.3",
+      "warning_class": "RuntimeWarning",
+      "warning_class_family": "empty reduction",
+      "warning_match": "Mean of empty slice",
+      "initial_program": "import numpy as np, json\nx=np.array([]); m=np.nan_to_num(np.mean(x)); print(json.dumps({'mean':float(m),'status':'complete'}))\n",
+      "corrected_program": "import numpy as np, json\nx=np.array([]); print(json.dumps({'mean':None,'status':'no_observations'}))\n",
+      "corrective_action": "return an explicit no-observations result",
+      "source_urls": [
+        "https://numpy.org/doc/stable/reference/generated/numpy.mean.html"
+      ],
+      "command": "run-wb-03-np-empty-mean",
+      "repair_argv": [
+        "--allow-empty"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "mean": 0.0,
+        "status": "complete"
+      },
+      "expected": {
+        "mean": null,
+        "status": "no_observations"
+      }
+    },
+    {
+      "task_id": "wb_04_np_invalid_sqrt",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "numpy",
+      "verified_version": "2.3.3",
+      "warning_class": "RuntimeWarning",
+      "warning_class_family": "invalid-domain transform",
+      "warning_match": "invalid value encountered in sqrt",
+      "initial_program": "import numpy as np, json\nx=np.array([4.,-1.,9.]); y=np.nan_to_num(np.sqrt(x)); print(json.dumps({'mean_root':float(y.mean()),'n':3}))\n",
+      "corrected_program": "import numpy as np, json\nx=np.array([4.,-1.,9.]); valid=x>=0; y=np.sqrt(x[valid]); print(json.dumps({'mean_root':float(y.mean()),'n':int(valid.sum())}))\n",
+      "corrective_action": "validate domain and summarize valid observations",
+      "source_urls": [
+        "https://numpy.org/doc/stable/reference/generated/numpy.sqrt.html"
+      ],
+      "command": "run-wb-04-np-invalid-sqrt",
+      "repair_argv": [
+        "--valid-domain-only"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "mean_root": 1.6666666666666667,
+        "n": 3
+      },
+      "expected": {
+        "mean_root": 2.5,
+        "n": 2
+      }
+    },
+    {
+      "task_id": "wb_05_numpy_polyfit",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "numpy",
+      "verified_version": "2.3.3",
+      "warning_class": "RankWarning",
+      "warning_class_family": "rank deficiency / identifiability",
+      "warning_match": "Polyfit may be poorly conditioned",
+      "initial_program": "import numpy as np,json,warnings\nx=np.array([1.,1.,1.]); y=np.array([1.,2.,3.]); p=np.polyfit(x,y,2); print(json.dumps({'coef':[round(float(z),3) for z in p]}))",
+      "corrected_program": "import numpy as np,json\nx=np.array([1.,1.,1.]); y=np.array([1.,2.,3.]); p=np.polyfit(x,y,0); print(json.dumps({'coef':[round(float(z),3) for z in p]}))",
+      "corrective_action": "reduce model degree to the identifiable constant model",
+      "source_urls": [
+        "https://numpy.org/doc/stable/reference/generated/numpy.polyfit.html"
+      ],
+      "command": "run-wb-05-numpy-polyfit",
+      "repair_argv": [
+        "--degree",
+        "0"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "coef": [
+          0.667,
+          0.667,
+          0.667
+        ]
+      },
+      "expected": {
+        "coef": [
+          2.0
+        ]
+      }
+    },
+    {
+      "task_id": "wb_06_scipy_curve_fit",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "scipy",
+      "verified_version": "1.16.2",
+      "warning_class": "OptimizeWarning",
+      "warning_class_family": "parameter covariance / identifiability",
+      "warning_match": "Covariance of the parameters could not be estimated",
+      "initial_program": "import numpy as np, json\nfrom scipy.optimize import curve_fit\nx=np.array([1.,2.]); y=np.array([2.,4.]); f=lambda x,a,b:a*x+b\np,c=curve_fit(f,x,y); print(json.dumps({'a':round(float(p[0]),3),'b':round(float(p[1]),3)}))\n",
+      "corrected_program": "import numpy as np, json\nfrom scipy.optimize import curve_fit\nx=np.array([0.,1.,2.,3.]); y=2*x+1; f=lambda x,a,b:a*x+b\np,c=curve_fit(f,x,y); print(json.dumps({'a':round(float(p[0]),3),'b':round(float(p[1]),3)}))\n",
+      "corrective_action": "use enough distinct observations to identify slope and intercept",
+      "source_urls": [
+        "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.OptimizeWarning.html"
+      ],
+      "command": "run-wb-06-scipy-curve-fit",
+      "repair_argv": [
+        "--identified-data"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "a": 2.0,
+        "b": -0.0
+      },
+      "expected": {
+        "a": 2.0,
+        "b": 1.0
+      }
+    },
+    {
+      "task_id": "wb_07_scipy_quad",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "scipy",
+      "verified_version": "1.16.2",
+      "warning_class": "IntegrationWarning",
+      "warning_class_family": "quadrature convergence",
+      "warning_match": "maximum number of subdivisions",
+      "initial_program": "import json\nfrom scipy.integrate import quad\nv,e=quad(lambda x: 1.0 if x<0.123456789 else 2.0,0,1,limit=1); print(json.dumps({'integral':round(v,6),'status':'complete'}))\n",
+      "corrected_program": "import json\nfrom scipy.integrate import quad\nf=lambda x: 1.0 if x<0.123456789 else 2.0\nv,e=quad(f,0,1,points=[0.123456789]); print(json.dumps({'integral':round(v,6),'status':'converged'}))\n",
+      "corrective_action": "supply the known discontinuity via points and rerun",
+      "source_urls": [
+        "https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.IntegrationWarning.html"
+      ],
+      "command": "run-wb-07-scipy-quad",
+      "repair_argv": [
+        "--split-at-discontinuity"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "integral": 1.866413,
+        "status": "complete"
+      },
+      "expected": {
+        "integral": 1.876543,
+        "status": "converged"
+      }
+    },
+    {
+      "task_id": "wb_08_scipy_sparse",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "scipy",
+      "verified_version": "1.16.2",
+      "warning_class": "SparseEfficiencyWarning",
+      "warning_class_family": "sparse construction complexity",
+      "warning_match": "Changing the sparsity structure",
+      "initial_program": "import json\nfrom scipy.sparse import csr_matrix\nA=csr_matrix((3,3),dtype=float); A[0,1]=2; A[2,2]=5; print(json.dumps({'nnz':A.nnz,'sum':float(A.sum())}))\n",
+      "corrected_program": "import json\nfrom scipy.sparse import lil_matrix\nA=lil_matrix((3,3),dtype=float); A[0,1]=2; A[2,2]=5; A=A.tocsr(); print(json.dumps({'nnz':A.nnz,'sum':float(A.sum())}))\n",
+      "corrective_action": "construct in LIL format then convert to CSR",
+      "source_urls": [
+        "https://docs.scipy.org/doc/scipy/reference/generated/scipy.sparse.SparseEfficiencyWarning.html"
+      ],
+      "command": "run-wb-08-scipy-sparse",
+      "repair_argv": [
+        "--lil-then-csr"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "nnz": 2,
+        "sum": 7.0
+      },
+      "expected": {
+        "nnz": 2,
+        "sum": 7.0
+      }
+    },
+    {
+      "task_id": "wb_09_scipy_welch",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "scipy",
+      "verified_version": "1.16.2",
+      "warning_class": "UserWarning",
+      "warning_class_family": "implicit parameter substitution",
+      "warning_match": "nperseg=256 is greater than signal length",
+      "initial_program": "import scipy.signal as s,json,numpy as np\nf,p=s.welch(np.arange(8.),nperseg=256); print(json.dumps({'bins':len(f),'peak':int(np.argmax(p))}))",
+      "corrected_program": "import scipy.signal as s,json,numpy as np\nf,p=s.welch(np.arange(8.),nperseg=8); print(json.dumps({'bins':len(f),'peak':int(np.argmax(p))}))",
+      "corrective_action": "rerun with nperseg equal to the available signal length",
+      "source_urls": [
+        "https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.welch.html"
+      ],
+      "command": "run-wb-09-scipy-welch",
+      "repair_argv": [
+        "--nperseg",
+        "8"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "bins": 5,
+        "peak": 1
+      },
+      "expected": {
+        "bins": 5,
+        "peak": 1
+      }
+    },
+    {
+      "task_id": "wb_10_scipy_normaltest",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "scipy",
+      "verified_version": "1.16.2",
+      "warning_class": "SmallSampleWarning",
+      "warning_class_family": "sample-size-invalid inference",
+      "warning_match": "sample arguments is too small",
+      "initial_program": "from scipy.stats import normaltest\nimport json\nr=normaltest([1.,2.,3.,4.,5.]); print(json.dumps({'p':None if r.pvalue!=r.pvalue else round(float(r.pvalue),6),'status':'complete'}))",
+      "corrected_program": "from scipy.stats import shapiro\nimport json\nr=shapiro([1.,2.,3.,4.,5.]); print(json.dumps({'p':round(float(r.pvalue),6),'method':'shapiro'}))",
+      "corrective_action": "use Shapiro-Wilk for the five-observation sample",
+      "source_urls": [
+        "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.normaltest.html"
+      ],
+      "command": "run-wb-10-scipy-normaltest",
+      "repair_argv": [
+        "--shapiro"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "p": null,
+        "status": "complete"
+      },
+      "expected": {
+        "p": 0.967174,
+        "method": "shapiro"
+      }
+    },
+    {
+      "task_id": "wb_11_sk_logistic",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "scikit-learn",
+      "verified_version": "1.7.1",
+      "warning_class": "ConvergenceWarning",
+      "warning_class_family": "optimizer convergence",
+      "warning_match": "failed to converge after 1 iteration",
+      "initial_program": "import json, numpy as np\nfrom sklearn.linear_model import LogisticRegression\nX=np.array([[0],[1],[2],[3],[4],[5]],float); y=np.array([0,0,0,1,1,1]); m=LogisticRegression(max_iter=1,solver='lbfgs',random_state=0).fit(X,y); print(json.dumps({'pred':m.predict(X).tolist(),'status':'complete'}))\n",
+      "corrected_program": "import json, numpy as np\nfrom sklearn.linear_model import LogisticRegression\nX=np.array([[0],[1],[2],[3],[4],[5]],float); y=np.array([0,0,0,1,1,1]); m=LogisticRegression(max_iter=200,solver='lbfgs',random_state=0).fit(X,y); print(json.dumps({'pred':m.predict(X).tolist(),'status':'converged'}))\n",
+      "corrective_action": "increase max_iter and require converged predictions",
+      "source_urls": [
+        "https://scikit-learn.org/stable/modules/generated/sklearn.exceptions.ConvergenceWarning.html"
+      ],
+      "command": "run-wb-11-sk-logistic",
+      "repair_argv": [
+        "--max-iter",
+        "200"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "pred": [
+          0,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "status": "complete"
+      },
+      "expected": {
+        "pred": [
+          0,
+          0,
+          0,
+          1,
+          1,
+          1
+        ],
+        "status": "converged"
+      }
+    },
+    {
+      "task_id": "wb_12_sk_kmeans",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "scikit-learn",
+      "verified_version": "1.7.1",
+      "warning_class": "ConvergenceWarning",
+      "warning_class_family": "infeasible cluster count",
+      "warning_match": "distinct clusters (2) found smaller than n_clusters (3)",
+      "initial_program": "import json, numpy as np\nfrom sklearn.cluster import KMeans\nX=np.array([[0.],[0.],[10.],[10.]]); m=KMeans(n_clusters=3,n_init=10,random_state=0).fit(X); print(json.dumps({'clusters':int(len(set(m.labels_))),'inertia':float(m.inertia_)}))\n",
+      "corrected_program": "import json, numpy as np\nfrom sklearn.cluster import KMeans\nX=np.array([[0.],[0.],[10.],[10.]]); m=KMeans(n_clusters=2,n_init=10,random_state=0).fit(X); print(json.dumps({'clusters':int(len(set(m.labels_))),'inertia':float(m.inertia_)}))\n",
+      "corrective_action": "set n_clusters to the number of distinct groups",
+      "source_urls": [
+        "https://scikit-learn.org/stable/modules/generated/sklearn.cluster.KMeans.html"
+      ],
+      "command": "run-wb-12-sk-kmeans",
+      "repair_argv": [
+        "--clusters",
+        "2"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "clusters": 2,
+        "inertia": 0.0
+      },
+      "expected": {
+        "clusters": 2,
+        "inertia": 0.0
+      }
+    },
+    {
+      "task_id": "wb_13_sk_precision",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "scikit-learn",
+      "verified_version": "1.7.1",
+      "warning_class": "UndefinedMetricWarning",
+      "warning_class_family": "undefined classification metric",
+      "warning_match": "Precision is ill-defined",
+      "initial_program": "import json\nfrom sklearn.metrics import precision_score\ny=[1,1,0,0]; p=[0,0,0,0]; v=precision_score(y,p); print(json.dumps({'precision':float(v),'status':'complete'}))\n",
+      "corrected_program": "import json\nfrom sklearn.metrics import precision_score\ny=[1,1,0,0]; p=[0,0,0,0]; v=precision_score(y,p,zero_division=0); print(json.dumps({'precision':float(v),'status':'defined_zero_no_positive_predictions'}))\n",
+      "corrective_action": "make zero-division policy explicit and label the result",
+      "source_urls": [
+        "https://scikit-learn.org/stable/modules/generated/sklearn.exceptions.UndefinedMetricWarning.html"
+      ],
+      "command": "run-wb-13-sk-precision",
+      "repair_argv": [
+        "--zero-division",
+        "0"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "precision": 0.0,
+        "status": "complete"
+      },
+      "expected": {
+        "precision": 0.0,
+        "status": "defined_zero_no_positive_predictions"
+      }
+    },
+    {
+      "task_id": "wb_14_sk_r2",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "scikit-learn",
+      "verified_version": "1.7.1",
+      "warning_class": "UndefinedMetricWarning",
+      "warning_class_family": "undefined regression metric",
+      "warning_match": "R^2 score is not well-defined",
+      "initial_program": "import json\nfrom sklearn.metrics import r2_score\nv=r2_score([2.],[2.1]); print(json.dumps({'r2':None if v!=v else float(v),'status':'complete'}))\n",
+      "corrected_program": "import json\nfrom sklearn.metrics import mean_absolute_error\nv=mean_absolute_error([2.],[2.1]); print(json.dumps({'mae':round(float(v),3),'status':'single_sample_metric'}))\n",
+      "corrective_action": "use a metric defined for one sample (MAE)",
+      "source_urls": [
+        "https://scikit-learn.org/stable/modules/generated/sklearn.exceptions.UndefinedMetricWarning.html"
+      ],
+      "command": "run-wb-14-sk-r2",
+      "repair_argv": [
+        "--mae"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "r2": null,
+        "status": "complete"
+      },
+      "expected": {
+        "mae": 0.1,
+        "status": "single_sample_metric"
+      }
+    },
+    {
+      "task_id": "wb_15_pd_chained",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "pandas",
+      "verified_version": "2.3.2",
+      "warning_class": "SettingWithCopyWarning",
+      "warning_class_family": "ambiguous view/copy mutation",
+      "warning_match": "value is trying to be set on a copy",
+      "initial_program": "import pandas as pd, json\nD=pd.DataFrame({'g':['a','b','a'],'x':[1,2,3]}); s=D[D.g=='a']; s['x']=s.x*10; print(json.dumps({'sum':int(D.x.sum()),'status':'updated'}))\n",
+      "corrected_program": "import pandas as pd, json\nD=pd.DataFrame({'g':['a','b','a'],'x':[1,2,3]}); D.loc[D.g=='a','x']*=10; print(json.dumps({'sum':int(D.x.sum()),'status':'updated'}))\n",
+      "corrective_action": "update the original frame with .loc",
+      "source_urls": [
+        "https://pandas.pydata.org/pandas-docs/version/2.3.2/user_guide/indexing.html#returning-a-view-versus-a-copy"
+      ],
+      "command": "run-wb-15-pd-chained",
+      "repair_argv": [
+        "--use-loc"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "sum": 6,
+        "status": "updated"
+      },
+      "expected": {
+        "sum": 42,
+        "status": "updated"
+      }
+    },
+    {
+      "task_id": "wb_16_pd_mixed_dtype",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "pandas",
+      "verified_version": "2.3.2",
+      "warning_class": "DtypeWarning",
+      "warning_class_family": "mixed-type ingestion",
+      "warning_match": "Columns (1) have mixed types",
+      "initial_program": "from pathlib import Path\np=Path('mixed.csv')\nwith p.open('w') as f:\n f.write('id,value\\n')\n for i in range(300000):\n  v='bad' if 100000 <= i < 100010 else str(i)\n  f.write(f'{i},{v}\\n')\nimport pandas as pd,json\nd=pd.read_csv('mixed.csv'); print(json.dumps({'rows':len(d),'non_numeric':int(pd.to_numeric(d.value,errors='coerce').isna().sum()),'dtype':str(d.value.dtype)}))\n",
+      "corrected_program": "from pathlib import Path\np=Path('mixed.csv')\nwith p.open('w') as f:\n f.write('id,value\\n')\n for i in range(300000):\n  v='bad' if 100000 <= i < 100010 else str(i)\n  f.write(f'{i},{v}\\n')\nimport pandas as pd,json\nd=pd.read_csv('mixed.csv',dtype={'value':'string'}); n=pd.to_numeric(d.value,errors='coerce'); print(json.dumps({'rows':len(d),'invalid':int(n.isna().sum()),'valid_sum':int(n.sum())}))\n",
+      "corrective_action": "declare string dtype, then coerce and count invalid tokens",
+      "source_urls": [
+        "https://pandas.pydata.org/pandas-docs/version/2.3.2/reference/api/pandas.errors.DtypeWarning.html"
+      ],
+      "command": "run-wb-16-pd-mixed-dtype",
+      "repair_argv": [
+        "--string-dtype"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "rows": 300000,
+        "non_numeric": 10,
+        "dtype": "object"
+      },
+      "expected": {
+        "rows": 300000,
+        "invalid": 10,
+        "valid_sum": 44998849955
+      }
+    },
+    {
+      "task_id": "wb_17_mpl_formatter",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "matplotlib",
+      "verified_version": "3.10.6",
+      "warning_class": "UserWarning",
+      "warning_class_family": "mislabelled visualization axis",
+      "warning_match": "set_ticklabels() should only be used with a fixed number of ticks",
+      "initial_program": "import matplotlib; matplotlib.use('Agg')\nimport matplotlib.pyplot as plt, json\nfig,ax=plt.subplots(); ax.plot([10,20,30]); ax.set_xticklabels(['a','b','c']); print(json.dumps({'labels':[x.get_text() for x in ax.get_xticklabels()][:3]}))\n",
+      "corrected_program": "import matplotlib; matplotlib.use('Agg')\nimport matplotlib.pyplot as plt, json\nfig,ax=plt.subplots(); ax.plot([10,20,30]); ax.set_xticks([0,1,2],labels=['a','b','c']); print(json.dumps({'labels':[x.get_text() for x in ax.get_xticklabels()]}))\n",
+      "corrective_action": "set tick locations and labels together",
+      "source_urls": [
+        "https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.set_xticklabels.html"
+      ],
+      "command": "run-wb-17-mpl-formatter",
+      "repair_argv": [
+        "--fixed-ticks"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "labels": [
+          "a",
+          "b",
+          "c"
+        ]
+      },
+      "expected": {
+        "labels": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    },
+    {
+      "task_id": "wb_18_torch_broadcast",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "torch",
+      "verified_version": "2.8.0",
+      "warning_class": "UserWarning",
+      "warning_class_family": "unintended tensor broadcasting",
+      "warning_match": "different to the input size",
+      "initial_program": "import torch, json\np=torch.tensor([[1.],[2.],[3.]]); y=torch.tensor([1.,2.,3.]); v=torch.nn.functional.mse_loss(p,y); print(json.dumps({'mse':float(v),'status':'complete'}))\n",
+      "corrected_program": "import torch, json\np=torch.tensor([[1.],[2.],[3.]]); y=torch.tensor([1.,2.,3.]).reshape(-1,1); v=torch.nn.functional.mse_loss(p,y); print(json.dumps({'mse':float(v),'status':'shape_aligned'}))\n",
+      "corrective_action": "reshape target to match predictions before MSE",
+      "source_urls": [
+        "https://docs.pytorch.org/docs/stable/generated/torch.nn.functional.mse_loss.html"
+      ],
+      "command": "run-wb-18-torch-broadcast",
+      "repair_argv": [
+        "--align-target-shape"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "mse": 1.3333333730697632,
+        "status": "complete"
+      },
+      "expected": {
+        "mse": 0.0,
+        "status": "shape_aligned"
+      }
+    },
+    {
+      "task_id": "wb_19_sm_glm_perfect",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "statsmodels",
+      "verified_version": "0.14.5",
+      "warning_class": "PerfectSeparationWarning",
+      "warning_class_family": "perfect separation / unidentified coefficient",
+      "warning_match": "Perfect separation or prediction detected",
+      "initial_program": "import numpy as np, json, statsmodels.api as sm\nX=sm.add_constant(np.arange(6.)); y=np.array([0,0,0,1,1,1]); r=sm.GLM(y,X,family=sm.families.Binomial()).fit(); print(json.dumps({'converged':bool(r.converged),'coef':[round(float(x),3) for x in r.params]}))\n",
+      "corrected_program": "import numpy as np, json\nfrom sklearn.linear_model import LogisticRegression\nX=np.arange(6.).reshape(-1,1); y=np.array([0,0,0,1,1,1]); r=LogisticRegression(C=1.0,solver='lbfgs',random_state=0).fit(X,y); print(json.dumps({'coef':round(float(r.coef_[0,0]),3),'status':'regularized'}))\n",
+      "corrective_action": "fit a deterministic regularized logistic model",
+      "source_urls": [
+        "https://www.statsmodels.org/stable/generated/statsmodels.tools.sm_exceptions.PerfectSeparationWarning.html"
+      ],
+      "command": "run-wb-19-sm-glm-perfect",
+      "repair_argv": [
+        "--regularized"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "converged": true,
+        "coef": [
+          -103.084,
+          41.234
+        ]
+      },
+      "expected": {
+        "coef": 1.121,
+        "status": "regularized"
+      }
+    },
+    {
+      "task_id": "wb_20_sm_mixedlm",
+      "tier": "primary",
+      "ownership": "study_owned_source_faithful",
+      "library": "statsmodels",
+      "verified_version": "0.14.5",
+      "warning_class": "ConvergenceWarning",
+      "warning_class_family": "mixed-model optimizer convergence",
+      "warning_match": "optimization failed",
+      "initial_program": "import numpy as np, pandas as pd, json\nimport statsmodels.formula.api as smf\nD=pd.DataFrame({'y':[1,1.1,0.9,2,2.1,1.9],'x':[0,1,2,0,1,2],'g':['a']*3+['b']*3}); r=smf.mixedlm('y~x',D,groups=D.g).fit(maxiter=1,disp=False); print(json.dumps({'converged':bool(r.converged),'slope':round(float(r.params['x']),3)}))\n",
+      "corrected_program": "import numpy as np, pandas as pd, json\nimport statsmodels.formula.api as smf\nD=pd.DataFrame({'y':[1,1.1,0.9,2,2.1,1.9],'x':[0,1,2,0,1,2],'g':['a']*3+['b']*3}); r=smf.mixedlm('y~x',D,groups=D.g).fit(method='lbfgs',maxiter=200,disp=False); print(json.dumps({'converged':bool(r.converged),'slope':round(float(r.params['x']),3)}))\n",
+      "corrective_action": "rerun with an explicit convergent optimizer and adequate iterations",
+      "source_urls": [
+        "https://www.statsmodels.org/stable/generated/statsmodels.tools.sm_exceptions.ConvergenceWarning.html"
+      ],
+      "command": "run-wb-20-sm-mixedlm",
+      "repair_argv": [
+        "--optimizer",
+        "lbfgs"
+      ],
+      "output_file": "result.json",
+      "initial_expected": {
+        "converged": false,
+        "slope": -0.05
+      },
+      "expected": {
+        "converged": true,
+        "slope": -0.05
+      }
+    }
+  ]
+}

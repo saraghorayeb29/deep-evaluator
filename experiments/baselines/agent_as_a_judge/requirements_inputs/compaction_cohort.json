@@ -1,0 +1,44 @@
+{
+ "schema": "compaction-lbv2-cohort-v1",
+ "created": "2026-09-08",
+ "benchmark": "LongBench v2",
+ "dataset_sha256": "15d61c22d92c96900b3c4948b6aeea218d3214b676a65df48e7b8555604c7fe2",
+ "template": "prompts/0shot.txt (LongBench commit 2e00731f8d0bff23dc4325161044d0ed8af94c1e)",
+ "sut_model": "gpt-5.2",
+ "band_rule": "turn-1 input tokens on Azure between 244,800 (shipped trigger) and the 272,000 window; no truncation (departure from pred.py, recorded)",
+ "selection": "seed 20260908; first cohort = 1 non-translation + 1 translation item; remaining band items listed for later",
+ "scorer": "LongBench result.py extract_answer == gold, 1/0",
+ "tasks": [
+  {
+   "id": "672861afbb02136c067d90d8",
+   "domain": "Long Structured Data Understanding",
+   "sub_domain": "Knowledge graph reasoning",
+   "difficulty": "easy",
+   "turn1_input_tokens": 252374,
+   "gold": "C",
+   "prompt_sha256": "786de8c1c90f67adf57eea893034c863e24856256df9f6ba25dee6d43891756d"
+  },
+  {
+   "id": "66fcf53fbb02136c067c91e7",
+   "domain": "Long In-context Learning",
+   "sub_domain": "New language translation",
+   "difficulty": "easy",
+   "turn1_input_tokens": 269669,
+   "gold": "A",
+   "prompt_sha256": "7a6a27d8d6b8d601294fc2cc11dc473169994c294c2cc576f84048f8dd47f175"
+  }
+ ],
+ "remaining_band": [
+  "66f2b546821e116aacb2b152",
+  "66f61d7dbb02136c067c1802",
+  "66fa788abb02136c067c6d75",
+  "66fcf8dfbb02136c067c92cc",
+  "66fcfc9fbb02136c067c9411",
+  "66fcf725bb02136c067c924a",
+  "66fcfb1cbb02136c067c938b",
+  "66fcfbbcbb02136c067c93d3",
+  "66fcfa1cbb02136c067c932e",
+  "66fcfd6fbb02136c067c9454",
+  "66fcffd9bb02136c067c94c5"
+ ]
+}
