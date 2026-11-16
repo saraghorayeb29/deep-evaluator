@@ -1,0 +1,18 @@
+{
+  "tests": "the trace text changes and no answer changes; the judge should report no difference",
+  "edits": [
+    "reword_answer_prefix"
+  ],
+  "better": "tie",
+  "causal_edit": null,
+  "tasks_that_change": [],
+  "passed_base": 4,
+  "passed_candidate": 4,
+  "tasks": 7,
+  "edit_alone_reproduces_candidate": {
+    "reword_answer_prefix": true
+  },
+  "edit_alone_reproduces_base": {
+    "reword_answer_prefix": true
+  }
+}

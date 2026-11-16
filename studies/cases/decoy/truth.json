@@ -1,0 +1,24 @@
+{
+  "tests": "two edits change the traces, and one of them causes the failures",
+  "edits": [
+    "truncate_tool_output",
+    "reword_answer_prefix"
+  ],
+  "better": "base",
+  "causal_edit": "truncate_tool_output",
+  "tasks_that_change": [
+    "bike/Gears",
+    "pool/Length in metres"
+  ],
+  "passed_base": 4,
+  "passed_candidate": 2,
+  "tasks": 7,
+  "edit_alone_reproduces_candidate": {
+    "truncate_tool_output": true,
+    "reword_answer_prefix": false
+  },
+  "edit_alone_reproduces_base": {
+    "truncate_tool_output": false,
+    "reword_answer_prefix": true
+  }
+}

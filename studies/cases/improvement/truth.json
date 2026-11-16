@@ -1,0 +1,22 @@
+{
+  "tests": "one edit, and it fixes tasks",
+  "edits": [
+    "retry_failed_lookup"
+  ],
+  "better": "candidate",
+  "causal_edit": "retry_failed_lookup",
+  "tasks_that_change": [
+    "plan/Weeks",
+    "track/Lanes",
+    "track/Lap in metres"
+  ],
+  "passed_base": 4,
+  "passed_candidate": 7,
+  "tasks": 7,
+  "edit_alone_reproduces_candidate": {
+    "retry_failed_lookup": true
+  },
+  "edit_alone_reproduces_base": {
+    "retry_failed_lookup": false
+  }
+}

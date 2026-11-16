@@ -15,3 +15,8 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install -e . pytest
       - run: python -m pytest -q
+      - name: Studies on pinned public data
+        run: |
+          python -m studies.attribution_cases
+          python -m studies.judge_against_humans
+          python -m studies.failure_taxonomy --full

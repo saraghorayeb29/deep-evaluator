@@ -19,5 +19,8 @@ experiments/trace_collection/_runs/
 # Benchmark-derived files (see README, "Benchmark data")
 experiments/human_review/tool_descriptions.json
 
+# Downloaded public data for the studies
+data/
+
 # OS noise
 .DS_Store
