@@ -4,6 +4,7 @@ from pathlib import Path
 
 import numpy as np
 
+from experiments.analysis import figures
 from studies import attribution_cases, failure_taxonomy, judge_against_humans, stats
 
 CASES = Path(attribution_cases.__file__).with_name("cases")
@@ -87,3 +88,22 @@ def test_control_cases_change_no_result_and_the_refactor_changes_no_trace():
 def test_trace_files_hold_no_score():
     for path in CASES.rglob("traces_*.jsonl"):
         assert all(set(json.loads(line)) == {"task", "answer", "trace"} for line in path.read_text().splitlines())
+
+
+def test_study_figure_command_writes_the_three_figures(tmp_path, monkeypatch):
+    # Hand-made files in the layout of the two public sources; the fetch of each source is replaced, so nothing is downloaded.
+    for system in judge_against_humans.SYSTEMS:
+        for judge, verdicts in (("human_as_a_judge", [True, False, False, True]), ("agent_as_a_judge/gray_box", [True, False, True, True])):
+            folder = tmp_path / "data/agent-as-a-judge/benchmark/judgment" / system / judge
+            folder.mkdir(parents=True)
+            (folder / "task.json").write_text(json.dumps({"requirements": [{"requirement_id": i, "satisfied": v} for i, v in enumerate(verdicts)]}))
+    codes = ["1.1", "2.1", "3.1"]
+    traces = [{"mas_name": name, "mast_annotation": dict(zip(codes, row))} for name, row in
+              (("a", [1, 0, 0]), ("a", [1, 0, 0]), ("a", [0, 0, 0]), ("b", [0, 0, 1]), ("b", [0, 1, 1]), ("b", [0, 0, 1]))]
+    (tmp_path / "data/mast").mkdir(parents=True)
+    (tmp_path / "data/mast/traces.json").write_text(json.dumps(traces))
+    monkeypatch.setattr(judge_against_humans, "fetch", lambda source: None)
+    monkeypatch.setattr(failure_taxonomy, "fetch", lambda data_dir, name: data_dir / "traces.json")
+    assert figures.main(["--studies", "--data", str(tmp_path / "data"), "--out", str(tmp_path / "figures")]) == 0
+    assert sorted(path.name for path in (tmp_path / "figures").iterdir()) == sorted(figures.STUDY_FIGURES)
+    assert all((tmp_path / "figures" / name).stat().st_size > 10_000 for name in figures.STUDY_FIGURES)

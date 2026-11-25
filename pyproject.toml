@@ -7,7 +7,7 @@ name = "deep-evaluator-experiments"
 version = "0.0.0"
 description = "Deep Evaluator paper experiment code (packaged so the test suite runs from a clean clone)."
 requires-python = ">=3.11"
-dependencies = ["numpy", "tqdm"]
+dependencies = ["numpy", "tqdm", "matplotlib"]
 
 [tool.setuptools]
 # The experiment code is a single importable package rooted at experiments/.

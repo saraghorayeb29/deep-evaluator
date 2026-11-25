@@ -20,3 +20,4 @@ jobs:
           python -m studies.attribution_cases
           python -m studies.judge_against_humans
           python -m studies.failure_taxonomy --full
+          python -m experiments.analysis.figures --studies --out figures

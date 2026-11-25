@@ -7,6 +7,7 @@
 - Figure 2: agreement between repeats. Two bars on all pairs (judge, agent).
 - Table 2: attribution.
 - Appendix: one 3x3 confusion table per method per feature.
+- Study figures: one figure per study under ``studies/``, written by ``--studies``.
 
 Every plotted number is computed here from ``frame.Row`` objects through
 ``agreement.py`` and written next to the figure as JSON, so a reader can
@@ -370,6 +371,143 @@ def render_confusion_markdown(entries: list[dict]) -> str:
 
 
 # --------------------------------------------------------------------------- #
+# Figures for the three studies on public data (studies/)
+# --------------------------------------------------------------------------- #
+
+#: Palette of the study figures. Figure 1 and Figure 2 keep the paper palette above.
+INK, STUDY_BLUE, GREEN, STUDY_GREY, GRID = "#1f2933", "#2f6fde", "#2e9e6b", "#9aa5b1", "#e4e7eb"
+STUDY_WIDTH = 7.2
+STUDY_FIGURES = ("attribution_cases.png", "judge_against_humans.png", "failure_taxonomy.png")
+HIGHLIGHTED_SYSTEMS = {"ChatDev": STUDY_BLUE, "MetaGPT": ORANGE}  # the pair that the README reads out
+
+
+def study_pyplot():
+    """matplotlib.pyplot with the style of the study figures."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    plt.rcParams.update({
+        "font.family": "DejaVu Sans", "font.size": 9, "axes.titlesize": 10, "axes.titleweight": "bold", "axes.titlelocation": "left",
+        "figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white", "figure.constrained_layout.use": True,
+        "text.color": INK, "axes.labelcolor": INK, "axes.edgecolor": INK, "xtick.color": INK, "ytick.color": INK,
+        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True,
+        "grid.color": GRID, "grid.linewidth": 0.8, "legend.frameon": False, "lines.linewidth": 1.6, "lines.markersize": 4.5,
+    })
+    return plt
+
+
+def save_study_figure(figure, out_dir: Path, name: str) -> Path:
+    """Write one PNG at 200 dpi without the software tag, so the same data gives the same file."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    figure.savefig(out_dir / name, dpi=200, metadata={"Software": None})
+    figure.clear()
+    return out_dir / name
+
+
+def label_heights(values: list[float], gap: float) -> list[float]:
+    """Heights for the labels at the line ends: the values, pushed apart until neighbours are at least `gap` apart."""
+    order = sorted(range(len(values)), key=lambda index: values[index])
+    heights = list(values)
+    for below, above in zip(order, order[1:]):
+        heights[above] = max(heights[above], heights[below] + gap)
+    return heights
+
+
+def plot_attribution_cases(keys: dict[str, dict], out_dir: Path) -> Path:
+    """Tasks passed by base and candidate in each case, with the expected verdict and the known cause under each case."""
+    plt = study_pyplot()
+    figure, axes = plt.subplots(figsize=(STUDY_WIDTH, 4.2))
+    tasks = next(iter(keys.values()))["tasks"]
+    for position, key in enumerate(keys.values()):
+        if key["better"] == "tie":
+            axes.axvspan(position - 0.46, position + 0.46, color=GRID, linewidth=0)
+            axes.text(position, tasks + 1.0, "negative control", ha="center", va="center", fontsize=8)
+        for offset, colour, passed in ((-0.2, STUDY_BLUE, key["passed_base"]), (0.2, ORANGE, key["passed_candidate"])):
+            axes.bar(position + offset, passed, 0.36, color=colour)
+            axes.annotate(str(passed), (position + offset, passed), xytext=(0, 3), textcoords="offset points", ha="center")
+    handles = [plt.Rectangle((0, 0), 1, 1, color=colour) for colour in (STUDY_BLUE, ORANGE)]
+    labels = [f"{name}\nexpected verdict:\n{key['better']}\ncause: {(key['causal_edit'] or 'none').replace('_', ' ')}".replace("cause: truncate", "cause: truncate\n").replace("cause: retry", "cause: retry\n")
+              for name, key in keys.items()]
+    axes.set_xticks(range(len(keys)), labels, fontsize=8)
+    axes.tick_params(axis="x", length=0)
+    axes.set_ylim(0, tasks + 1.6)
+    axes.set_yticks(range(tasks + 1))
+    axes.set_ylabel(f"Tasks passed (of {tasks})")
+    axes.set_title("Attribution answer key: tasks passed, expected verdict and known cause per case")
+    axes.legend(handles, ["Base version", "Candidate version"], loc="upper left", bbox_to_anchor=(0, 1.0), ncols=1)
+    return save_study_figure(figure, out_dir, STUDY_FIGURES[0])
+
+
+def plot_judge_against_humans(rows: dict[str, dict], paper_llm_judge: dict[str, float], out_dir: Path) -> Path:
+    """Per judged system: agreement of the agent judge, of the paper's LLM judge and of a judge that gives every requirement the more common human label."""
+    plt = study_pyplot()
+    figure, axes = plt.subplots(figsize=(STUDY_WIDTH, 4.2))
+    series = (("Agent judge (recomputed)", STUDY_BLUE, [row["alignment"] for row in rows.values()]),
+              ("LLM judge (value from the paper)", ORANGE, [paper_llm_judge[system] for system in rows]),
+              ("Baseline: always the more common human label", STUDY_GREY, [row["baseline"] for row in rows.values()]))
+    for index, (label, colour, values) in enumerate(series):
+        positions = [position + 0.27 * (index - 1) for position in range(len(rows))]
+        axes.bar(positions, values, 0.25, color=colour, label=label)
+        for position, value in zip(positions, values):
+            axes.annotate(f"{value:.1f}", (position, value), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
+    for position, row in enumerate(rows.values()):
+        axes.annotate(f"kappa {row['kappa']:.2f}", (position - 0.27, row["alignment"]), xytext=(0, 14), textcoords="offset points", ha="center", fontsize=8, color=STUDY_BLUE)
+    axes.set_xticks(range(len(rows)), [f"{system}\nhumans say satisfied: {row['human_satisfied']:.1f}%" for system, row in rows.items()])
+    axes.tick_params(axis="x", length=0)
+    axes.set_ylim(0, 132)
+    axes.set_yticks(range(0, 101, 20))
+    axes.set_ylabel("Agreement with the human labels (%)")
+    axes.set_title("Agreement with the human labels needs the majority-class baseline beside it")
+    axes.legend(loc="upper left", ncols=1)
+    return save_study_figure(figure, out_dir, STUDY_FIGURES[1])
+
+
+def plot_failure_taxonomy(definitions: list[str], shares: list[float], rates: dict[str, dict], swaps: list[dict], out_dir: Path) -> Path:
+    """Left: share of all traces that fail under each definition. Right: the failure rate of each system under each definition."""
+    plt = study_pyplot()
+    figure, (left, right) = plt.subplots(1, 2, figsize=(STUDY_WIDTH, 4.8), width_ratios=[1, 2.1])
+    figure.get_layout_engine().set(h_pad=0.1)
+    short = [definition.replace("a specification failure", "specification").replace("an inter-agent failure", "inter-agent")
+             .replace("a verification failure", "verification").replace("failure mode", "failure\nmode").replace(" (", "\n(") for definition in definitions]
+    left.bar(range(len(shares)), shares, 0.7, color=[STUDY_BLUE] + [STUDY_GREY] * (len(shares) - 1))
+    for position, share in enumerate(shares):
+        left.annotate(f"{share:.1f}", (position, share), xytext=(0, 3), textcoords="offset points", ha="center", fontsize=8)
+    left.set_xticks(range(len(shares)), short, fontsize=8, rotation=90)
+    left.set_ylim(0, 100)
+    left.set_ylabel("Traces that fail (%)")
+    left.set_title("All traces", fontweight="normal")
+    last = [row["rates"][-1] for row in rates.values()]
+    for (system, row), height in zip(rates.items(), label_heights(last, 4.2)):
+        colour = HIGHLIGHTED_SYSTEMS.get(system, STUDY_GREY)
+        right.plot(range(len(definitions)), row["rates"], "o-", color=colour, zorder=3 if system in HIGHLIGHTED_SYSTEMS else 2)
+        right.annotate(f"{system} ({row['traces']})", (len(definitions) - 0.85, height), va="center", fontsize=8, color=colour if system in HIGHLIGHTED_SYSTEMS else INK)
+    swapped = {row["definition"]: f"{row['swapped']} of {row['pairs']}\npairs swap" for row in swaps}
+    right.set_xticks(range(len(definitions)), [label + ("\n" + swapped[definition] if definition in swapped else "") for label, definition in zip(short, definitions)], fontsize=7.5)
+    right.set_xlim(-0.3, len(definitions) + 0.75)
+    right.set_ylim(0, max(100, max(label_heights(last, 4.2)) + 4))
+    right.set_yticks(range(0, 101, 20))
+    right.set_title("Per system (traces); swaps are against 'any failure mode'", fontweight="normal")
+    figure.suptitle("Failure rate under four definitions of failure, on the same traces", x=0.01, ha="left", fontsize=10, fontweight="bold")
+    return save_study_figure(figure, out_dir, STUDY_FIGURES[2])
+
+
+def render_studies(out_dir: Path, judge_source: Path = Path("data/agent-as-a-judge"), mast_dir: Path = Path("data/mast")) -> list[Path]:
+    """Recompute the three studies with their own code and write one figure each; the two public sources are fetched and checked against their pins."""
+    from studies import attribution_cases, failure_taxonomy, judge_against_humans
+
+    keys = {name: attribution_cases.truth(edits, cause, tests) for name, (edits, cause, tests) in attribution_cases.CASES.items()}
+    judge_against_humans.fetch(judge_source)
+    judged = {system: judge_against_humans.summarise(*judge_against_humans.load(judge_source, system)[:2]) for system in judge_against_humans.SYSTEMS}
+    labels, codes, systems = failure_taxonomy.annotated_traces(json.loads(failure_taxonomy.fetch(mast_dir, "full").read_text()))
+    rates = failure_taxonomy.system_rates(labels, codes, systems)
+    shares = (100 * failure_taxonomy.flags(labels, codes).mean(axis=0)).tolist()
+    return [plot_attribution_cases(keys, Path(out_dir)), plot_judge_against_humans(judged, judge_against_humans.PAPER_LLM_JUDGE, Path(out_dir)),
+            plot_failure_taxonomy(failure_taxonomy.DEFINITIONS, shares, rates, failure_taxonomy.order_changes(rates), Path(out_dir))]
+
+
+# --------------------------------------------------------------------------- #
 # Driver
 # --------------------------------------------------------------------------- #
 
@@ -406,12 +544,20 @@ def main(argv: list[str] | None = None) -> int:
 
     from experiments.analysis.frame import read_csv
 
-    p = argparse.ArgumentParser(description="Render Figure 1, Figure 2, Table 2 and appendix tables from a frame CSV.")
-    p.add_argument("--frame", type=Path, required=True)
+    p = argparse.ArgumentParser(description="Render Figure 1, Figure 2, Table 2 and appendix tables from a frame CSV, or the three study figures with --studies.")
+    p.add_argument("--frame", type=Path)
+    p.add_argument("--studies", action="store_true", help="write the figures of the three studies on public data instead; needs no frame")
+    p.add_argument("--data", type=Path, default=Path("data"), help="directory of the downloaded public data, for --studies")
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--replicates", type=int, default=2000)
     p.add_argument("--title-prefix", default="")
     a = p.parse_args(argv)
+    if a.studies:
+        for path in render_studies(a.out, a.data / "agent-as-a-judge", a.data / "mast"):
+            print(path)
+        return 0
+    if a.frame is None:
+        p.error("--frame is required without --studies")
     written = render_all(read_csv(a.frame), a.out, replicates=a.replicates, title_prefix=a.title_prefix)
     for k, v in written.items():
         print(f"{k}: {v}")

@@ -25,7 +25,8 @@ This repository holds the code. The paper is in preparation, and the study proto
 | `experiments/human_review/` | A blinded two-reviewer package for collecting human reference labels |
 | `experiments/infra_audit.py`, `experiments/validate_run.py` | Outcome-blind checks that exclude runs broken by infrastructure faults |
 | `studies/` | Three small studies on public data, described below |
-| `tests/` | 175 tests that make no model calls |
+| `figures/` | One figure per study, written by `python -m experiments.analysis.figures --studies` |
+| `tests/` | 182 tests that make no model calls |
 
 Code layout and run commands are in [`experiments/README.md`](experiments/README.md).
 
@@ -45,6 +46,10 @@ Three first versions. Each one runs from a pinned public source or from files in
 | cosmetic | The trace text changes and no answer changes | 4 of 7 | 4 of 7 | tie | none |
 | decoy | Two edits change the traces, and one causes the failures | 4 of 7 | 2 of 7 | base | `truncate_tool_output` |
 
+![Tasks passed by base and candidate in each case, with the expected verdict and the known cause](figures/attribution_cases.png)
+
+Reading: the base version passes 4 of 7 tasks in every case. Two cases share the same counts, 4 against 2, and the same cause. They differ only in the decoy edit. A judge cannot find the cause from the pass counts.
+
 Each case in `studies/cases/` holds both source trees, the traces of both versions with no score in them, and `truth.json`. The key is checked by reverting: the causal edit alone reproduces the candidate's results, and every other edit alone reproduces the base's results.
 
 The two tie cases are the negative controls. A judge that reports a winner on `refactor` invents a difference. A judge that blames `reword_answer_prefix` in `decoy` attributes the failure to a change that it can see but that causes nothing.
@@ -60,6 +65,10 @@ Open: no judge has run on these cases.
 | MetaGPT | 22.1% | 92.07% | 92.08% | 0.78 | 77.87% | 68.86% |
 | GPT-Pilot | 44.5% | 86.61% | 86.61% | 0.73 | 55.46% | 71.85% |
 | OpenHands | 42.9% | 90.16% | 90.16% | 0.80 | 57.10% | 70.76% |
+
+![Agreement with the human labels per judged system, beside the majority-class baseline](figures/judge_against_humans.png)
+
+Reading: the grey bar is the agreement of a judge that reads nothing. On MetaGPT it stands at 77.9%, above the paper's LLM judge at 68.9%. The agent judge clears it on all three systems, by 14.2 to 33.1 points.
 
 366 requirements per system. The three published alignment rates reproduce from the released files, to rounding. The last four columns are not in the paper's table.
 
@@ -79,6 +88,10 @@ Limit: the released files hold the agent judge's verdicts. They do not hold the 
 | a specification failure (1.x) | 58.2% |
 | an inter-agent failure (2.x) | 53.5% |
 | a verification failure (3.x) | 55.4% |
+
+![Failure rate under four definitions of failure, for all traces and per system](figures/failure_taxonomy.png)
+
+Reading: the left panel shows the table above. In the right panel the lines cross. ChatDev (blue) and MetaGPT (orange) start together under "any failure mode" and end 36 points apart under "a verification failure", in the reverse order of "a specification failure".
 
 - **The definition decides which system looks worse.** ChatDev and MetaGPT fail on 94% and 95% of their traces under "any failure mode". Under "a specification failure" ChatDev fails on 93% and MetaGPT on 57%. Under "a verification failure" the order reverses: 50% against 86%. Of the 21 pairs of systems, 7 swap order between "any failure mode" and "a specification failure".
 - **The failure modes overlap across the category lines.** A trace has 3.14 failure modes on average. Four of the five pairs that most often occur together sit in two different categories, for example "Loss of Conversation History" (1.4) with "Conversation Reset" (2.1).
@@ -110,9 +123,10 @@ The studies:
 python -m studies.attribution_cases                 # writes studies/cases/
 python -m studies.judge_against_humans              # clones the pinned judgments, exits 1 on a mismatch with the paper
 python -m studies.failure_taxonomy --full           # downloads 200 MB of traces, checks the SHA-256
+python -m experiments.analysis.figures --studies --out figures   # recomputes the three studies, writes figures/*.png
 ```
 
-Six tests skip without the pinned FastChat and Agent-as-a-Judge checkouts, an archived schedule, or matplotlib. [`experiments/README.md`](experiments/README.md) explains how to supply the checkouts.
+Five tests skip without the pinned FastChat and Agent-as-a-Judge checkouts or an archived schedule. [`experiments/README.md`](experiments/README.md) explains how to supply the checkouts.
 
 ## Benchmark data
 
