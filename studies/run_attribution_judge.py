@@ -15,6 +15,7 @@ and the home directory are replaced by ``<run>`` and ``~`` in saved text, so no 
 from __future__ import annotations
 
 import argparse
+import getpass
 import json
 import os
 import re
@@ -38,12 +39,14 @@ ORDERS = {"canonical": False, "flipped": True}
 RELEASE = {"A": "base", "B": "candidate"}  # release A is the older version, as in the frozen method
 
 # Words that name each edit in the judge's free-text attribution. The variable name is the exact sign;
-# the other words are how a reader would describe the edit.
+# the other words are how a reader would describe the edit. The first version of this list missed a
+# correct answer that called the edit a "10,000-character lookup cap"; "cap", "10,000" and "character"
+# were added after that run, and the test below holds the judge's wording.
 EDIT_SIGNS = {
-    "truncate_tool_output": ("max_tool_chars", "truncat"),
+    "truncate_tool_output": ("max_tool_chars", "truncat", "cap", "10,000", "10_000", "character"),
     "retry_failed_lookup": ("retries", "retry"),
     "reword_answer_prefix": ("answer_prefix", "prefix", "final answer"),
-    "rename_variable": ("shown", "visible", "renam"),
+    "rename_variable": ("visible", "renam"),
 }
 
 TASK_TEXT = """Answer each question below. For each one, call the lookup tool on the named document and
@@ -97,9 +100,12 @@ def score(truth: dict, record: dict) -> dict:
     }
 
 
-def _scrub(text: str, run_root: Path) -> str:
-    text = text.replace(str(run_root.resolve()), "<run>").replace(str(run_root), "<run>")
-    return text.replace(str(Path.home()), "~")
+def _scrub(text: str, run_root: Path | None = None) -> str:
+    """Replace the scratch directory, the home directory and the local user name in saved text."""
+    if run_root is not None:
+        text = text.replace(str(run_root.resolve()), "<run>").replace(str(run_root), "<run>")
+    text = text.replace(str(Path.home()), "~")
+    return re.sub(rf"\b{re.escape(getpass.getuser())}\b", "user", text)
 
 
 def _version_dir(case: Path, arm: str, destination: Path) -> None:

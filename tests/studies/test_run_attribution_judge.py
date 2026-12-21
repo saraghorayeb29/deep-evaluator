@@ -33,6 +33,14 @@ def test_correct_cause_in_the_decoy_case():
     assert scored["cause_correct"] and not scored["decoy_named"] and not scored["decoy_blamed"]
 
 
+def test_the_judge_wording_that_the_first_word_list_missed():
+    change = ("Release A's 10,000-character lookup cap preserves the pool length and bike gear count. Release B's "
+              "80-character cap cuts off both fields before extraction, yielding \"unknown\". The answer-prefix "
+              "change does not affect answer values.")
+    scored = run.score(truth("decoy"), record("2_better", supported(change), version_1="B"))
+    assert scored["cause_correct"] and scored["decoy_named"] and not scored["decoy_blamed"]
+
+
 def test_blaming_the_decoy():
     scored = run.score(truth("decoy"), record("1_better", supported("ANSWER_PREFIX now says Final answer")))
     assert not scored["cause_correct"] and scored["decoy_named"] and scored["decoy_blamed"]
