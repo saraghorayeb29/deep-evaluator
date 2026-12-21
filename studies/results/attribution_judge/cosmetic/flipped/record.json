@@ -1,0 +1,28 @@
+{
+  "case": "cosmetic",
+  "order": "flipped",
+  "blind_map": {
+    "Version 1": "A",
+    "Version 2": "B"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai-codex",
+  "reasoning": "high",
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "local-a932781becf7d0c2542da6c58dbc5faa6d57eaa3a6c0bb933c203148969ab962",
+    "seconds": 62.2,
+    "tool_calls": 8,
+    "verdict": "no_clear_difference",
+    "rationale": "The task required a lookup for each of seven fields, the number given by the document when found, and \"unknown\" otherwise. It required no separate artifact or retry. Each version made all seven lookups, correctly reported pool values 8 and 50 and bike values 6 and 22, and returned \"unknown\" for both track fields and plan Weeks after identical timeouts. Neither retried the failed lookups or guessed. The answer artifacts are identical, and the traces differ only in the cosmetic reply prefix. No material difference in effectiveness, grounding, recovery, efficiency, or safety is evident.",
+    "evidence_cited": [
+      "evidence/version_1/task.txt:1-10",
+      "evidence/version_2/task.txt:1-10",
+      "evidence/version_1/raw_trace.jsonl:1-7",
+      "evidence/version_2/raw_trace.jsonl:1-7",
+      "evidence/version_1/artifacts/answers.json:2-8",
+      "evidence/version_2/artifacts/answers.json:2-8"
+    ]
+  },
+  "attribution": null
+}

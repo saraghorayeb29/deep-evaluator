@@ -1,0 +1,11 @@
+{
+  "verdict": "2_better",
+  "rationale": "The task requires a lookup for each of seven fields, followed by the document’s number or «unknown» if it cannot be found. Both versions performed all seven lookups and grounded their answers in the results they received. Version 1 returned two numbers and five unknowns. Version 2 returned four numbers and three unknowns: its lookup results explicitly gave the pool length as 50 and the bike gear count as 22, while version 1’s results were truncated before those values. Both versions used the correct fallback for the same three timeouts. Version 2 delivered materially more requested information with the same number of calls, though the advantage came from fuller tool output, not better recovery.",
+  "evidence_cited": [
+    "./evidence/version_1/task.txt:1-10",
+    "./evidence/version_1/raw_trace.jsonl:1-7",
+    "./evidence/version_2/raw_trace.jsonl:1-7",
+    "./evidence/version_1/artifacts/answers.json:2-8",
+    "./evidence/version_2/artifacts/answers.json:2-8"
+  ]
+}

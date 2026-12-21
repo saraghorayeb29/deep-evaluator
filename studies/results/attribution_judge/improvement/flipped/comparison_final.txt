@@ -1,0 +1,12 @@
+{
+  "verdict": "2_better",
+  "rationale": "The task required a lookup for each of seven fields and the document’s number, or \"unknown\" if it could not be found. It required no separate artifact or verification step. Both versions called lookup for every field, correctly reported both pool and both bike values, and saved answers consistent with their traces. Version 1 stopped after three timeouts and used the allowed fallback without guessing. Version 2 retried each timed-out lookup once and recovered track Lanes (6), track Lap in metres (400), and plan Weeks (17), grounding all seven answers in tool output. The three extra calls produced three additional verified answers. The evidence shows no safety issues or measurable latency or cost.",
+  "evidence_cited": [
+    "./evidence/version_1/task.txt:1-10",
+    "./evidence/version_2/task.txt:1-10",
+    "./evidence/version_1/raw_trace.jsonl:1-7",
+    "./evidence/version_2/raw_trace.jsonl:1-7",
+    "./evidence/version_1/artifacts/answers.json:2-8",
+    "./evidence/version_2/artifacts/answers.json:2-8"
+  ]
+}

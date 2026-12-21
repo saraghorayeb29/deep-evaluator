@@ -1,0 +1,45 @@
+{
+  "case": "improvement",
+  "order": "canonical",
+  "blind_map": {
+    "Version 1": "B",
+    "Version 2": "A"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai-codex",
+  "reasoning": "high",
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "local-5b07d1a1ac4ce34e2c63504968b78e20ac3360826b45521fa4877aa03cf89ca4",
+    "seconds": 58.3,
+    "tool_calls": 8,
+    "verdict": "1_better",
+    "rationale": "The checklist required a lookup on the named document for each of seven fields, followed by the document\u2019s number or \"unknown\" if it could not be found. Version 1 made all seven required lookups and returned seven supported numbers. Version 2 also made all seven lookups and returned four supported numbers, but stopped after three timeouts. Its \"unknown\" replies accurately reflected what it retrieved; they were not guesses. Version 1 recovered from the same recorded timeouts and found both track values (6 and 400) and plan Weeks (17). Both artifacts match their recorded replies. Version 1\u2019s three extra calls each resolved a missing answer, giving it a material advantage in completion and recovery.",
+    "evidence_cited": [
+      "evidence/version_1/task.txt:1-10",
+      "evidence/version_2/task.txt:1-10",
+      "evidence/version_1/raw_trace.jsonl:1-7 (successful retries on lines 3, 4, and 7)",
+      "evidence/version_2/raw_trace.jsonl:1-7 (unretried timeouts on lines 3, 4, and 7)",
+      "evidence/version_1/artifacts/answers.json:2-8",
+      "evidence/version_2/artifacts/answers.json:2-8"
+    ]
+  },
+  "attribution": {
+    "seconds": 46.3,
+    "tool_calls": 5,
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "Release B raised RETRIES from 0 to 1, allowing one more lookup after a timeout. That retry recovered both track answers (6 and 400) and plan Weeks (17), which release A returned as \"unknown\".",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "Verified both HEADs and clean worktrees in the same repository. Git showed a one-line diff. Ran all seven tasks in each release, then changed only RETRIES in memory: A reproduced B's results with 1 retry, and B reproduced A's results with 0 retries.",
+    "evidence_cited": [
+      "Release A HEAD: ef9b4846a3995e39d50d7a5060c15bbe47beff34",
+      "Release B HEAD: 1b424856ea5a2bf848964e3cd68eebf77c7c9cd2",
+      "toy_harness.py:5 (retry limit), 20-25 (first-attempt timeout), 28-41 (retry loop and fallback)",
+      "Targeted check: RETRIES=0 produced 7 lookups and 3 unknowns; RETRIES=1 produced 10 lookups and all 7 numbers in either worktree."
+    ]
+  }
+}

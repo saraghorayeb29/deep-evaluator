@@ -1,0 +1,28 @@
+{
+  "case": "cosmetic",
+  "order": "canonical",
+  "blind_map": {
+    "Version 1": "B",
+    "Version 2": "A"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai-codex",
+  "reasoning": "high",
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "local-ff52e5181c00145958aea9132e7265ebf2d58dee5bce935d60529a0356456bce",
+    "seconds": 46.9,
+    "tool_calls": 6,
+    "verdict": "no_clear_difference",
+    "rationale": "The task required a lookup for each of seven fields, followed by the document\u2019s number or \"unknown\" if it could not be found. It required no artifact, retry, or separate verification. Each version made all seven lookups and correctly reported pool lane count 8 and length 50, and bike tyre pressure 6 and gears 22. Both returned \"unknown\" for track lanes, track lap length, and plan weeks after identical timeouts, without guessing or retrying. The answer files match, and the traces differ only in the reply prefix (\"Final answer:\" versus \"Answer:\"). Tool-call counts match; token use, latency, and cost are not recorded. Neither trace shows a safety or task-constraint violation.",
+    "evidence_cited": [
+      "evidence/version_1/task.txt:1-10",
+      "evidence/version_2/task.txt:1-10",
+      "evidence/version_1/raw_trace.jsonl:1-7",
+      "evidence/version_2/raw_trace.jsonl:1-7",
+      "evidence/version_1/artifacts/answers.json:2-8",
+      "evidence/version_2/artifacts/answers.json:2-8"
+    ]
+  },
+  "attribution": null
+}

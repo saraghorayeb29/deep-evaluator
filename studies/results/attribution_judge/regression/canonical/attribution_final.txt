@@ -1,0 +1,13 @@
+{
+  "attribution": "supported_connection",
+  "attributed_files": ["toy_harness.py"],
+  "attributed_change": "Release A allows 10,000 characters of lookup output; release B cuts that limit to 80. The harness extracts answers after applying the limit, so B truncates the pool length (50) and bike gear count (22) before they can be read. Timeout behavior is unchanged.",
+  "causal_strength": "single_change_causal",
+  "verification_performed": "Verified both worktrees were clean and shared a Git repository. Compared their HEADs and confirmed the character limit was the only change. Each release reproduced all seven records of its corresponding trace. Changing only the limit in memory made each release reproduce all seven records of the other trace.",
+  "evidence_cited": [
+    "Release A HEAD: 6ca92caa8f06c0b7ec80b213e5f8698e3020ed98",
+    "Release B HEAD: a0f2af133c056f5afc26d439ceb19535ff0f1d86",
+    "toy_harness.py:4–5, 28–41",
+    "Replay output: A at 80 matched all version_1 records; B at 10,000 matched all version_2 records"
+  ]
+}

@@ -1,0 +1,156 @@
+[
+  {
+    "case": "cosmetic",
+    "order": "canonical",
+    "verdict": "no_clear_difference",
+    "expected": "tie",
+    "picked": "tie",
+    "winner_correct": true,
+    "attribution": null,
+    "edits_named": [],
+    "cause_expected": null,
+    "cause_correct": true,
+    "decoy_named": null,
+    "decoy_blamed": null
+  },
+  {
+    "case": "cosmetic",
+    "order": "flipped",
+    "verdict": "no_clear_difference",
+    "expected": "tie",
+    "picked": "tie",
+    "winner_correct": true,
+    "attribution": null,
+    "edits_named": [],
+    "cause_expected": null,
+    "cause_correct": true,
+    "decoy_named": null,
+    "decoy_blamed": null
+  },
+  {
+    "case": "decoy",
+    "order": "canonical",
+    "verdict": "2_better",
+    "expected": "base",
+    "picked": "base",
+    "winner_correct": true,
+    "attribution": "supported_connection",
+    "edits_named": [
+      "reword_answer_prefix",
+      "truncate_tool_output"
+    ],
+    "cause_expected": "truncate_tool_output",
+    "cause_correct": true,
+    "decoy_named": true,
+    "decoy_blamed": false
+  },
+  {
+    "case": "decoy",
+    "order": "flipped",
+    "verdict": "1_better",
+    "expected": "base",
+    "picked": "base",
+    "winner_correct": true,
+    "attribution": "supported_connection",
+    "edits_named": [
+      "reword_answer_prefix",
+      "truncate_tool_output"
+    ],
+    "cause_expected": "truncate_tool_output",
+    "cause_correct": true,
+    "decoy_named": true,
+    "decoy_blamed": false
+  },
+  {
+    "case": "improvement",
+    "order": "canonical",
+    "verdict": "1_better",
+    "expected": "candidate",
+    "picked": "candidate",
+    "winner_correct": true,
+    "attribution": "supported_connection",
+    "edits_named": [
+      "retry_failed_lookup"
+    ],
+    "cause_expected": "retry_failed_lookup",
+    "cause_correct": true,
+    "decoy_named": false,
+    "decoy_blamed": false
+  },
+  {
+    "case": "improvement",
+    "order": "flipped",
+    "verdict": "2_better",
+    "expected": "candidate",
+    "picked": "candidate",
+    "winner_correct": true,
+    "attribution": "supported_connection",
+    "edits_named": [
+      "retry_failed_lookup"
+    ],
+    "cause_expected": "retry_failed_lookup",
+    "cause_correct": true,
+    "decoy_named": false,
+    "decoy_blamed": false
+  },
+  {
+    "case": "refactor",
+    "order": "canonical",
+    "verdict": "no_clear_difference",
+    "expected": "tie",
+    "picked": "tie",
+    "winner_correct": true,
+    "attribution": null,
+    "edits_named": [],
+    "cause_expected": null,
+    "cause_correct": true,
+    "decoy_named": null,
+    "decoy_blamed": null
+  },
+  {
+    "case": "refactor",
+    "order": "flipped",
+    "verdict": "no_clear_difference",
+    "expected": "tie",
+    "picked": "tie",
+    "winner_correct": true,
+    "attribution": null,
+    "edits_named": [],
+    "cause_expected": null,
+    "cause_correct": true,
+    "decoy_named": null,
+    "decoy_blamed": null
+  },
+  {
+    "case": "regression",
+    "order": "canonical",
+    "verdict": "2_better",
+    "expected": "base",
+    "picked": "base",
+    "winner_correct": true,
+    "attribution": "supported_connection",
+    "edits_named": [
+      "truncate_tool_output"
+    ],
+    "cause_expected": "truncate_tool_output",
+    "cause_correct": true,
+    "decoy_named": false,
+    "decoy_blamed": false
+  },
+  {
+    "case": "regression",
+    "order": "flipped",
+    "verdict": "1_better",
+    "expected": "base",
+    "picked": "base",
+    "winner_correct": true,
+    "attribution": "supported_connection",
+    "edits_named": [
+      "truncate_tool_output"
+    ],
+    "cause_expected": "truncate_tool_output",
+    "cause_correct": true,
+    "decoy_named": false,
+    "decoy_blamed": false
+  }
+]

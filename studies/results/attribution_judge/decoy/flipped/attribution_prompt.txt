@@ -1,0 +1,20 @@
+Continue this same evaluation session with code attribution.
+
+Keep this directional comparison finding fixed:
+Version 1 (release A) was better. The task required a lookup for each of seven fields, followed by the document’s number or “unknown” if unavailable. Both versions made all seven required lookups, and their answer files match their replies. Version 1 returned four supported numbers; version 2 returned two because its lookup outputs were truncated before pool length (50 metres) and bike gears (22). Version 2 correctly used “unknown” rather than guessing, but version 1 delivered two more requested values. Both used “unknown” for the same three timeouts, with no recovery attempts shown. The advantage comes from more complete lookup results, not better extraction or recovery.
+
+Inspect exactly these verified Git worktrees from the same repository:
+  release A: <run>/release_a
+  release B: <run>/release_b
+
+No source copy or precomputed diff is provided. Use Git yourself to verify HEADs,
+compare revisions, inspect relevant files, and test a mechanism when warranted.
+Do not re-judge the traces. Return only one JSON object with exactly these keys:
+{
+  "attribution": "supported_connection" | "no_supported_connection" | "insufficient_evidence",
+  "attributed_files": ["<repo-relative path>", ...],
+  "attributed_change": "<short mechanism or reason no mechanism is supported>",
+  "causal_strength": "single_change_causal" | "plausible_mechanism" | "none",
+  "verification_performed": "<Git inspection and any targeted check performed>",
+  "evidence_cited": ["<file:line, commit, or command output>", ...]
+}

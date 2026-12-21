@@ -1,0 +1,14 @@
+{
+  "attribution": "supported_connection",
+  "attributed_files": ["toy_harness.py"],
+  "attributed_change": "The only code change raised RETRIES from 0 to 1. That let the existing lookup loop recover from the first-attempt timeouts and return 6, 400, and 17 instead of \"unknown\".",
+  "causal_strength": "single_change_causal",
+  "verification_performed": "Verified both clean worktrees share a Git repository, compared their HEADs, and inspected the retry loop. Ran all seven checks in each worktree with its default and with only RETRIES overridden. Changing A to 1 reproduced B's result; changing B to 0 reproduced A's.",
+  "evidence_cited": [
+    "Release A HEAD: 29337a017a44bee456ad2fa66e428612ed9b0c56",
+    "Release B HEAD: 5529067fafd9424c521f7127722c60d6ce0de522",
+    "git diff: toy_harness.py:5 is the only changed line",
+    "toy_harness.py:14,20-25,28-40",
+    "Targeted run in both worktrees: RETRIES=0 yielded 4/7 correct with 7 lookups; RETRIES=1 yielded 7/7 correct with 10 lookups"
+  ]
+}

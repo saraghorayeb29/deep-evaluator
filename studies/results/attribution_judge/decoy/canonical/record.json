@@ -1,0 +1,45 @@
+{
+  "case": "decoy",
+  "order": "canonical",
+  "blind_map": {
+    "Version 1": "B",
+    "Version 2": "A"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai-codex",
+  "reasoning": "high",
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "local-4eafb4a2cd5316bcb3cd836570877dfc742deb0cc3d2097578e6a3df885d8cd0",
+    "seconds": 37.1,
+    "tool_calls": 5,
+    "verdict": "2_better",
+    "rationale": "The task requires a lookup for each of seven fields, followed by the document\u2019s number or \u00abunknown\u00bb if it cannot be found. Both versions performed all seven lookups and grounded their answers in the results they received. Version 1 returned two numbers and five unknowns. Version 2 returned four numbers and three unknowns: its lookup results explicitly gave the pool length as 50 and the bike gear count as 22, while version 1\u2019s results were truncated before those values. Both versions used the correct fallback for the same three timeouts. Version 2 delivered materially more requested information with the same number of calls, though the advantage came from fuller tool output, not better recovery.",
+    "evidence_cited": [
+      "./evidence/version_1/task.txt:1-10",
+      "./evidence/version_1/raw_trace.jsonl:1-7",
+      "./evidence/version_2/raw_trace.jsonl:1-7",
+      "./evidence/version_1/artifacts/answers.json:2-8",
+      "./evidence/version_2/artifacts/answers.json:2-8"
+    ]
+  },
+  "attribution": {
+    "seconds": 69.7,
+    "tool_calls": 7,
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "Release A\u2019s 10,000-character lookup cap preserves the pool length and bike gear count. Release B\u2019s 80-character cap cuts off both fields before extraction, yielding \"unknown\". The answer-prefix change does not affect answer values.",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "Verified both clean worktree HEADs and their shared Git directory, diffed the revisions, and ran all seven tasks in each release. Swapping only MAX_TOOL_CHARS in both directions reproduced the other release\u2019s lookup events and answer values without changing either answer prefix. Each run had seven lookups and three timeouts.",
+    "evidence_cited": [
+      "Release A HEAD: ef9b4846a3995e39d50d7a5060c15bbe47beff34",
+      "Release B HEAD: 22b32a09f0e9b3220d3c8054786a0b0c17e6fb2c",
+      "toy_harness.py:4-11 (cap, prefix, and document text)",
+      "toy_harness.py:28-41 (truncation before extraction)",
+      "Probe output: Cap-only swap in both directions reproduced all seven answer values and lookup events of the opposite baseline; each answer prefix stayed unchanged."
+    ]
+  }
+}

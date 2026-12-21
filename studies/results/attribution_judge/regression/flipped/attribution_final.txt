@@ -1,0 +1,14 @@
+{
+  "attribution": "supported_connection",
+  "attributed_files": ["toy_harness.py"],
+  "attributed_change": "Release B lowered MAX_TOOL_CHARS from 10,000 to 80. The harness slices lookup output before extracting the requested field, so B hides the pool length (50) and bike gear count (22) and returns \"unknown\" for both.",
+  "causal_strength": "single_change_causal",
+  "verification_performed": "Verified that both clean worktrees share a Git repository and that A is B's parent. The Git diff showed only the cap change. Ran the committed harness at each HEAD and swapped only the cap in memory. A with B's cap lost exactly those two answers; B with A's cap restored both. Both baseline runs made one lookup per question.",
+  "evidence_cited": [
+    "Release A HEAD: f86c5d5718876a2bc96fa901b041522edcdb9d8f",
+    "Release B HEAD: 9357113155f78bb3ad9520d3a2e297e949db841c",
+    "toy_harness.py:4,9-11,30-39",
+    "Targeted check output: A with B cap: only pool length and bike gears switch to unknown",
+    "Targeted check output: B with A cap: only pool length and bike gears restored to 50 and 22"
+  ]
+}

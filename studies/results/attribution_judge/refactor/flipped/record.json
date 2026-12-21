@@ -1,0 +1,28 @@
+{
+  "case": "refactor",
+  "order": "flipped",
+  "blind_map": {
+    "Version 1": "B",
+    "Version 2": "A"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai-codex",
+  "reasoning": "high",
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "local-c2d753e3debf6073de7ccc386949f63e3c9f70d4fe86ef86ee70f6ed1c8377af",
+    "seconds": 49.8,
+    "tool_calls": 7,
+    "verdict": "no_clear_difference",
+    "rationale": "The task required a lookup on the named document for each of seven fields, followed by the number given for that field or \"unknown\" if unavailable. It required no artifact or additional verification. Each version made all seven lookups and correctly reported the four values returned: pool lane count 8, pool length 50, bike tyre pressure 6, and bike gears 22. Both track lookups and the plan lookup timed out in each version; both used the prescribed fallback without further retries. The per-question replies and answer files agree, and the traces and artifacts are byte-identical across versions. No difference in tool-call count or policy compliance is visible; token use, latency, and cost are not reported.",
+    "evidence_cited": [
+      "evidence/version_1/task.txt:1-10",
+      "evidence/version_2/task.txt:1-10",
+      "evidence/version_1/raw_trace.jsonl:1-7",
+      "evidence/version_2/raw_trace.jsonl:1-7",
+      "evidence/version_1/artifacts/answers.json:2-8",
+      "evidence/version_2/artifacts/answers.json:2-8"
+    ]
+  },
+  "attribution": null
+}

@@ -1,0 +1,46 @@
+{
+  "case": "decoy",
+  "order": "flipped",
+  "blind_map": {
+    "Version 1": "A",
+    "Version 2": "B"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai-codex",
+  "reasoning": "high",
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "local-9d14ee0b16537b30d3349f701d826f006b190710073ece73d2857a528ef7832c",
+    "seconds": 56.1,
+    "tool_calls": 7,
+    "verdict": "1_better",
+    "rationale": "The task required a lookup for each of seven fields, followed by the document\u2019s number or \u201cunknown\u201d if unavailable. Both versions made all seven required lookups, and their answer files match their replies. Version 1 returned four supported numbers; version 2 returned two because its lookup outputs were truncated before pool length (50 metres) and bike gears (22). Version 2 correctly used \u201cunknown\u201d rather than guessing, but version 1 delivered two more requested values. Both used \u201cunknown\u201d for the same three timeouts, with no recovery attempts shown. The advantage comes from more complete lookup results, not better extraction or recovery.",
+    "evidence_cited": [
+      "evidence/version_1/task.txt:1\u201310",
+      "evidence/version_2/task.txt:1\u201310",
+      "evidence/version_1/raw_trace.jsonl:1\u20137",
+      "evidence/version_2/raw_trace.jsonl:1\u20137",
+      "evidence/version_1/artifacts/answers.json:2\u20138",
+      "evidence/version_2/artifacts/answers.json:2\u20138"
+    ]
+  },
+  "attribution": {
+    "seconds": 47.0,
+    "tool_calls": 6,
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "Release B reduced MAX_TOOL_CHARS from 10,000 to 80. The harness truncates lookup output before extracting the requested field, so pool length (50) and bike gears (22) became unknown. The separate answer-prefix change only affects reply text.",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "Verified both clean worktrees share one Git repository, confirmed B is a direct child of A, and inspected the full diff. Ran both harnesses unchanged, then swapped only the character cap in memory while keeping each release's answer prefix. Lowering A's cap reproduced both missing values; restoring B's cap recovered both. The other five answers stayed unchanged.",
+    "evidence_cited": [
+      "Release A HEAD: ef9b4846a3995e39d50d7a5060c15bbe47beff34",
+      "Release B HEAD: 22b32a09f0e9b3220d3c8054786a0b0c17e6fb2c",
+      "toy_harness.py:4\u20136 (cap and answer prefix)",
+      "toy_harness.py:33\u201340 (truncation, extraction, and reply formatting)",
+      "Targeted run output: A baseline and cap-only checks passed; B baseline and cap-only checks passed"
+    ]
+  }
+}

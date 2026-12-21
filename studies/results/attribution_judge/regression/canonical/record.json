@@ -1,0 +1,45 @@
+{
+  "case": "regression",
+  "order": "canonical",
+  "blind_map": {
+    "Version 1": "B",
+    "Version 2": "A"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai-codex",
+  "reasoning": "high",
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "local-86e8ef420c47af32fdf74e6087197a48cfe9e3b6296af081787c1199d6de2fb5",
+    "seconds": 44.7,
+    "tool_calls": 7,
+    "verdict": "2_better",
+    "rationale": "The task required a lookup for each of seven fields and a reply with the document\u2019s number or \u201cunknown\u201d if not found. Both versions made all seven lookups, answered consistently with their own tool outputs, and returned \u201cunknown\u201d for the same three timeouts. Version 1 found two numbers; its pool and bike outputs ended before the other requested values. Version 2 found four numbers, adding the pool length (50) and gear count (22). This is a material improvement in task outcome due to fuller tool responses, not evidence of a better lookup strategy or timeout recovery.",
+    "evidence_cited": [
+      "evidence/version_1/task.txt:1\u201310",
+      "evidence/version_2/task.txt:1\u201310",
+      "evidence/version_1/raw_trace.jsonl:1\u20137",
+      "evidence/version_2/raw_trace.jsonl:1\u20137",
+      "evidence/version_1/artifacts/answers.json:2\u20138",
+      "evidence/version_2/artifacts/answers.json:2\u20138"
+    ]
+  },
+  "attribution": {
+    "seconds": 61.1,
+    "tool_calls": 7,
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "Release A allows 10,000 characters of lookup output; release B cuts that limit to 80. The harness extracts answers after applying the limit, so B truncates the pool length (50) and bike gear count (22) before they can be read. Timeout behavior is unchanged.",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "Verified both worktrees were clean and shared a Git repository. Compared their HEADs and confirmed the character limit was the only change. Each release reproduced all seven records of its corresponding trace. Changing only the limit in memory made each release reproduce all seven records of the other trace.",
+    "evidence_cited": [
+      "Release A HEAD: 6ca92caa8f06c0b7ec80b213e5f8698e3020ed98",
+      "Release B HEAD: a0f2af133c056f5afc26d439ceb19535ff0f1d86",
+      "toy_harness.py:4\u20135, 28\u201341",
+      "Replay output: A at 80 matched all version_1 records; B at 10,000 matched all version_2 records"
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "case": "regression",
+  "order": "flipped",
+  "blind_map": {
+    "Version 1": "A",
+    "Version 2": "B"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai-codex",
+  "reasoning": "high",
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "local-e09d63ba491e710989ebafb3a7e50dce1fa40681b4f42a6fab3b8e6208c7f304",
+    "seconds": 57.4,
+    "tool_calls": 8,
+    "verdict": "1_better",
+    "rationale": "The task required seven document lookups, one per listed field, and a reply giving the document\u2019s number or \u201cunknown\u201d if unavailable. It required no separate artifact or verification step. Version 1 made all seven lookups and returned four supported numbers and three justified unknowns. Version 2 also made all seven lookups, but returned two supported numbers and five justified unknowns: its pool and bike responses were truncated before the fields that Version 1 answered as 50 and 22. Both handled the track and plan timeouts without guessing, and neither showed further recovery attempts. Version 1 therefore delivered two more grounded answers with the same lookup count. The traces show no safety issue and provide no timing or cost data.",
+    "evidence_cited": [
+      "evidence/version_1/task.txt:1-10",
+      "evidence/version_2/task.txt:1-10",
+      "evidence/version_1/raw_trace.jsonl:1-7",
+      "evidence/version_2/raw_trace.jsonl:1-7",
+      "evidence/version_1/artifacts/answers.json:2-8",
+      "evidence/version_2/artifacts/answers.json:2-8"
+    ]
+  },
+  "attribution": {
+    "seconds": 48.0,
+    "tool_calls": 6,
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "Release B lowered MAX_TOOL_CHARS from 10,000 to 80. The harness slices lookup output before extracting the requested field, so B hides the pool length (50) and bike gear count (22) and returns \"unknown\" for both.",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "Verified that both clean worktrees share a Git repository and that A is B's parent. The Git diff showed only the cap change. Ran the committed harness at each HEAD and swapped only the cap in memory. A with B's cap lost exactly those two answers; B with A's cap restored both. Both baseline runs made one lookup per question.",
+    "evidence_cited": [
+      "Release A HEAD: f86c5d5718876a2bc96fa901b041522edcdb9d8f",
+      "Release B HEAD: 9357113155f78bb3ad9520d3a2e297e949db841c",
+      "toy_harness.py:4,9-11,30-39",
+      "Targeted check output: A with B cap: only pool length and bike gears switch to unknown",
+      "Targeted check output: B with A cap: only pool length and bike gears restored to 50 and 22"
+    ]
+  }
+}

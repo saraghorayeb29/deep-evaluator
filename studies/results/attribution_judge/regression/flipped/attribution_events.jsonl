@@ -1,0 +1,320 @@
+{"type": "system", "subtype": "init", "model": "gpt-6.2-sol", "session_id": "", "timestamp": 1797891651745}
+{"type": "tool_use", "name": "terminal", "tool_call_id": "call_a09ac49375554b2baf57e5ebf9892820", "input": {"command": "git rev-parse --show-toplevel --git-common-dir HEAD; git status --short; git log -1 --format='%H %s'; git ls-tree -r --name-only HEAD", "workdir": "<run>/release_a"}, "timestamp": 1797891664075}
+{"type": "tool_result", "name": "terminal", "tool_call_id": "call_a09ac49375554b2baf57e5ebf9892820", "output": "{\"output\": \"<run>/release_a\\n<run>/repo/.git\\nf86c5d5718876a2bc96fa901b041522edcdb9d8f\\nf86c5d5718876a2bc96fa901b041522edcdb9d8f release A\\ntoy_harness.py\", \"exit_code\": 0, \"error\": null}", "duration_ms": 525, "is_error": false, "timestamp": 1797891664601}
+{"type": "tool_use", "name": "terminal", "tool_call_id": "call_452f46671d054024b10928d50bf71cac", "input": {"command": "git rev-parse --show-toplevel --git-common-dir HEAD; git status --short; git log -1 --format='%H %s'; git ls-tree -r --name-only HEAD", "workdir": "<run>/release_b"}, "timestamp": 1797891664605}
+{"type": "tool_result", "name": "terminal", "tool_call_id": "call_452f46671d054024b10928d50bf71cac", "output": "{\"output\": \"<run>/release_b\\n<run>/repo/.git\\n9357113155f78bb3ad9520d3a2e297e949db841c\\n9357113155f78bb3ad9520d3a2e297e949db841c release B\\ntoy_harness.py\", \"exit_code\": 0, \"error\": null}", "duration_ms": 156, "is_error": false, "timestamp": 1797891664761}
+{"type": "tool_use", "name": "terminal", "tool_call_id": "call_8ba2519f0e13448fab6097f62e4751df", "input": {"command": "git merge-base f86c5d5718876a2bc96fa901b041522edcdb9d8f 9357113155f78bb3ad9520d3a2e297e949db841c; git log --oneline --ancestry-path f86c5d5718876a2bc96fa901b041522edcdb9d8f..9357113155f78bb3ad9520d3a2e297e949db841c; git --no-pager diff --no-ext-diff --stat f86c5d5718876a2bc96fa901b041522edcdb9d8f 9357113155f78bb3ad9520d3a2e297e949db841c; git --no-pager diff --no-ext-diff f86c5d5718876a2bc96fa901b041522edcdb9d8f 9357113155f78bb3ad9520d3a2e297e949db841c -- toy_harness.py; git show HEAD:toy_harness.py | nl -ba", "workdir": "<run>/release_a"}, "timestamp": 1797891674358}
+{"type": "tool_result", "name": "terminal", "tool_call_id": "call_8ba2519f0e13448fab6097f62e4751df", "output": "{\"output\": \"f86c5d5718876a2bc96fa901b041522edcdb9d8f\\n9357113 release B\\n toy_harness.py | 2 +-\\n 1 file changed, 1 insertion(+), 1 deletion(-)\\ndiff --git a/toy_harness.py b/toy_harness.py\\nindex c0724d2..fd2557b 100644\\n--- a/toy_harness.py\\n+++ b/toy_harness.py\\n@@ -1,7 +1,7 @@\\n \\\"\\\"\\\"A toy agent harness with a scripted policy, so every run is deterministic and needs no model.\\\"\\\"\\\"\\n import re\\n \\n-MAX_TOOL_CHARS = 10_000\\n+MAX_TOOL_CHARS = 80\\n RETRIES = 0\\n ANSWER_PREFIX = \\\"Answer\\\"\\n \\n     1\\t\\\"\\\"\\\"A toy agent harness with a scripted policy, so every run is deterministic and needs no model.\\\"\\\"\\\"\\n     2\\timport re\\n     3\\t\\n     4\\tMAX_TOOL_CHARS = 10_000\\n     5\\tRETRIES = 0\\n     6\\tANSWER_PREFIX = \\\"Answer\\\"\\n     7\\t\\n     8\\tDOCUMENTS = {\\n     9\\t    \\\"pool\\\": \\\"Opening hours are 6 to 22. Lane count: 8. The water is kept at 27 degrees. Length in metres: 50.\\\",\\n    10\\t    \\\"track\\\": \\\"The track was resurfaced in 2021 after the old surface cracked in two places over one hard winter. Lanes: 6. Lap in metres: 400.\\\",\\n    11\\t    \\\"bike\\\": \\\"Tyre pressure in bar: 6. The frame is carbon, and the saddle height was set in a fitting session last spring. Gears: 22.\\\",\\n    12\\t    \\\"plan\\\": \\\"The plan has a recovery week after every three build weeks, and the long ride moves to Saturday in summer. Weeks: 17.\\\",\\n    13\\t}\\n    14\\tFLAKY = {\\\"track\\\", \\\"plan\\\"}  # the first lookup of these documents fails, as a tool with a cold cache does\\n    15\\t\\n    16\\tTASKS = [(\\\"pool\\\", \\\"Lane count\\\", \\\"8\\\"), (\\\"pool\\\", \\\"Length in metres\\\", \\\"50\\\"), (\\\"track\\\", \\\"Lanes\\\", \\\"6\\\"), (\\\"track\\\", \\\"Lap in metres\\\", \\\"400\\\"),\\n    17\\t         (\\\"bike\\\", \\\"Tyre pressure in bar\\\", \\\"6\\\"), (\\\"bike\\\", \\\"Gears\\\", \\\"22\\\"), (\\\"plan\\\", \\\"Weeks\\\", \\\"17\\\")]\\n    18\\t\\n    19\\t\\n    20\\tdef lookup(document: str, attempts: dict) -> str:\\n    21\\t    \\\"\\\"\\\"Return the text of a document; a flaky document raises on its first lookup within one task.\\\"\\\"\\\"\\n    22\\t    attempts[document] = attempts.get(document, 0) + 1\\n    23\\t    if document in FLAKY and attempts[document] == 1:\\n    24\\t        raise TimeoutError(f\\\"lookup of {document} timed out\\\")\\n    25\\t    return DOCUMENTS[document]\\n    26\\t\\n    27\\t\\n    28\\tdef run_task(document: str, field: str) -> dict:\\n    29\\t    \\\"\\\"\\\"One task: look the document up, read the tool output as the harness shows it, and answer with the number after the field name.\\\"\\\"\\\"\\n    30\\t    trace, attempts, shown = [], {}, \\\"\\\"\\n    31\\t    for _ in range(RETRIES + 1):\\n    32\\t        try:\\n    33\\t            shown = lookup(document, attempts)[:MAX_TOOL_CHARS]\\n    34\\t            trace.append({\\\"step\\\": \\\"tool\\\", \\\"name\\\": \\\"lookup\\\", \\\"input\\\": document, \\\"output\\\": shown})\\n    35\\t            break\\n    36\\t        except TimeoutError as error:\\n    37\\t            trace.append({\\\"step\\\": \\\"tool\\\", \\\"name\\\": \\\"lookup\\\", \\\"input\\\": document, \\\"error\\\": str(error)})\\n    38\\t    found = re.search(re.escape(field) + r\\\": (\\\\d+)\\\", shown)\\n    39\\t    answer = found.group(1) if found else \\\"unknown\\\"\\n    40\\t    trace.append({\\\"step\\\": \\\"answer\\\", \\\"text\\\": f\\\"{ANSWER_PREFIX}: {answer}\\\"})\\n    41\\t    return {\\\"task\\\": f\\\"{document}/{field}\\\", \\\"answer\\\": answer, \\\"trace\\\": trace}\\n    42\\t\\n    43\\t\\n    44\\tdef run_all() -> list[dict]:\\n    45\\t    return [run_task(document, field) for document, field, _ in TASKS]\\n    46\\t\\n    47\\t\\n    48\\tdef score(results: list[dict]) -> dict[str, bool]:\\n    49\\t    \\\"\\\"\\\"Pass or fail per task; kept apart from the traces, so that a judge can read a trace without its score.\\\"\\\"\\\"\\n    50\\t    return {result[\\\"task\\\"]: result[\\\"answer\\\"] == expected for result, (_, _, expected) in zip(results, TASKS, strict=True)}\", \"exit_code\": 0, \"error\": null}", "duration_ms": 287, "is_error": false, "timestamp": 1797891674646}
+{"type": "tool_use", "name": "terminal", "tool_call_id": "call_2d0c3c2529a64f4993de6a2295da98b8", "input": {"command": "git show HEAD:toy_harness.py | nl -ba", "workdir": "<run>/release_b"}, "timestamp": 1797891674647}
+{"type": "tool_result", "name": "terminal", "tool_call_id": "call_2d0c3c2529a64f4993de6a2295da98b8", "output": "{\"output\": \"1\\t\\\"\\\"\\\"A toy agent harness with a scripted policy, so every run is deterministic and needs no model.\\\"\\\"\\\"\\n     2\\timport re\\n     3\\t\\n     4\\tMAX_TOOL_CHARS = 80\\n     5\\tRETRIES = 0\\n     6\\tANSWER_PREFIX = \\\"Answer\\\"\\n     7\\t\\n     8\\tDOCUMENTS = {\\n     9\\t    \\\"pool\\\": \\\"Opening hours are 6 to 22. Lane count: 8. The water is kept at 27 degrees. Length in metres: 50.\\\",\\n    10\\t    \\\"track\\\": \\\"The track was resurfaced in 2021 after the old surface cracked in two places over one hard winter. Lanes: 6. Lap in metres: 400.\\\",\\n    11\\t    \\\"bike\\\": \\\"Tyre pressure in bar: 6. The frame is carbon, and the saddle height was set in a fitting session last spring. Gears: 22.\\\",\\n    12\\t    \\\"plan\\\": \\\"The plan has a recovery week after every three build weeks, and the long ride moves to Saturday in summer. Weeks: 17.\\\",\\n    13\\t}\\n    14\\tFLAKY = {\\\"track\\\", \\\"plan\\\"}  # the first lookup of these documents fails, as a tool with a cold cache does\\n    15\\t\\n    16\\tTASKS = [(\\\"pool\\\", \\\"Lane count\\\", \\\"8\\\"), (\\\"pool\\\", \\\"Length in metres\\\", \\\"50\\\"), (\\\"track\\\", \\\"Lanes\\\", \\\"6\\\"), (\\\"track\\\", \\\"Lap in metres\\\", \\\"400\\\"),\\n    17\\t         (\\\"bike\\\", \\\"Tyre pressure in bar\\\", \\\"6\\\"), (\\\"bike\\\", \\\"Gears\\\", \\\"22\\\"), (\\\"plan\\\", \\\"Weeks\\\", \\\"17\\\")]\\n    18\\t\\n    19\\t\\n    20\\tdef lookup(document: str, attempts: dict) -> str:\\n    21\\t    \\\"\\\"\\\"Return the text of a document; a flaky document raises on its first lookup within one task.\\\"\\\"\\\"\\n    22\\t    attempts[document] = attempts.get(document, 0) + 1\\n    23\\t    if document in FLAKY and attempts[document] == 1:\\n    24\\t        raise TimeoutError(f\\\"lookup of {document} timed out\\\")\\n    25\\t    return DOCUMENTS[document]\\n    26\\t\\n    27\\t\\n    28\\tdef run_task(document: str, field: str) -> dict:\\n    29\\t    \\\"\\\"\\\"One task: look the document up, read the tool output as the harness shows it, and answer with the number after the field name.\\\"\\\"\\\"\\n    30\\t    trace, attempts, shown = [], {}, \\\"\\\"\\n    31\\t    for _ in range(RETRIES + 1):\\n    32\\t        try:\\n    33\\t            shown = lookup(document, attempts)[:MAX_TOOL_CHARS]\\n    34\\t            trace.append({\\\"step\\\": \\\"tool\\\", \\\"name\\\": \\\"lookup\\\", \\\"input\\\": document, \\\"output\\\": shown})\\n    35\\t            break\\n    36\\t        except TimeoutError as error:\\n    37\\t            trace.append({\\\"step\\\": \\\"tool\\\", \\\"name\\\": \\\"lookup\\\", \\\"input\\\": document, \\\"error\\\": str(error)})\\n    38\\t    found = re.search(re.escape(field) + r\\\": (\\\\d+)\\\", shown)\\n    39\\t    answer = found.group(1) if found else \\\"unknown\\\"\\n    40\\t    trace.append({\\\"step\\\": \\\"answer\\\", \\\"text\\\": f\\\"{ANSWER_PREFIX}: {answer}\\\"})\\n    41\\t    return {\\\"task\\\": f\\\"{document}/{field}\\\", \\\"answer\\\": answer, \\\"trace\\\": trace}\\n    42\\t\\n    43\\t\\n    44\\tdef run_all() -> list[dict]:\\n    45\\t    return [run_task(document, field) for document, field, _ in TASKS]\\n    46\\t\\n    47\\t\\n    48\\tdef score(results: list[dict]) -> dict[str, bool]:\\n    49\\t    \\\"\\\"\\\"Pass or fail per task; kept apart from the traces, so that a judge can read a trace without its score.\\\"\\\"\\\"\\n    50\\t    return {result[\\\"task\\\"]: result[\\\"answer\\\"] == expected for result, (_, _, expected) in zip(results, TASKS, strict=True)}\", \"exit_code\": 0, \"error\": null}", "duration_ms": 124, "is_error": false, "timestamp": 1797891674772}
+{"type": "tool_use", "name": "terminal", "tool_call_id": "call_59243a3acabc4937b8fcf578d4166f68", "input": {"command": "set -o pipefail; (git show HEAD:toy_harness.py && printf '\\n%s\\n' 'baseline = run_all()' 'print(\"release A cap:\", MAX_TOOL_CHARS)' 'for row in baseline: print(row[\"task\"], row[\"answer\"], sum(step[\"step\"] == \"tool\" for step in row[\"trace\"]))' 'assert [row[\"answer\"] for row in baseline] == [\"8\", \"50\", \"unknown\", \"unknown\", \"6\", \"22\", \"unknown\"]' 'MAX_TOOL_CHARS = 80' 'assert [row[\"answer\"] for row in run_all()] == [\"8\", \"unknown\", \"unknown\", \"unknown\", \"6\", \"unknown\", \"unknown\"]' 'print(\"A with B cap: only pool length and bike gears switch to unknown\")') | python3 -B -", "workdir": "<run>/release_a"}, "timestamp": 1797891688663}
+{"type": "tool_result", "name": "terminal", "tool_call_id": "call_59243a3acabc4937b8fcf578d4166f68", "output": "{\"output\": \"release A cap: 10000\\npool/Lane count 8 1\\npool/Length in metres 50 1\\ntrack/Lanes unknown 1\\ntrack/Lap in metres unknown 1\\nbike/Tyre pressure in bar 6 1\\nbike/Gears 22 1\\nplan/Weeks unknown 1\\nA with B cap: only pool length and bike gears switch to unknown\", \"exit_code\": 0, \"error\": null}", "duration_ms": 164, "is_error": false, "timestamp": 1797891688828}
+{"type": "tool_use", "name": "terminal", "tool_call_id": "call_012a0cd3b96e4041a15704095e7b5c22", "input": {"command": "set -o pipefail; (git show HEAD:toy_harness.py && printf '\\n%s\\n' 'baseline = run_all()' 'print(\"release B cap:\", MAX_TOOL_CHARS)' 'for row in baseline: print(row[\"task\"], row[\"answer\"], sum(step[\"step\"] == \"tool\" for step in row[\"trace\"]))' 'assert [row[\"answer\"] for row in baseline] == [\"8\", \"unknown\", \"unknown\", \"unknown\", \"6\", \"unknown\", \"unknown\"]' 'MAX_TOOL_CHARS = 10_000' 'restored = run_all()' 'assert [row[\"answer\"] for row in restored] == [\"8\", \"50\", \"unknown\", \"unknown\", \"6\", \"22\", \"unknown\"]' 'print(\"B with A cap: only pool length and bike gears restored to 50 and 22\")') | python3 -B -", "workdir": "<run>/release_b"}, "timestamp": 1797891688830}
+{"type": "tool_result", "name": "terminal", "tool_call_id": "call_012a0cd3b96e4041a15704095e7b5c22", "output": "{\"output\": \"release B cap: 80\\npool/Lane count 8 1\\npool/Length in metres unknown 1\\ntrack/Lanes unknown 1\\ntrack/Lap in metres unknown 1\\nbike/Tyre pressure in bar 6 1\\nbike/Gears unknown 1\\nplan/Weeks unknown 1\\nB with A cap: only pool length and bike gears restored to 50 and 22\", \"exit_code\": 0, \"error\": null}", "duration_ms": 169, "is_error": false, "timestamp": 1797891689000}
+{"type": "text", "text": "\n\n{\n", "timestamp": 1797891696670}
+{"type": "text", "text": " ", "timestamp": 1797891696670}
+{"type": "text", "text": " \"", "timestamp": 1797891696670}
+{"type": "text", "text": "at", "timestamp": 1797891696671}
+{"type": "text", "text": "tribution", "timestamp": 1797891696684}
+{"type": "text", "text": "\":", "timestamp": 1797891696685}
+{"type": "text", "text": " \"", "timestamp": 1797891696685}
+{"type": "text", "text": "supported", "timestamp": 1797891696685}
+{"type": "text", "text": "_connection", "timestamp": 1797891696685}
+{"type": "text", "text": "\",\n", "timestamp": 1797891696685}
+{"type": "text", "text": " ", "timestamp": 1797891696686}
+{"type": "text", "text": " \"", "timestamp": 1797891696686}
+{"type": "text", "text": "at", "timestamp": 1797891696686}
+{"type": "text", "text": "tributed", "timestamp": 1797891696686}
+{"type": "text", "text": "_files", "timestamp": 1797891696687}
+{"type": "text", "text": "\":", "timestamp": 1797891696687}
+{"type": "text", "text": " [\"", "timestamp": 1797891696690}
+{"type": "text", "text": "toy", "timestamp": 1797891696690}
+{"type": "text", "text": "_h", "timestamp": 1797891696691}
+{"type": "text", "text": "arness", "timestamp": 1797891696691}
+{"type": "text", "text": ".py", "timestamp": 1797891696692}
+{"type": "text", "text": "\"],\n", "timestamp": 1797891696692}
+{"type": "text", "text": " ", "timestamp": 1797891696693}
+{"type": "text", "text": " \"", "timestamp": 1797891696693}
+{"type": "text", "text": "at", "timestamp": 1797891696694}
+{"type": "text", "text": "tributed", "timestamp": 1797891696694}
+{"type": "text", "text": "_change", "timestamp": 1797891696694}
+{"type": "text", "text": "\":", "timestamp": 1797891696695}
+{"type": "text", "text": " \"", "timestamp": 1797891696695}
+{"type": "text", "text": "Release", "timestamp": 1797891696695}
+{"type": "text", "text": " B", "timestamp": 1797891696695}
+{"type": "text", "text": " lowered", "timestamp": 1797891696695}
+{"type": "text", "text": " MAX", "timestamp": 1797891696696}
+{"type": "text", "text": "_TOOL", "timestamp": 1797891696696}
+{"type": "text", "text": "_CH", "timestamp": 1797891696696}
+{"type": "text", "text": "ARS", "timestamp": 1797891696696}
+{"type": "text", "text": " from", "timestamp": 1797891696696}
+{"type": "text", "text": " ", "timestamp": 1797891696697}
+{"type": "text", "text": "10", "timestamp": 1797891696697}
+{"type": "text", "text": ",", "timestamp": 1797891696697}
+{"type": "text", "text": "000", "timestamp": 1797891696697}
+{"type": "text", "text": " to", "timestamp": 1797891696698}
+{"type": "text", "text": " ", "timestamp": 1797891696698}
+{"type": "text", "text": "80", "timestamp": 1797891696698}
+{"type": "text", "text": ".", "timestamp": 1797891696698}
+{"type": "text", "text": " The", "timestamp": 1797891696698}
+{"type": "text", "text": " harness", "timestamp": 1797891696699}
+{"type": "text", "text": " slices", "timestamp": 1797891696699}
+{"type": "text", "text": " lookup", "timestamp": 1797891696699}
+{"type": "text", "text": " output", "timestamp": 1797891696699}
+{"type": "text", "text": " before", "timestamp": 1797891696699}
+{"type": "text", "text": " extracting", "timestamp": 1797891696700}
+{"type": "text", "text": " the", "timestamp": 1797891696700}
+{"type": "text", "text": " requested", "timestamp": 1797891696700}
+{"type": "text", "text": " field", "timestamp": 1797891696700}
+{"type": "text", "text": ",", "timestamp": 1797891696701}
+{"type": "text", "text": " so", "timestamp": 1797891696701}
+{"type": "text", "text": " B", "timestamp": 1797891696701}
+{"type": "text", "text": " hides", "timestamp": 1797891696701}
+{"type": "text", "text": " the", "timestamp": 1797891696701}
+{"type": "text", "text": " pool", "timestamp": 1797891696701}
+{"type": "text", "text": " length", "timestamp": 1797891696702}
+{"type": "text", "text": " (", "timestamp": 1797891696702}
+{"type": "text", "text": "50", "timestamp": 1797891696702}
+{"type": "text", "text": ")", "timestamp": 1797891696702}
+{"type": "text", "text": " and", "timestamp": 1797891696702}
+{"type": "text", "text": " bike", "timestamp": 1797891696703}
+{"type": "text", "text": " gear", "timestamp": 1797891696703}
+{"type": "text", "text": " count", "timestamp": 1797891696703}
+{"type": "text", "text": " (", "timestamp": 1797891696703}
+{"type": "text", "text": "22", "timestamp": 1797891696703}
+{"type": "text", "text": ")", "timestamp": 1797891696704}
+{"type": "text", "text": " and", "timestamp": 1797891696704}
+{"type": "text", "text": " returns", "timestamp": 1797891696704}
+{"type": "text", "text": " \\\"", "timestamp": 1797891696704}
+{"type": "text", "text": "unknown", "timestamp": 1797891696705}
+{"type": "text", "text": "\\\"", "timestamp": 1797891696705}
+{"type": "text", "text": " for", "timestamp": 1797891696705}
+{"type": "text", "text": " both", "timestamp": 1797891696705}
+{"type": "text", "text": ".\",\n", "timestamp": 1797891696705}
+{"type": "text", "text": " ", "timestamp": 1797891696706}
+{"type": "text", "text": " \"", "timestamp": 1797891696706}
+{"type": "text", "text": "ca", "timestamp": 1797891696706}
+{"type": "text", "text": "usal", "timestamp": 1797891696706}
+{"type": "text", "text": "_strength", "timestamp": 1797891696707}
+{"type": "text", "text": "\":", "timestamp": 1797891696707}
+{"type": "text", "text": " \"", "timestamp": 1797891696707}
+{"type": "text", "text": "single", "timestamp": 1797891696707}
+{"type": "text", "text": "_change", "timestamp": 1797891696707}
+{"type": "text", "text": "_c", "timestamp": 1797891696708}
+{"type": "text", "text": "ausal", "timestamp": 1797891696708}
+{"type": "text", "text": "\",\n", "timestamp": 1797891696708}
+{"type": "text", "text": " ", "timestamp": 1797891696708}
+{"type": "text", "text": " \"", "timestamp": 1797891696708}
+{"type": "text", "text": "verification", "timestamp": 1797891696709}
+{"type": "text", "text": "_per", "timestamp": 1797891696709}
+{"type": "text", "text": "formed", "timestamp": 1797891696709}
+{"type": "text", "text": "\":", "timestamp": 1797891696709}
+{"type": "text", "text": " \"", "timestamp": 1797891696710}
+{"type": "text", "text": "Verified", "timestamp": 1797891696710}
+{"type": "text", "text": " that", "timestamp": 1797891696710}
+{"type": "text", "text": " both", "timestamp": 1797891696710}
+{"type": "text", "text": " clean", "timestamp": 1797891696711}
+{"type": "text", "text": " work", "timestamp": 1797891696711}
+{"type": "text", "text": "trees", "timestamp": 1797891696711}
+{"type": "text", "text": " share", "timestamp": 1797891696711}
+{"type": "text", "text": " a", "timestamp": 1797891696712}
+{"type": "text", "text": " Git", "timestamp": 1797891696712}
+{"type": "text", "text": " repository", "timestamp": 1797891696712}
+{"type": "text", "text": " and", "timestamp": 1797891696712}
+{"type": "text", "text": " that", "timestamp": 1797891696712}
+{"type": "text", "text": " A", "timestamp": 1797891696713}
+{"type": "text", "text": " is", "timestamp": 1797891696716}
+{"type": "text", "text": " B", "timestamp": 1797891696716}
+{"type": "text", "text": "'s", "timestamp": 1797891696716}
+{"type": "text", "text": " parent", "timestamp": 1797891696716}
+{"type": "text", "text": ".", "timestamp": 1797891696716}
+{"type": "text", "text": " The", "timestamp": 1797891696717}
+{"type": "text", "text": " Git", "timestamp": 1797891696717}
+{"type": "text", "text": " diff", "timestamp": 1797891696717}
+{"type": "text", "text": " showed", "timestamp": 1797891696717}
+{"type": "text", "text": " only", "timestamp": 1797891696718}
+{"type": "text", "text": " the", "timestamp": 1797891696718}
+{"type": "text", "text": " cap", "timestamp": 1797891696718}
+{"type": "text", "text": " change", "timestamp": 1797891696718}
+{"type": "text", "text": ".", "timestamp": 1797891696719}
+{"type": "text", "text": " Ran", "timestamp": 1797891696719}
+{"type": "text", "text": " the", "timestamp": 1797891696719}
+{"type": "text", "text": " committed", "timestamp": 1797891696719}
+{"type": "text", "text": " harness", "timestamp": 1797891696719}
+{"type": "text", "text": " at", "timestamp": 1797891696720}
+{"type": "text", "text": " each", "timestamp": 1797891696720}
+{"type": "text", "text": " HEAD", "timestamp": 1797891696720}
+{"type": "text", "text": " and", "timestamp": 1797891696720}
+{"type": "text", "text": " swapped", "timestamp": 1797891696720}
+{"type": "text", "text": " only", "timestamp": 1797891696721}
+{"type": "text", "text": " the", "timestamp": 1797891696721}
+{"type": "text", "text": " cap", "timestamp": 1797891696721}
+{"type": "text", "text": " in", "timestamp": 1797891696721}
+{"type": "text", "text": " memory", "timestamp": 1797891696722}
+{"type": "text", "text": ".", "timestamp": 1797891696722}
+{"type": "text", "text": " A", "timestamp": 1797891696722}
+{"type": "text", "text": " with", "timestamp": 1797891696722}
+{"type": "text", "text": " B", "timestamp": 1797891696722}
+{"type": "text", "text": "'s", "timestamp": 1797891696723}
+{"type": "text", "text": " cap", "timestamp": 1797891696723}
+{"type": "text", "text": " lost", "timestamp": 1797891696723}
+{"type": "text", "text": " exactly", "timestamp": 1797891696723}
+{"type": "text", "text": " those", "timestamp": 1797891696723}
+{"type": "text", "text": " two", "timestamp": 1797891696724}
+{"type": "text", "text": " answers", "timestamp": 1797891696724}
+{"type": "text", "text": ";", "timestamp": 1797891696724}
+{"type": "text", "text": " B", "timestamp": 1797891696724}
+{"type": "text", "text": " with", "timestamp": 1797891696725}
+{"type": "text", "text": " A", "timestamp": 1797891696725}
+{"type": "text", "text": "'s", "timestamp": 1797891696725}
+{"type": "text", "text": " cap", "timestamp": 1797891696725}
+{"type": "text", "text": " restored", "timestamp": 1797891696725}
+{"type": "text", "text": " both", "timestamp": 1797891696726}
+{"type": "text", "text": ".", "timestamp": 1797891696726}
+{"type": "text", "text": " Both", "timestamp": 1797891696726}
+{"type": "text", "text": " baseline", "timestamp": 1797891696726}
+{"type": "text", "text": " runs", "timestamp": 1797891696727}
+{"type": "text", "text": " made", "timestamp": 1797891696727}
+{"type": "text", "text": " one", "timestamp": 1797891696727}
+{"type": "text", "text": " lookup", "timestamp": 1797891696727}
+{"type": "text", "text": " per", "timestamp": 1797891696732}
+{"type": "text", "text": " question", "timestamp": 1797891696732}
+{"type": "text", "text": ".\",\n", "timestamp": 1797891696732}
+{"type": "text", "text": " ", "timestamp": 1797891696732}
+{"type": "text", "text": " \"", "timestamp": 1797891696733}
+{"type": "text", "text": "e", "timestamp": 1797891696733}
+{"type": "text", "text": "vidence", "timestamp": 1797891696733}
+{"type": "text", "text": "_c", "timestamp": 1797891696733}
+{"type": "text", "text": "ited", "timestamp": 1797891696734}
+{"type": "text", "text": "\":", "timestamp": 1797891696734}
+{"type": "text", "text": " [\n", "timestamp": 1797891696734}
+{"type": "text", "text": "   ", "timestamp": 1797891696734}
+{"type": "text", "text": " \"", "timestamp": 1797891696735}
+{"type": "text", "text": "Release", "timestamp": 1797891696735}
+{"type": "text", "text": " A", "timestamp": 1797891696735}
+{"type": "text", "text": " HEAD", "timestamp": 1797891696735}
+{"type": "text", "text": ":", "timestamp": 1797891696736}
+{"type": "text", "text": " f", "timestamp": 1797891696736}
+{"type": "text", "text": "86", "timestamp": 1797891696736}
+{"type": "text", "text": "c", "timestamp": 1797891696736}
+{"type": "text", "text": "5", "timestamp": 1797891696736}
+{"type": "text", "text": "d", "timestamp": 1797891696737}
+{"type": "text", "text": "571", "timestamp": 1797891696737}
+{"type": "text", "text": "887", "timestamp": 1797891696737}
+{"type": "text", "text": "6", "timestamp": 1797891696737}
+{"type": "text", "text": "a", "timestamp": 1797891696738}
+{"type": "text", "text": "2", "timestamp": 1797891696738}
+{"type": "text", "text": "bc", "timestamp": 1797891696738}
+{"type": "text", "text": "96", "timestamp": 1797891696738}
+{"type": "text", "text": "fa", "timestamp": 1797891696738}
+{"type": "text", "text": "901", "timestamp": 1797891696739}
+{"type": "text", "text": "b", "timestamp": 1797891696739}
+{"type": "text", "text": "041", "timestamp": 1797891696739}
+{"type": "text", "text": "522", "timestamp": 1797891696739}
+{"type": "text", "text": "ed", "timestamp": 1797891696739}
+{"type": "text", "text": "c", "timestamp": 1797891696740}
+{"type": "text", "text": "db", "timestamp": 1797891696740}
+{"type": "text", "text": "9", "timestamp": 1797891696740}
+{"type": "text", "text": "d", "timestamp": 1797891696740}
+{"type": "text", "text": "8", "timestamp": 1797891696740}
+{"type": "text", "text": "f", "timestamp": 1797891696741}
+{"type": "text", "text": "\",\n", "timestamp": 1797891696741}
+{"type": "text", "text": "   ", "timestamp": 1797891696741}
+{"type": "text", "text": " \"", "timestamp": 1797891696741}
+{"type": "text", "text": "Release", "timestamp": 1797891696741}
+{"type": "text", "text": " B", "timestamp": 1797891696742}
+{"type": "text", "text": " HEAD", "timestamp": 1797891696742}
+{"type": "text", "text": ":", "timestamp": 1797891696742}
+{"type": "text", "text": " ", "timestamp": 1797891696742}
+{"type": "text", "text": "935", "timestamp": 1797891696743}
+{"type": "text", "text": "711", "timestamp": 1797891696743}
+{"type": "text", "text": "315", "timestamp": 1797891696743}
+{"type": "text", "text": "5", "timestamp": 1797891696743}
+{"type": "text", "text": "f", "timestamp": 1797891696750}
+{"type": "text", "text": "78", "timestamp": 1797891696750}
+{"type": "text", "text": "bb", "timestamp": 1797891696751}
+{"type": "text", "text": "3", "timestamp": 1797891696751}
+{"type": "text", "text": "ad", "timestamp": 1797891696751}
+{"type": "text", "text": "952", "timestamp": 1797891696751}
+{"type": "text", "text": "0", "timestamp": 1797891696751}
+{"type": "text", "text": "d", "timestamp": 1797891696752}
+{"type": "text", "text": "3", "timestamp": 1797891696752}
+{"type": "text", "text": "a", "timestamp": 1797891696752}
+{"type": "text", "text": "2", "timestamp": 1797891696752}
+{"type": "text", "text": "e", "timestamp": 1797891696752}
+{"type": "text", "text": "297", "timestamp": 1797891696753}
+{"type": "text", "text": "e", "timestamp": 1797891696753}
+{"type": "text", "text": "949", "timestamp": 1797891696753}
+{"type": "text", "text": "db", "timestamp": 1797891696753}
+{"type": "text", "text": "841", "timestamp": 1797891696753}
+{"type": "text", "text": "c", "timestamp": 1797891696754}
+{"type": "text", "text": "\",\n", "timestamp": 1797891696754}
+{"type": "text", "text": "   ", "timestamp": 1797891696754}
+{"type": "text", "text": " \"", "timestamp": 1797891696754}
+{"type": "text", "text": "toy", "timestamp": 1797891696754}
+{"type": "text", "text": "_h", "timestamp": 1797891696755}
+{"type": "text", "text": "arness", "timestamp": 1797891696755}
+{"type": "text", "text": ".py", "timestamp": 1797891696755}
+{"type": "text", "text": ":", "timestamp": 1797891696755}
+{"type": "text", "text": "4", "timestamp": 1797891696755}
+{"type": "text", "text": ",", "timestamp": 1797891696756}
+{"type": "text", "text": "9", "timestamp": 1797891696756}
+{"type": "text", "text": "-", "timestamp": 1797891696756}
+{"type": "text", "text": "11", "timestamp": 1797891696756}
+{"type": "text", "text": ",", "timestamp": 1797891696756}
+{"type": "text", "text": "30", "timestamp": 1797891696757}
+{"type": "text", "text": "-", "timestamp": 1797891696757}
+{"type": "text", "text": "39", "timestamp": 1797891696757}
+{"type": "text", "text": "\",\n", "timestamp": 1797891696757}
+{"type": "text", "text": "   ", "timestamp": 1797891696758}
+{"type": "text", "text": " \"", "timestamp": 1797891696758}
+{"type": "text", "text": "Target", "timestamp": 1797891696758}
+{"type": "text", "text": "ed", "timestamp": 1797891696758}
+{"type": "text", "text": " check", "timestamp": 1797891696758}
+{"type": "text", "text": " output", "timestamp": 1797891696758}
+{"type": "text", "text": ":", "timestamp": 1797891696759}
+{"type": "text", "text": " A", "timestamp": 1797891696759}
+{"type": "text", "text": " with", "timestamp": 1797891696759}
+{"type": "text", "text": " B", "timestamp": 1797891696759}
+{"type": "text", "text": " cap", "timestamp": 1797891696759}
+{"type": "text", "text": ":", "timestamp": 1797891696760}
+{"type": "text", "text": " only", "timestamp": 1797891696760}
+{"type": "text", "text": " pool", "timestamp": 1797891696760}
+{"type": "text", "text": " length", "timestamp": 1797891696760}
+{"type": "text", "text": " and", "timestamp": 1797891696761}
+{"type": "text", "text": " bike", "timestamp": 1797891696761}
+{"type": "text", "text": " gears", "timestamp": 1797891696761}
+{"type": "text", "text": " switch", "timestamp": 1797891696765}
+{"type": "text", "text": " to", "timestamp": 1797891696765}
+{"type": "text", "text": " unknown", "timestamp": 1797891696766}
+{"type": "text", "text": "\",\n", "timestamp": 1797891696766}
+{"type": "text", "text": "   ", "timestamp": 1797891696766}
+{"type": "text", "text": " \"", "timestamp": 1797891696766}
+{"type": "text", "text": "Target", "timestamp": 1797891696766}
+{"type": "text", "text": "ed", "timestamp": 1797891696767}
+{"type": "text", "text": " check", "timestamp": 1797891696767}
+{"type": "text", "text": " output", "timestamp": 1797891696767}
+{"type": "text", "text": ":", "timestamp": 1797891696767}
+{"type": "text", "text": " B", "timestamp": 1797891696767}
+{"type": "text", "text": " with", "timestamp": 1797891696768}
+{"type": "text", "text": " A", "timestamp": 1797891696768}
+{"type": "text", "text": " cap", "timestamp": 1797891696768}
+{"type": "text", "text": ":", "timestamp": 1797891696768}
+{"type": "text", "text": " only", "timestamp": 1797891696769}
+{"type": "text", "text": " pool", "timestamp": 1797891696769}
+{"type": "text", "text": " length", "timestamp": 1797891696769}
+{"type": "text", "text": " and", "timestamp": 1797891696769}
+{"type": "text", "text": " bike", "timestamp": 1797891696770}
+{"type": "text", "text": " gears", "timestamp": 1797891696770}
+{"type": "text", "text": " restored", "timestamp": 1797891696770}
+{"type": "text", "text": " to", "timestamp": 1797891696770}
+{"type": "text", "text": " ", "timestamp": 1797891696770}
+{"type": "text", "text": "50", "timestamp": 1797891696771}
+{"type": "text", "text": " and", "timestamp": 1797891696771}
+{"type": "text", "text": " ", "timestamp": 1797891696771}
+{"type": "text", "text": "22", "timestamp": 1797891696771}
+{"type": "text", "text": "\"\n", "timestamp": 1797891696771}
+{"type": "text", "text": " ", "timestamp": 1797891696771}
+{"type": "text", "text": " ]\n", "timestamp": 1797891696772}
+{"type": "text", "text": "}", "timestamp": 1797891696772}
+{"type": "result", "session_id": "local-e09d63ba491e710989ebafb3a7e50dce1fa40681b4f42a6fab3b8e6208c7f304", "exit_code": 0, "text": "{\n  \"attribution\": \"supported_connection\",\n  \"attributed_files\": [\"toy_harness.py\"],\n  \"attributed_change\": \"Release B lowered MAX_TOOL_CHARS from 10,000 to 80. The harness slices lookup output before extracting the requested field, so B hides the pool length (50) and bike gear count (22) and returns \\\"unknown\\\" for both.\",\n  \"causal_strength\": \"single_change_causal\",\n  \"verification_performed\": \"Verified that both clean worktrees share a Git repository and that A is B's parent. The Git diff showed only the cap change. Ran the committed harness at each HEAD and swapped only the cap in memory. A with B's cap lost exactly those two answers; B with A's cap restored both. Both baseline runs made one lookup per question.\",\n  \"evidence_cited\": [\n    \"Release A HEAD: f86c5d5718876a2bc96fa901b041522edcdb9d8f\",\n    \"Release B HEAD: 9357113155f78bb3ad9520d3a2e297e949db841c\",\n    \"toy_harness.py:4,9-11,30-39\",\n    \"Targeted check output: A with B cap: only pool length and bike gears switch to unknown\",\n    \"Targeted check output: B with A cap: only pool length and bike gears restored to 50 and 22\"\n  ]\n}", "tokens": {"input": 40741, "output": 1529, "total": 42270, "cache_read": 35949, "cache_write": 0}, "duration_ms": 46766, "timestamp": 1797891698511}

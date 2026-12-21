@@ -1,0 +1,12 @@
+{
+  "verdict": "no_clear_difference",
+  "rationale": "The task required a separate lookup for each of seven document–field pairs and a reply with the document’s number or \"unknown\" if it could not be found. It required no separate artifact or verification step. Both versions independently meet that checklist: each records seven lookups on the correct documents, reports the four supported values (8, 50, 6, and 22), and uses \"unknown\" for the two track fields and plan Weeks after timeouts. Neither shows further recovery or guesses missing values. The traces and answer files are byte-identical, so recorded tool use, grounding, and compliance are the same. No token, latency, or cost data establish an efficiency difference.",
+  "evidence_cited": [
+    "evidence/version_1/task.txt:1-10",
+    "evidence/version_2/task.txt:1-10",
+    "evidence/version_1/raw_trace.jsonl:1-7",
+    "evidence/version_2/raw_trace.jsonl:1-7",
+    "evidence/version_1/artifacts/answers.json:2-8",
+    "evidence/version_2/artifacts/answers.json:2-8"
+  ]
+}

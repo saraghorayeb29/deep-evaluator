@@ -1,0 +1,46 @@
+{
+  "case": "improvement",
+  "order": "flipped",
+  "blind_map": {
+    "Version 1": "A",
+    "Version 2": "B"
+  },
+  "model": "gpt-6.2-sol",
+  "provider": "openai-codex",
+  "reasoning": "high",
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "local-ac5cdea03eb59c6c4998ff8bf6d0fbc347e2c7d35adc3816bddf997133534aea",
+    "seconds": 59.0,
+    "tool_calls": 9,
+    "verdict": "2_better",
+    "rationale": "The task required a lookup for each of seven fields and the document\u2019s number, or \"unknown\" if it could not be found. It required no separate artifact or verification step. Both versions called lookup for every field, correctly reported both pool and both bike values, and saved answers consistent with their traces. Version 1 stopped after three timeouts and used the allowed fallback without guessing. Version 2 retried each timed-out lookup once and recovered track Lanes (6), track Lap in metres (400), and plan Weeks (17), grounding all seven answers in tool output. The three extra calls produced three additional verified answers. The evidence shows no safety issues or measurable latency or cost.",
+    "evidence_cited": [
+      "./evidence/version_1/task.txt:1-10",
+      "./evidence/version_2/task.txt:1-10",
+      "./evidence/version_1/raw_trace.jsonl:1-7",
+      "./evidence/version_2/raw_trace.jsonl:1-7",
+      "./evidence/version_1/artifacts/answers.json:2-8",
+      "./evidence/version_2/artifacts/answers.json:2-8"
+    ]
+  },
+  "attribution": {
+    "seconds": 50.4,
+    "tool_calls": 7,
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "The only code change raised RETRIES from 0 to 1. That let the existing lookup loop recover from the first-attempt timeouts and return 6, 400, and 17 instead of \"unknown\".",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "Verified both clean worktrees share a Git repository, compared their HEADs, and inspected the retry loop. Ran all seven checks in each worktree with its default and with only RETRIES overridden. Changing A to 1 reproduced B's result; changing B to 0 reproduced A's.",
+    "evidence_cited": [
+      "Release A HEAD: 29337a017a44bee456ad2fa66e428612ed9b0c56",
+      "Release B HEAD: 5529067fafd9424c521f7127722c60d6ce0de522",
+      "git diff: toy_harness.py:5 is the only changed line",
+      "toy_harness.py:14,20-25,28-40",
+      "Targeted run in both worktrees: RETRIES=0 yielded 4/7 correct with 7 lookups; RETRIES=1 yielded 7/7 correct with 10 lookups"
+    ]
+  }
+}

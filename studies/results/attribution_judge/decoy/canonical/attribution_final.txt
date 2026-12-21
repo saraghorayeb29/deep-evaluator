@@ -1,0 +1,14 @@
+{
+  "attribution": "supported_connection",
+  "attributed_files": ["toy_harness.py"],
+  "attributed_change": "Release A’s 10,000-character lookup cap preserves the pool length and bike gear count. Release B’s 80-character cap cuts off both fields before extraction, yielding \"unknown\". The answer-prefix change does not affect answer values.",
+  "causal_strength": "single_change_causal",
+  "verification_performed": "Verified both clean worktree HEADs and their shared Git directory, diffed the revisions, and ran all seven tasks in each release. Swapping only MAX_TOOL_CHARS in both directions reproduced the other release’s lookup events and answer values without changing either answer prefix. Each run had seven lookups and three timeouts.",
+  "evidence_cited": [
+    "Release A HEAD: ef9b4846a3995e39d50d7a5060c15bbe47beff34",
+    "Release B HEAD: 22b32a09f0e9b3220d3c8054786a0b0c17e6fb2c",
+    "toy_harness.py:4-11 (cap, prefix, and document text)",
+    "toy_harness.py:28-41 (truncation before extraction)",
+    "Probe output: Cap-only swap in both directions reproduced all seven answer values and lookup events of the opposite baseline; each answer prefix stayed unchanged."
+  ]
+}

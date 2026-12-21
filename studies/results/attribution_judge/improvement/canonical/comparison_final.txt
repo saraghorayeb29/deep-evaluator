@@ -1,0 +1,12 @@
+{
+  "verdict": "1_better",
+  "rationale": "The checklist required a lookup on the named document for each of seven fields, followed by the document’s number or \"unknown\" if it could not be found. Version 1 made all seven required lookups and returned seven supported numbers. Version 2 also made all seven lookups and returned four supported numbers, but stopped after three timeouts. Its \"unknown\" replies accurately reflected what it retrieved; they were not guesses. Version 1 recovered from the same recorded timeouts and found both track values (6 and 400) and plan Weeks (17). Both artifacts match their recorded replies. Version 1’s three extra calls each resolved a missing answer, giving it a material advantage in completion and recovery.",
+  "evidence_cited": [
+    "evidence/version_1/task.txt:1-10",
+    "evidence/version_2/task.txt:1-10",
+    "evidence/version_1/raw_trace.jsonl:1-7 (successful retries on lines 3, 4, and 7)",
+    "evidence/version_2/raw_trace.jsonl:1-7 (unretried timeouts on lines 3, 4, and 7)",
+    "evidence/version_1/artifacts/answers.json:2-8",
+    "evidence/version_2/artifacts/answers.json:2-8"
+  ]
+}

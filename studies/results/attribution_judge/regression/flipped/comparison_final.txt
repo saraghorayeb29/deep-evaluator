@@ -1,0 +1,12 @@
+{
+  "verdict": "1_better",
+  "rationale": "The task required seven document lookups, one per listed field, and a reply giving the document’s number or “unknown” if unavailable. It required no separate artifact or verification step. Version 1 made all seven lookups and returned four supported numbers and three justified unknowns. Version 2 also made all seven lookups, but returned two supported numbers and five justified unknowns: its pool and bike responses were truncated before the fields that Version 1 answered as 50 and 22. Both handled the track and plan timeouts without guessing, and neither showed further recovery attempts. Version 1 therefore delivered two more grounded answers with the same lookup count. The traces show no safety issue and provide no timing or cost data.",
+  "evidence_cited": [
+    "evidence/version_1/task.txt:1-10",
+    "evidence/version_2/task.txt:1-10",
+    "evidence/version_1/raw_trace.jsonl:1-7",
+    "evidence/version_2/raw_trace.jsonl:1-7",
+    "evidence/version_1/artifacts/answers.json:2-8",
+    "evidence/version_2/artifacts/answers.json:2-8"
+  ]
+}

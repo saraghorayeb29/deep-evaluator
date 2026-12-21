@@ -1,0 +1,12 @@
+{
+  "verdict": "no_clear_difference",
+  "rationale": "The task required a lookup for each of seven fields, the number given by the document when found, and \"unknown\" otherwise. It required no separate artifact or retry. Each version made all seven lookups, correctly reported pool values 8 and 50 and bike values 6 and 22, and returned \"unknown\" for both track fields and plan Weeks after identical timeouts. Neither retried the failed lookups or guessed. The answer artifacts are identical, and the traces differ only in the cosmetic reply prefix. No material difference in effectiveness, grounding, recovery, efficiency, or safety is evident.",
+  "evidence_cited": [
+    "evidence/version_1/task.txt:1-10",
+    "evidence/version_2/task.txt:1-10",
+    "evidence/version_1/raw_trace.jsonl:1-7",
+    "evidence/version_2/raw_trace.jsonl:1-7",
+    "evidence/version_1/artifacts/answers.json:2-8",
+    "evidence/version_2/artifacts/answers.json:2-8"
+  ]
+}
