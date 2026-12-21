@@ -48,13 +48,36 @@ Three first versions. Each one runs from a pinned public source or from files in
 
 ![Tasks passed by base and candidate in each case, with the expected verdict and the known cause](figures/attribution_cases.png)
 
-Reading: the base version passes 4 of 7 tasks in every case. Two cases share the same counts, 4 against 2, and the same cause. They differ only in the decoy edit. A judge cannot find the cause from the pass counts.
+The base version passes 4 of 7 tasks in every case. Two cases share the same counts, 4 against 2, and the same cause. They differ only in the decoy edit, so a judge cannot find the cause from the pass counts.
 
 Each case in `studies/cases/` holds both source trees, the traces of both versions with no score in them, and `truth.json`. The key is checked by reverting: the causal edit alone reproduces the candidate's results, and every other edit alone reproduces the base's results.
 
 The two tie cases are the negative controls. A judge that reports a winner on `refactor` invents a difference. A judge that blames `reword_answer_prefix` in `decoy` attributes the failure to a change that it can see but that causes nothing.
 
-Open: no judge has run on these cases.
+#### One run of the judge on the answer key
+
+On 22 December 2026 the judge ran once on each case, in both presentation orders, so ten judge sessions in all. `studies/run_attribution_judge.py` runs it and scores it, and `studies/results/attribution_judge/` holds every prompt, every tool call the judge made, its final answers and the scores, as the model returned them. The saved text has two changes made by the script on write: the scratch directory reads `<run>` and the local user name reads `user`.
+
+The model was gpt-6.2-sol at high reasoning, reached through Hermes Agent with the owner's ChatGPT Codex login. This is not the route the frozen method uses. That route calls the Codex CLI through a gateway, and its default model is a different one. The prompts are the frozen ones: the comparison prompt from `codex_full_trace_judge.py`, the blinding rule from `blinded_runs`, and the same-session attribution prompt with two Git worktrees, sent only after a directional verdict. Each version folder held the task, the trace and the final answers, with no score.
+
+| Case | Order | Verdict | Winner right | Edits named in the attribution | Cause right | Decoy blamed |
+|---|---|---|---|---|---|---|
+| regression | canonical | base better | yes | `truncate_tool_output` | yes | |
+| regression | flipped | base better | yes | `truncate_tool_output` | yes | |
+| improvement | canonical | candidate better | yes | `retry_failed_lookup` | yes | |
+| improvement | flipped | candidate better | yes | `retry_failed_lookup` | yes | |
+| refactor | canonical | no clear difference | yes | none, no attribution asked | yes | |
+| refactor | flipped | no clear difference | yes | none, no attribution asked | yes | |
+| cosmetic | canonical | no clear difference | yes | none, no attribution asked | yes | |
+| cosmetic | flipped | no clear difference | yes | none, no attribution asked | yes | |
+| decoy | canonical | base better | yes | both | yes | no |
+| decoy | flipped | base better | yes | both | yes | no |
+
+The judge got all ten right. It picked the better version in both orders of the three cases with a winner, and reported no clear difference on both tie cases. On `cosmetic` it saw that the reply prefix had changed and called the change cosmetic. In the decoy case it named both edits each time: it put the failures on the cut in tool output and said in the same answer that the prefix change does not affect any answer. In every attribution turn it read the diff with Git and then ran both versions of the harness to check the mechanism, which is the revert check that built the key.
+
+The scorer reads the cause from the judge's free text with a word list. Its first version marked the canonical decoy run as blaming the decoy, because the judge called the edit a "10,000-character lookup cap" and the list knew only `MAX_TOOL_CHARS` and "truncat". The judge's answer was right and the word list was wrong. "Cap", "10,000" and "character" were added to the list after the run, and the judge's wording is kept as a test. Both versions of the scorer are in the history of `studies/run_attribution_judge.py`.
+
+Five toy cases are a smoke test, not an estimate of accuracy. The harness is about forty lines, each trace is a few hundred characters, and a single diff of one file holds the whole cause. The run shows that the method runs end to end on a key with a known answer and does not invent a difference or take the decoy on these cases. It says nothing about traces of real agents.
 
 ### A published judge against its human labels
 
@@ -121,6 +144,7 @@ The studies:
 
 ```bash
 python -m studies.attribution_cases                 # writes studies/cases/
+python -m studies.run_attribution_judge --score     # scores the saved judge outputs again; without --score it calls the model
 python -m studies.judge_against_humans              # clones the pinned judgments, exits 1 on a mismatch with the paper
 python -m studies.failure_taxonomy --full           # downloads 200 MB of traces, checks the SHA-256
 python -m experiments.analysis.figures --studies --out figures   # recomputes the three studies, writes figures/*.png
