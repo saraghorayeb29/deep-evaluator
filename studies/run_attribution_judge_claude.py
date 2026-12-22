@@ -21,13 +21,13 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import dataclasses
 import json
 import os
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+from experiments.evaluator.claude_backend import as_event, bash_commands, drop_signatures  # noqa: F401  shared with the judge's backend
 from studies import run_attribution_judge as shared
 
 RESULTS_DIR = Path(__file__).with_name("results") / "attribution_judge_claude"
@@ -54,30 +54,6 @@ def options(workdir: Path, session_id: str | None, sdk=None):
     return sdk.ClaudeAgentOptions(model=MODEL, cwd=str(workdir), tools=list(TOOLS), allowed_tools=list(TOOLS),
                                   permission_mode="bypassPermissions", max_turns=MAX_TURNS, setting_sources=[],
                                   resume=session_id, env=env)
-
-
-def drop_signatures(event: dict) -> dict:
-    """The event with the opaque signature of each thinking block replaced by a marker; nothing else changes."""
-    for block in event.get("content") or []:
-        if isinstance(block, dict) and block.get("block") == "ThinkingBlock" and block.get("signature"):
-            block["signature"] = "<removed>"
-    return event
-
-
-def as_event(message) -> dict:
-    """One SDK message as a JSON-ready dict, with its class name as ``type`` and thinking signatures removed."""
-    body = dataclasses.asdict(message) if dataclasses.is_dataclass(message) else {"value": repr(message)}
-    content = getattr(message, "content", None)
-    if isinstance(content, list):
-        body["content"] = [{"block": type(block).__name__, **(dataclasses.asdict(block) if dataclasses.is_dataclass(block) else {"value": repr(block)})}
-                           for block in content]
-    return drop_signatures({"type": type(message).__name__, **body})
-
-
-def bash_commands(events: list[dict]) -> list[str]:
-    """The shell commands the agent ran, in order."""
-    return [block["input"].get("command", "") for event in events if event["type"] == "AssistantMessage"
-            for block in event.get("content") or [] if block.get("block") == "ToolUseBlock" and block.get("name") == "Bash"]
 
 
 async def _collect(prompt: str, opts, sdk) -> list[dict]:
