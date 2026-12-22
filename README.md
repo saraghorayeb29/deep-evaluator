@@ -61,13 +61,34 @@ Pooled over the 85 pairs. Raw agreement on the three labels, 95% interval from a
 | MT-Bench pairwise | judgments | 255 | 0.67 [0.58, 0.76] | 0.24 |
 | Agent-as-a-Judge | judgments | 253 | 0.56 [0.47, 0.65] | 0.14 |
 
-The majority of three Deep Evaluator judgments agrees with the benchmark score on 0.75 of pairs. Single judgments of the same judge (A2) agree on 0.73, the A3 pass on 0.73, and A1 on 0.73, but A1 is scored on 63 pairs only: it abstained on 63 of its 255 judgments (60 because the input did not fit the context window, 3 indeterminate), which left 22 of 85 pairs without a majority verdict, among them every compaction pair and 14 of 20 image pairs. MT-Bench pairwise and Agent-as-a-Judge agree less often; their majority of three gives 0.68 and 0.56.
+The majority of three Deep Evaluator judgments agrees with the benchmark score on 0.75 of pairs. The next section limits what this says about version effects. Single judgments of the same judge (A2) agree on 0.73, the A3 pass on 0.73, and A1 on 0.73, but A1 is scored on 63 pairs only: it abstained on 63 of its 255 judgments (60 because the input did not fit the context window, 3 indeterminate), which left 22 of 85 pairs without a majority verdict, among them every compaction pair and 14 of 20 image pairs. MT-Bench pairwise and Agent-as-a-Judge agree less often; their majority of three gives 0.68 and 0.56.
 
 ### Does the judge name a winner when nothing changed?
 
-The study has a control that I had not reported. On the 20 image tasks I also compared two runs of the same Codex version, with one judgment per pair. The judge named a winner in 22 of 40 judgments. On the different-version pairs of the same tasks it named one in 43 of 60.
+Yes, and in this sample exactly as often as when something did. On the 20 image-inspection tasks I gave the judge two kinds of pairs: two runs of the same Codex version, and the study's pairs of different versions. It named a winner in 0.70 of the judgments on both.
 
-Two runs of one version can differ in quality, because the agent is stochastic, so a winner on a same-version pair is not automatically a judge error. It does make a directional verdict on a single pair weak evidence of a version effect. A larger control with three judgments per pair is planned in [`studies/same_version_control/PLAN.md`](studies/same_version_control/PLAN.md), which also gives a blinding flaw of these 40 judgments.
+| | Judgments that name a winner | Share [95% CI] | Pairs with a directional 2-of-3 majority | Share [95% CI] |
+|---|---|---|---|---|
+| Same version | 84 of 120 | 0.70 [0.55, 0.84] | 27 of 40 | 0.68 [0.50, 0.82] |
+| Different versions | 42 of 60 | 0.70 [0.53, 0.85] | 15 of 20 | 0.75 [0.55, 0.90] |
+| Different minus same | | 0.00 [-0.14, 0.14] | | 0.07 [-0.15, 0.30] |
+
+These are 180 fresh judge sessions, three per pair, comparison turn only, with the frozen prompt and both kinds of pairs mixed in one run. The intervals resample the 20 tasks. No session failed.
+
+This is not a false positive rate. The agent is stochastic, so two runs of one version can differ in quality, and the judge may be right to prefer one. What it shows is that a directional verdict on a single pair is weak evidence of a version effect. On these tasks I found no sign that a named winner tells you whether the version changed. The 2-of-3 majority does not fix that, because it repeats the judgment and not the agent's run. To claim that a version is better, compare several runs of each version.
+
+The 0.75 above does not change, but it supports less than it seems to:
+
+- Most benchmark labels are ties. On the 83 pairs compared, answering "tie" every time would agree with the benchmark on 60, or 0.72. The judge agrees on 62. Its kappa of 0.46 shows that it does more than say "tie", but the raw number shows little of that.
+- Agreement with a benchmark score says that the judge and the score read the same two runs alike. It does not show that the judge detects version changes.
+
+It also limits the attribution table below. On image inspection a winner can come from ordinary variation between runs, and an attribution that names a changed file does not rule that out.
+
+The judge leans a little to the run shown first: 49 of the 84 winners on same-version pairs and 23 of the 42 on different-version pairs. In the older judgments the lean was stronger, 15 of 22 and 28 of 43. The study shows each pair in both orders for this reason.
+
+Before this run I had 40 same-version judgments that I had not reported, one per pair. They named a winner in 22 of 40, against 43 of 60 in the study. The new run does not reproduce that gap. In those 40 sessions the name of the working directory told the judge that both runs came from one version, which may have pushed it towards a tie. I keep them apart from the new judgments.
+
+Limits: this covers one feature of the five, the one where the judge names winners most often. The other four have no same-version control. With 20 tasks the interval still allows a difference of 0.14 in either direction. The second run of each version was made two days after the first, while the different-version pairs come from one batch. The new sessions used the judge model and Codex CLI version of the study, but another gateway, and a container in place of my laptop. I pushed the [plan](studies/same_version_control/PLAN.md) before the run. Every judgment is in [`judgments.csv`](studies/same_version_control/judgments.csv) and the tables are in [`results.md`](studies/same_version_control/results.md).
 
 ### Per feature
 
@@ -145,9 +166,10 @@ The tests run the `--check` comparison. Full tables, including the per-feature i
 | `experiments/ablations/` | The judge without tools; the judge without Git is a flag on the frozen judge |
 | `experiments/infra_audit.py`, `experiments/validate_run.py` | Outcome-blind checks that exclude runs broken by infrastructure faults |
 | `studies/codex_features.py`, `studies/results/codex_features/` | The Codex harness-feature study: the per-judgment frame, the tables and the figures |
+| `studies/same_version_control/` | The same-version control: plan, judgments, analysis and the script that ran it |
 | `studies/` | Three small studies on public data, described below |
 | `figures/` | One figure per study on public data, written by `python -m experiments.analysis.figures --studies` |
-| `tests/` | 231 tests that make no model calls |
+| `tests/` | 237 tests that make no model calls |
 
 Code layout and run commands are in [`experiments/README.md`](experiments/README.md).
 
@@ -333,6 +355,7 @@ The studies:
 
 ```bash
 python -m studies.codex_features --check            # recomputes the Codex study tables from the committed frame
+python -m studies.same_version_control.analyze --check   # recomputes the same-version control from its judgments
 python -m studies.attribution_cases                 # writes studies/cases/
 python -m studies.run_attribution_judge --score     # scores the saved judge outputs again; without --score it calls the model
 python -m studies.judge_against_humans              # clones the pinned judgments, exits 1 on a mismatch with the paper

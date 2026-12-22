@@ -129,6 +129,8 @@ def run_job(work: Path, image: str, job: str) -> None:
 
 def run(work: Path, image: str, workers: int, only: list) -> None:
     jobs = [j["job"] for j in json.loads((work / "jobs.json").read_text())]
+    (work / "tries").mkdir(exist_ok=True)
+    (work / "tries").chmod(0o755)  # collect reads it as the container user
     with ThreadPoolExecutor(workers) as pool:
         list(pool.map(lambda j: run_job(work, image, j), only or jobs))
     print("FINISHED", sum(any((t / "session.json").exists() for t in tries(work, j)) for j in jobs), "of", len(jobs), flush=True)

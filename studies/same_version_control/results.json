@@ -1,0 +1,130 @@
+{
+ "new_run": {
+  "judgments": {
+   "same": {
+    "judgments": 120,
+    "name_a_winner": 84,
+    "share": 0.7,
+    "1_better": 49,
+    "2_better": 35,
+    "no_clear_difference": 36,
+    "indeterminate": 0,
+    "position_1_share_of_winners": 0.5833333333333334
+   },
+   "different": {
+    "judgments": 60,
+    "name_a_winner": 42,
+    "share": 0.7,
+    "1_better": 23,
+    "2_better": 19,
+    "no_clear_difference": 18,
+    "indeterminate": 0,
+    "position_1_share_of_winners": 0.5476190476190477
+   }
+  },
+  "pairs": {
+   "same": {
+    "pairs": 40,
+    "directional_majority": 27,
+    "share": 0.675,
+    "tie_majority": 11,
+    "no_majority": 2,
+    "indeterminate_majority": 0
+   },
+   "different": {
+    "pairs": 20,
+    "directional_majority": 15,
+    "share": 0.75,
+    "tie_majority": 5,
+    "no_majority": 0,
+    "indeterminate_majority": 0
+   }
+  },
+  "judgment_share": {
+   "same": {
+    "share": 0.7,
+    "ci95": [
+     0.55,
+     0.8416666666666667
+    ]
+   },
+   "different": {
+    "share": 0.7,
+    "ci95": [
+     0.5333333333333333,
+     0.85
+    ]
+   },
+   "difference": {
+    "share": 0.0,
+    "ci95": [
+     -0.14166666666666672,
+     0.14166666666666672
+    ]
+   }
+  },
+  "pair_share": {
+   "same": {
+    "share": 0.675,
+    "ci95": [
+     0.5,
+     0.825
+    ]
+   },
+   "different": {
+    "share": 0.75,
+    "ci95": [
+     0.55,
+     0.9
+    ]
+   },
+   "difference": {
+    "share": 0.07499999999999996,
+    "ci95": [
+     -0.15000000000000002,
+     0.30000000000000004
+    ]
+   }
+  },
+  "tasks": 20,
+  "bootstrap": {
+   "seed": 20261223,
+   "replicates": 10000
+  },
+  "failed_sessions_rerun": 0
+ },
+ "earlier_judgments": {
+  "judgments": {
+   "same": {
+    "judgments": 40,
+    "name_a_winner": 22,
+    "share": 0.55,
+    "1_better": 15,
+    "2_better": 7,
+    "no_clear_difference": 18,
+    "indeterminate": 0,
+    "position_1_share_of_winners": 0.6818181818181818
+   },
+   "different": {
+    "judgments": 60,
+    "name_a_winner": 43,
+    "share": 0.7166666666666667,
+    "1_better": 28,
+    "2_better": 15,
+    "no_clear_difference": 17,
+    "indeterminate": 0,
+    "position_1_share_of_winners": 0.6511627906976745
+   }
+  },
+  "pairs": {
+   "different": {
+    "pairs": 20,
+    "directional_majority": 14,
+    "share": 0.7,
+    "tie_majority": 5,
+    "no_majority": 1,
+    "indeterminate_majority": 0
+   }
+  }
+ }
+}
