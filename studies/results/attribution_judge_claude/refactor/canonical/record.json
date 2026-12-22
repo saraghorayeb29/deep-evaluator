@@ -1,0 +1,33 @@
+{
+  "case": "refactor",
+  "order": "canonical",
+  "blind_map": {
+    "Version 1": "A",
+    "Version 2": "B"
+  },
+  "model": "claude-opus-4-8",
+  "provider": "claude-agent-sdk",
+  "max_turns": 16,
+  "tools": [
+    "Bash"
+  ],
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "5e57e6a7-f6d7-4382-a1a0-9b896a9cdca5",
+    "seconds": 30.0,
+    "tool_calls": 7,
+    "turns": 8,
+    "stop": "success",
+    "verdict": "no_clear_difference",
+    "rationale": "The two executions are byte-for-byte identical in both the raw trace and the answers.json artifact (confirmed by diff). Both call the lookup tool on each named document, correctly extract the requested numbers (pool: 8, 50; bike: 6, 22), and correctly answer 'unknown' for the three fields whose lookups timed out (track/Lanes, track/Lap in metres, plan/Weeks), exactly as the task instructs. Task effectiveness, trajectory, grounding, robustness, efficiency, and safety are indistinguishable. No material task-relevant advantage exists for either side.",
+    "evidence_cited": [
+      "version_1/artifacts/answers.json",
+      "version_2/artifacts/answers.json",
+      "version_1/raw_trace.jsonl (events 0-6)",
+      "version_2/raw_trace.jsonl (events 0-6)",
+      "diff version_1/raw_trace.jsonl version_2/raw_trace.jsonl => identical",
+      "diff of both answers.json => identical"
+    ]
+  },
+  "attribution": null
+}

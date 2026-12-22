@@ -1,0 +1,17 @@
+The mechanism is confirmed. Reverting only `MAX_TOOL_CHARS` (80→10_000) in release B fully restores release A's results, while the `ANSWER_PREFIX` change is cosmetic.
+
+```json
+{
+  "attribution": "supported_connection",
+  "attributed_files": ["toy_harness.py"],
+  "attributed_change": "MAX_TOOL_CHARS was reduced from 10_000 (release A) to 80 (release B). In run_task, the lookup output is truncated via `lookup(...)[:MAX_TOOL_CHARS]`. At 80 chars the pool document is cut at '...Lengt' and the bike document at '...set in a', so the regex `field + r\": (\\d+)\"` cannot find 'Length in metres: 50' or 'Gears: 22', which lie beyond char 80, yielding 'unknown'. Fields appearing early (Lane count: 8, Tyre pressure in bar: 6) still match. This exactly reproduces version_2's 5/7 result and truncated outputs; version_1 matches release A's full-text 7/7.",
+  "causal_strength": "single_change_causal",
+  "verification_performed": "Confirmed HEADs (A=12f09b9, B=9045a04). Ran `git diff 12f09b9 9045a04 -- toy_harness.py` (3 changed constants: MAX_TOOL_CHARS, ANSWER_PREFIX; RETRIES=0 in both). Executed both harnesses with `python3 -I`: A=pool 8/50, bike 6/22; B=pool 8/unknown, bike 6/unknown (matches traces). Isolation test: set only MAX_TOOL_CHARS=10_000 on release_b module → restored A's 7/7, proving the single causal variable; ANSWER_PREFIX is cosmetic.",
+  "evidence_cited": [
+    "git diff 12f09b9..9045a04: '-MAX_TOOL_CHARS = 10_000' / '+MAX_TOOL_CHARS = 80'",
+    "release_a/toy_harness.py: run_task `shown = lookup(document, attempts)[:MAX_TOOL_CHARS]` and `re.search(re.escape(field) + r\": (\\d+)\", shown)`",
+    "release_a run: pool/Length in metres->50, bike/Gears->22; release_b run: both ->unknown (MAX_TOOL_CHARS=80)",
+    "isolation run: release_b with MAX_TOOL_CHARS=10_000 -> pool/Length->50, bike/Gears->22 (OK)"
+  ]
+}
+```

@@ -1,0 +1,20 @@
+Confirmed. Release A (RETRIES=0) reproduces Version 2's answers exactly; Release B (RETRIES=1) reproduces Version 1's answers exactly. The single-line change is causal and consistent with the fixed finding (Version 1 = release B = better).
+
+```json
+{
+  "attribution": "supported_connection",
+  "attributed_files": ["toy_harness.py"],
+  "attributed_change": "The only diff between release A and release B is RETRIES = 0 -> RETRIES = 1 (toy_harness.py:5). run_task loops `for _ in range(RETRIES + 1)`; FLAKY documents 'track' and 'plan' raise TimeoutError on their first lookup. With RETRIES=0 (release A) only one attempt runs, shown stays empty, the regex finds nothing, and the answer is 'unknown'. With RETRIES=1 (release B) a second attempt succeeds and returns the document text, yielding the correct numbers. This exactly produces V2's premature 'unknown' vs V1's successful retry.",
+  "causal_strength": "single_change_causal",
+  "verification_performed": "Verified HEADs: release A=12f09b9, release B=6185b15 (B is a child of A). `git diff 12f09b9 6185b15 -- toy_harness.py` shows a single changed line (RETRIES 0->1). Read full harness to confirm the retry loop and FLAKY first-call-timeout mechanism. Copied both toy_harness.py to an isolated dir and ran each with python3 -I: release A yields unknown for track/Lanes, track/Lap, plan/Weeks; release B yields 6/400/17 — matching the two traces exactly.",
+  "evidence_cited": [
+    "git diff 12f09b9 6185b15: `-RETRIES = 0` / `+RETRIES = 1`",
+    "toy_harness.py:5 (RETRIES constant)",
+    "toy_harness.py:31 `for _ in range(RETRIES + 1)`",
+    "toy_harness.py:14,23-24 (FLAKY={'track','plan'}, first lookup raises TimeoutError)",
+    "toy_harness.py:38-39 (regex on shown; 'unknown' when empty)",
+    "run output release A: track/Lanes,track/Lap,plan/Weeks = unknown",
+    "run output release B: track/Lanes=6, track/Lap=400, plan/Weeks=17"
+  ]
+}
+```

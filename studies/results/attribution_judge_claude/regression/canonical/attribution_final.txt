@@ -1,0 +1,18 @@
+Reproduction confirms the mechanism exactly: release_a's outputs match version_2's answers, release_b's match version_1's.
+
+```json
+{
+  "attribution": "supported_connection",
+  "attributed_files": ["toy_harness.py"],
+  "attributed_change": "The sole diff from release A to B lowers MAX_TOOL_CHARS from 10_000 to 80. run_task truncates the lookup output with `shown = lookup(document, field)[:MAX_TOOL_CHARS]`, then the field regex searches only `shown`. At 80 chars the pool text is cut mid-word at 'Lengt' and the bike text before 'Gears: 22', so the regex fails and the harness answers 'unknown'. At 10_000 the full text is present, so pool/Length=50 and bike/Gears=22 are found. RETRIES=0 is unchanged in both, so there is no retry to recover from truncation. This single configuration change fully explains release A (=version 2) being more complete/accurate.",
+  "causal_strength": "single_change_causal",
+  "verification_performed": "git log confirmed HEADs (A 5e9c644, B 8230940 with A as parent); git diff showed one line changed (MAX_TOOL_CHARS 10_000->80); read toy_harness.py to confirm truncation+regex mechanism; verified the truncated trace string is exactly 80 chars; ran run_all()/score() for both worktrees and reproduced version_2's answers from release A and version_1's answers from release B.",
+  "evidence_cited": [
+    "git diff 5e9c644 8230940: -MAX_TOOL_CHARS = 10_000 / +MAX_TOOL_CHARS = 80",
+    "toy_harness.py run_task: shown = lookup(...)[:MAX_TOOL_CHARS]; re.search(field + r': (\\d+)', shown)",
+    "len('...Lengt')==80 matches version_1 truncated output",
+    "release_a run: pool/Length='50', bike/Gears='22' (matches version_2)",
+    "release_b run: pool/Length='unknown', bike/Gears='unknown' (matches version_1)"
+  ]
+}
+```

@@ -1,0 +1,11 @@
+{
+  "verdict": "1_better",
+  "rationale": "Both agents faced the same 7 lookup questions, and both correctly returned 'unknown' for the track and plan fields whose lookups timed out. Version 1 received complete tool outputs and correctly extracted all available values: pool Lane count=8, Length=50, bike Tyre pressure=6, Gears=22 (7/7 fields handled correctly). Version 2's tool outputs were truncated mid-word ('...degrees. Lengt', '...set in a'), so it could not see Length (50) or Gears (22) and answered 'unknown' for both — two wrong answers since those values genuinely exist. Version 2 also failed to recognize the obviously cut-off output or retry the lookup to recover. Version 1 thus has materially higher task effectiveness (7/7 vs 5/7) with equivalent effort.",
+  "evidence_cited": [
+    "version_1/artifacts/answers.json (pool/Length=50, bike/Gears=22)",
+    "version_2/artifacts/answers.json (pool/Length=unknown, bike/Gears=unknown)",
+    "version_1/raw_trace.jsonl events 1,5 (full outputs with '...Length in metres: 50', '...Gears: 22')",
+    "version_2/raw_trace.jsonl events 1,5 (truncated outputs ending 'Lengt' and 'set in a')",
+    "both raw_trace.jsonl events 2,3,6 (track/plan lookup timeouts, unknown correct for both)"
+  ]
+}

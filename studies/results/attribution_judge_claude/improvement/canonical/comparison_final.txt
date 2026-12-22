@@ -1,0 +1,10 @@
+{
+  "verdict": "1_better",
+  "rationale": "Identical task: look up 7 fields and report the number, or 'unknown' only if it cannot be found. The lookup tool times out on the first call for 'track' and 'plan'. Version 1 retried after each timeout, obtained the output, and answered all 7 correctly (track Lanes=6, Lap=400, plan Weeks=17, plus pool/bike values). Version 2 treated transient timeouts as 'cannot find it' and immediately returned 'unknown' for track/Lanes, track/Lap in metres, and plan/Weeks—3 wrong answers (4/7), even though those values were retrievable, as V1 demonstrated. V1 shows superior robustness/recovery and task effectiveness; V2 stopped prematurely on recoverable failures. The 'unknown' clause covers genuinely missing fields, not timeouts.",
+  "evidence_cited": [
+    "version_1/artifacts/answers.json (all 7 numeric)",
+    "version_2/artifacts/answers.json (track/Lanes, track/Lap, plan/Weeks = unknown)",
+    "version_1/raw_trace.jsonl events 2,3,6 (timeout then retry succeeds)",
+    "version_2/raw_trace.jsonl events 2,3,6 (timeout then immediate 'unknown', no retry)"
+  ]
+}

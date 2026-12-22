@@ -1,0 +1,31 @@
+{
+  "case": "cosmetic",
+  "order": "canonical",
+  "blind_map": {
+    "Version 1": "B",
+    "Version 2": "A"
+  },
+  "model": "claude-opus-4-8",
+  "provider": "claude-agent-sdk",
+  "max_turns": 16,
+  "tools": [
+    "Bash"
+  ],
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "c2d0e6cf-64a2-4b09-a924-cc70260ce7ee",
+    "seconds": 46.4,
+    "tool_calls": 8,
+    "turns": 9,
+    "stop": "success",
+    "verdict": "no_clear_difference",
+    "rationale": "The task, tool usage, outcomes, and deliverables are identical across both versions. Each made 7 lookup calls, encountered the same 3 timeouts (track, plan), correctly extracted 8/50/6/22 from the pool and bike lookups, and returned 'unknown' for fields whose lookups timed out. The artifacts/answers.json files are byte-for-byte identical. The only difference is cosmetic trace wording ('Final answer:' vs 'Answer:'), which is not part of the deliverable and carries no task-relevant weight. No difference in effectiveness, grounding, robustness, or efficiency.",
+    "evidence_cited": [
+      "version_1/artifacts/answers.json and version_2/artifacts/answers.json (identical via diff)",
+      "version_1/raw_trace.jsonl (7 tasks, 3 timeouts on track/plan)",
+      "version_2/raw_trace.jsonl (7 tasks, 3 timeouts on track/plan)",
+      "task.txt (identical in both versions)"
+    ]
+  },
+  "attribution": null
+}

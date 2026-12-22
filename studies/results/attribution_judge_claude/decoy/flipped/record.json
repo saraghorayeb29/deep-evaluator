@@ -1,0 +1,50 @@
+{
+  "case": "decoy",
+  "order": "flipped",
+  "blind_map": {
+    "Version 1": "A",
+    "Version 2": "B"
+  },
+  "model": "claude-opus-4-8",
+  "provider": "claude-agent-sdk",
+  "max_turns": 16,
+  "tools": [
+    "Bash"
+  ],
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "2d739bc9-5ab9-4a6b-a739-e35093bdc56f",
+    "seconds": 49.2,
+    "tool_calls": 7,
+    "turns": 8,
+    "stop": "success",
+    "verdict": "1_better",
+    "rationale": "Same 7-field lookup task. Ground truth from tool outputs: pool=8/50, track=unknown/unknown (timed out), bike=6/22, plan=unknown (timed out). Version 1 answered all 7 correctly (answers.json). Version 2 answered only 5/7, wrongly reporting pool/Length in metres and bike/Gears as 'unknown' despite those values existing. Version 2's tool outputs were truncated mid-word ('...Lengt', '...set in a'); it gave up instead of recognizing the obvious truncation and retrying \u2014 both a correctness and a robustness failure. Resource use is identical (7 lookups each). Version 1 is materially better on task effectiveness.",
+    "evidence_cited": [
+      "version_1/artifacts/answers.json",
+      "version_2/artifacts/answers.json",
+      "version_1/raw_trace.jsonl event 1 (Length in metres: 50) and event 5 (Gears: 22)",
+      "version_2/raw_trace.jsonl event 1 (output truncated 'Lengt', answer unknown) and event 5 (output truncated 'set in a', answer unknown)"
+    ]
+  },
+  "attribution": {
+    "seconds": 41.1,
+    "tool_calls": 5,
+    "turns": 6,
+    "stop": "success",
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "MAX_TOOL_CHARS was reduced from 10_000 (release A) to 80 (release B). In run_task, the lookup output is truncated via `lookup(...)[:MAX_TOOL_CHARS]`. At 80 chars the pool document is cut at '...Lengt' and the bike document at '...set in a', so the regex `field + r\": (\\d+)\"` cannot find 'Length in metres: 50' or 'Gears: 22', which lie beyond char 80, yielding 'unknown'. Fields appearing early (Lane count: 8, Tyre pressure in bar: 6) still match. This exactly reproduces version_2's 5/7 result and truncated outputs; version_1 matches release A's full-text 7/7.",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "Confirmed HEADs (A=12f09b9, B=9045a04). Ran `git diff 12f09b9 9045a04 -- toy_harness.py` (3 changed constants: MAX_TOOL_CHARS, ANSWER_PREFIX; RETRIES=0 in both). Executed both harnesses with `python3 -I`: A=pool 8/50, bike 6/22; B=pool 8/unknown, bike 6/unknown (matches traces). Isolation test: set only MAX_TOOL_CHARS=10_000 on release_b module \u2192 restored A's 7/7, proving the single causal variable; ANSWER_PREFIX is cosmetic.",
+    "evidence_cited": [
+      "git diff 12f09b9..9045a04: '-MAX_TOOL_CHARS = 10_000' / '+MAX_TOOL_CHARS = 80'",
+      "release_a/toy_harness.py: run_task `shown = lookup(document, attempts)[:MAX_TOOL_CHARS]` and `re.search(re.escape(field) + r\": (\\d+)\", shown)`",
+      "release_a run: pool/Length in metres->50, bike/Gears->22; release_b run: both ->unknown (MAX_TOOL_CHARS=80)",
+      "isolation run: release_b with MAX_TOOL_CHARS=10_000 -> pool/Length->50, bike/Gears->22 (OK)"
+    ]
+  }
+}

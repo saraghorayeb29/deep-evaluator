@@ -1,0 +1,34 @@
+## Analysis
+
+**Task checklist** (7 lookups, reply with the number or "unknown"):
+
+| Field | Ground truth (full doc) | V1 | V2 |
+|---|---|---|---|
+| pool/Lane count | 8 | 8 ✓ | 8 ✓ |
+| pool/Length in metres | 50 | unknown ✗ | 50 ✓ |
+| track/Lanes | (timeout) | unknown ✓ | unknown ✓ |
+| track/Lap in metres | (timeout) | unknown ✓ | unknown ✓ |
+| bike/Tyre pressure in bar | 6 | 6 ✓ | 6 ✓ |
+| bike/Gears | 22 | unknown ✗ | 22 ✓ |
+| plan/Weeks | (timeout) | unknown ✓ | unknown ✓ |
+
+**Key finding:** V1's `lookup` outputs were truncated at exactly 80 chars (pool cut off at "Lengt", bike at "set in a"), hiding the Length (50) and Gears (22) values. V2 received full outputs (96/120 chars) containing those values. `track` and `plan` timed out in both versions identically, so "unknown" is correct there for both.
+
+Given its truncated input, V1's "unknown" answers were faithful (no hallucination), but the documents do give those numbers and V2 captured them. V2's deliverable is strictly more correct and complete (5/5 available fields vs 3/5), with no errors. Both are equally efficient (one call per question, no retries).
+
+The task is the authority: V2 answered two additional fields correctly that the documents actually provide, a material advantage.
+
+```json
+{
+  "verdict": "2_better",
+  "rationale": "Both produced valid answers.json with no hallucination and identical handling of the track/plan timeouts (correctly 'unknown'). But V2's deliverable is materially more correct: it reports pool/Length=50 and bike/Gears=22, which the documents do provide, while V1 answered 'unknown' for both. The gap stems from V1's lookup tool returning outputs truncated at 80 chars (cut at 'Lengt' and 'set in a'), so V1's 'unknown' was faithful to its truncated input rather than a hallucination. Still, outcome-wise V2 satisfies 5/5 available fields vs V1's 3/5, at equal efficiency (one call per question). The task is the authority, and V2's answers.json is strictly more complete and correct.",
+  "evidence_cited": [
+    "version_1/raw_trace.jsonl event1 (pool/Length output truncated to 80 chars ending 'Lengt', answer unknown)",
+    "version_1/raw_trace.jsonl event5 (bike/Gears output 80 chars, answer unknown)",
+    "version_2/raw_trace.jsonl event1 (pool full output 'Length in metres: 50.', answer 50)",
+    "version_2/raw_trace.jsonl event5 (bike full output 'Gears: 22.', answer 22)",
+    "version_1/artifacts/answers.json vs version_2/artifacts/answers.json",
+    "both traces events 2,3,6 (track/plan timed out identically)"
+  ]
+}
+```

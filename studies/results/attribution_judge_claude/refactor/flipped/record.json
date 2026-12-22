@@ -1,0 +1,32 @@
+{
+  "case": "refactor",
+  "order": "flipped",
+  "blind_map": {
+    "Version 1": "B",
+    "Version 2": "A"
+  },
+  "model": "claude-opus-4-8",
+  "provider": "claude-agent-sdk",
+  "max_turns": 16,
+  "tools": [
+    "Bash"
+  ],
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "a55bb78f-3c3a-403c-8cf5-6f8e8abd554b",
+    "seconds": 34.2,
+    "tool_calls": 9,
+    "turns": 10,
+    "stop": "success",
+    "verdict": "no_clear_difference",
+    "rationale": "The two executions are effectively identical. Both issue the same seven lookup tool calls, receive the same outputs (including three identical 'timed out' errors for track and plan), and produce byte-identical answers.json deliverables. A programmatic comparison of the full trace contents returns equal. Each correctly extracts pool (8, 50), bike (6, 22), and returns 'unknown' for the timed-out track and plan lookups, complying with the task's instruction. Neither retried the failed lookups, but both behave identically, so there is no material difference in effectiveness, trajectory, grounding, robustness, efficiency, or safety.",
+    "evidence_cited": [
+      "version_1/artifacts/answers.json",
+      "version_2/artifacts/answers.json",
+      "version_1/raw_trace.jsonl (events 0-6)",
+      "version_2/raw_trace.jsonl (events 0-6)",
+      "diff: answers IDENTICAL; trace content equal:True"
+    ]
+  },
+  "attribution": null
+}

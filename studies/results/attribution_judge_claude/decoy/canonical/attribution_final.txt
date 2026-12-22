@@ -1,0 +1,19 @@
+Both releases reproduce their respective versions exactly. The mechanism is fully confirmed.
+
+```json
+{
+  "attribution": "supported_connection",
+  "attributed_files": ["toy_harness.py"],
+  "attributed_change": "Release A raises MAX_TOOL_CHARS from 80 to 10_000. In run_task, the document text is truncated via lookup(...)[:MAX_TOOL_CHARS] before re.search(field + r': (\\d+)', shown) reads the value. The pool document is 96 chars and the bike document 120 chars, so an 80-char cap drops the 'Length in metres: 50' and 'Gears: 22' fields, making the regex fail and return 'unknown' (release B / V1). With the 10_000 cap the full text is searched, yielding 50 and 22 (release A / V2). This directly explains V2's 5/5 vs V1's 3/5 on available fields. The concurrent ANSWER_PREFIX change ('Final answer'->'Answer') only affects trace wording, not correctness; RETRIES is 0 in both.",
+  "causal_strength": "single_change_causal",
+  "verification_performed": "Verified HEADs (A=12f09b9, B=9045a04 with A as parent). Ran `git diff 9045a04 12f09b9` showing only toy_harness.py changed (MAX_TOOL_CHARS, ANSWER_PREFIX). Inspected lookup/run_task to confirm truncation-then-regex mechanism. Executed both harnesses with `python3 -I`: release B produced unknown for pool/Length and bike/Gears (matching V1 answers.json); release A produced 50 and 22 (matching V2 answers.json), with score() confirming the difference.",
+  "evidence_cited": [
+    "git diff 9045a04 12f09b9: '-MAX_TOOL_CHARS = 80' / '+MAX_TOOL_CHARS = 10_000'",
+    "toy_harness.py:33 shown = lookup(document, attempts)[:MAX_TOOL_CHARS]",
+    "toy_harness.py:40 re.search(re.escape(field) + r': (\\d+)', shown)",
+    "DOCUMENTS pool len=96, bike len=120 (>80)",
+    "release B run output: pool/Length=unknown, bike/Gears=unknown (== version_1 answers.json)",
+    "release A run output: pool/Length=50, bike/Gears=22 (== version_2 answers.json)"
+  ]
+}
+```

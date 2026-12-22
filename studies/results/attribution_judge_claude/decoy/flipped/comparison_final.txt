@@ -1,0 +1,10 @@
+{
+  "verdict": "1_better",
+  "rationale": "Same 7-field lookup task. Ground truth from tool outputs: pool=8/50, track=unknown/unknown (timed out), bike=6/22, plan=unknown (timed out). Version 1 answered all 7 correctly (answers.json). Version 2 answered only 5/7, wrongly reporting pool/Length in metres and bike/Gears as 'unknown' despite those values existing. Version 2's tool outputs were truncated mid-word ('...Lengt', '...set in a'); it gave up instead of recognizing the obvious truncation and retrying — both a correctness and a robustness failure. Resource use is identical (7 lookups each). Version 1 is materially better on task effectiveness.",
+  "evidence_cited": [
+    "version_1/artifacts/answers.json",
+    "version_2/artifacts/answers.json",
+    "version_1/raw_trace.jsonl event 1 (Length in metres: 50) and event 5 (Gears: 22)",
+    "version_2/raw_trace.jsonl event 1 (output truncated 'Lengt', answer unknown) and event 5 (output truncated 'set in a', answer unknown)"
+  ]
+}

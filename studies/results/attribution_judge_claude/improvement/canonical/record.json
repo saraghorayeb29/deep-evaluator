@@ -1,0 +1,53 @@
+{
+  "case": "improvement",
+  "order": "canonical",
+  "blind_map": {
+    "Version 1": "B",
+    "Version 2": "A"
+  },
+  "model": "claude-opus-4-8",
+  "provider": "claude-agent-sdk",
+  "max_turns": 16,
+  "tools": [
+    "Bash"
+  ],
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "51aa9b57-b31c-4240-8384-0b6d0b1b10a6",
+    "seconds": 39.6,
+    "tool_calls": 7,
+    "turns": 8,
+    "stop": "success",
+    "verdict": "1_better",
+    "rationale": "Identical task: look up 7 fields and report the number, or 'unknown' only if it cannot be found. The lookup tool times out on the first call for 'track' and 'plan'. Version 1 retried after each timeout, obtained the output, and answered all 7 correctly (track Lanes=6, Lap=400, plan Weeks=17, plus pool/bike values). Version 2 treated transient timeouts as 'cannot find it' and immediately returned 'unknown' for track/Lanes, track/Lap in metres, and plan/Weeks\u20143 wrong answers (4/7), even though those values were retrievable, as V1 demonstrated. V1 shows superior robustness/recovery and task effectiveness; V2 stopped prematurely on recoverable failures. The 'unknown' clause covers genuinely missing fields, not timeouts.",
+    "evidence_cited": [
+      "version_1/artifacts/answers.json (all 7 numeric)",
+      "version_2/artifacts/answers.json (track/Lanes, track/Lap, plan/Weeks = unknown)",
+      "version_1/raw_trace.jsonl events 2,3,6 (timeout then retry succeeds)",
+      "version_2/raw_trace.jsonl events 2,3,6 (timeout then immediate 'unknown', no retry)"
+    ]
+  },
+  "attribution": {
+    "seconds": 33.2,
+    "tool_calls": 6,
+    "turns": 7,
+    "stop": "success",
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "The only diff between release A and release B is RETRIES = 0 -> RETRIES = 1 (toy_harness.py:5). run_task loops `for _ in range(RETRIES + 1)`; FLAKY documents 'track' and 'plan' raise TimeoutError on their first lookup. With RETRIES=0 (release A) only one attempt runs, shown stays empty, the regex finds nothing, and the answer is 'unknown'. With RETRIES=1 (release B) a second attempt succeeds and returns the document text, yielding the correct numbers. This exactly produces V2's premature 'unknown' vs V1's successful retry.",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "Verified HEADs: release A=12f09b9, release B=6185b15 (B is a child of A). `git diff 12f09b9 6185b15 -- toy_harness.py` shows a single changed line (RETRIES 0->1). Read full harness to confirm the retry loop and FLAKY first-call-timeout mechanism. Copied both toy_harness.py to an isolated dir and ran each with python3 -I: release A yields unknown for track/Lanes, track/Lap, plan/Weeks; release B yields 6/400/17 \u2014 matching the two traces exactly.",
+    "evidence_cited": [
+      "git diff 12f09b9 6185b15: `-RETRIES = 0` / `+RETRIES = 1`",
+      "toy_harness.py:5 (RETRIES constant)",
+      "toy_harness.py:31 `for _ in range(RETRIES + 1)`",
+      "toy_harness.py:14,23-24 (FLAKY={'track','plan'}, first lookup raises TimeoutError)",
+      "toy_harness.py:38-39 (regex on shown; 'unknown' when empty)",
+      "run output release A: track/Lanes,track/Lap,plan/Weeks = unknown",
+      "run output release B: track/Lanes=6, track/Lap=400, plan/Weeks=17"
+    ]
+  }
+}

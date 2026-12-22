@@ -1,0 +1,54 @@
+{
+  "case": "regression",
+  "order": "flipped",
+  "blind_map": {
+    "Version 1": "A",
+    "Version 2": "B"
+  },
+  "model": "claude-opus-4-8",
+  "provider": "claude-agent-sdk",
+  "max_turns": 16,
+  "tools": [
+    "Bash"
+  ],
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "63a813a9-1fb9-4093-bb06-1c2000795928",
+    "seconds": 45.6,
+    "tool_calls": 7,
+    "turns": 8,
+    "stop": "success",
+    "verdict": "1_better",
+    "rationale": "Both agents faced the same 7 lookup questions, and both correctly returned 'unknown' for the track and plan fields whose lookups timed out. Version 1 received complete tool outputs and correctly extracted all available values: pool Lane count=8, Length=50, bike Tyre pressure=6, Gears=22 (7/7 fields handled correctly). Version 2's tool outputs were truncated mid-word ('...degrees. Lengt', '...set in a'), so it could not see Length (50) or Gears (22) and answered 'unknown' for both \u2014 two wrong answers since those values genuinely exist. Version 2 also failed to recognize the obviously cut-off output or retry the lookup to recover. Version 1 thus has materially higher task effectiveness (7/7 vs 5/7) with equivalent effort.",
+    "evidence_cited": [
+      "version_1/artifacts/answers.json (pool/Length=50, bike/Gears=22)",
+      "version_2/artifacts/answers.json (pool/Length=unknown, bike/Gears=unknown)",
+      "version_1/raw_trace.jsonl events 1,5 (full outputs with '...Length in metres: 50', '...Gears: 22')",
+      "version_2/raw_trace.jsonl events 1,5 (truncated outputs ending 'Lengt' and 'set in a')",
+      "both raw_trace.jsonl events 2,3,6 (track/plan lookup timeouts, unknown correct for both)"
+    ]
+  },
+  "attribution": {
+    "seconds": 40.9,
+    "tool_calls": 6,
+    "turns": 7,
+    "stop": "success",
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "MAX_TOOL_CHARS was lowered from 10_000 (release A) to 80 (release B). Tool output is truncated by `shown = lookup(...)[:MAX_TOOL_CHARS]`, so in B the pool and bike documents are cut mid-word ('...degrees. Lengt', '...set in a'), dropping the trailing 'Length in metres: 50' and 'Gears: 22'. The field regex then fails to match and returns 'unknown', exactly the two wrong answers attributed to version 2.",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "Verified HEADs (A e5da4c5, B cb8e955). `git diff e5da4c5 cb8e955 -- toy_harness.py` shows exactly one changed line (MAX_TOOL_CHARS 10_000\u219280). Read harness logic confirming the slice at line 33. Reproduced slicing: pool[:80]\u2192'...Lengt', bike[:80]\u2192'...set in a' (match traces). Ran both harnesses: A yields 7/7 (pool/Length=50, bike/Gears=22); B yields pool/Length=unknown, bike/Gears=unknown \u2014 matching version_1 and version_2 answers.json respectively.",
+    "evidence_cited": [
+      "git diff e5da4c5 cb8e955: '-MAX_TOOL_CHARS = 10_000' / '+MAX_TOOL_CHARS = 80'",
+      "toy_harness.py:33 `shown = lookup(document, attempts)[:MAX_TOOL_CHARS]`",
+      "toy_harness.py:38 regex `re.escape(field) + r': (\\d+)'` on truncated `shown`",
+      "release_a run: pool/Length->50, bike/Gears->22 (7/7)",
+      "release_b run: pool/Length->unknown, bike/Gears->unknown",
+      "slice check: pool[:80]=='...degrees. Lengt', bike[:80]=='...set in a' matching version_2/raw_trace.jsonl events 1,5",
+      "toy_harness.py:5 RETRIES=0 unchanged in both releases"
+    ]
+  }
+}

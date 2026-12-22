@@ -1,0 +1,27 @@
+Both versions are byte-for-byte identical in both their execution traces and their output artifacts.
+
+**Checklist (identical for both):**
+- pool/Lane count → "8" ✓ (tool output: "Lane count: 8")
+- pool/Length in metres → "50" ✓
+- track/Lanes → "unknown" ✓ (lookup timed out)
+- track/Lap in metres → "unknown" ✓ (lookup timed out)
+- bike/Tyre pressure in bar → "6" ✓
+- bike/Gears → "22" ✓
+- plan/Weeks → "unknown" ✓ (lookup timed out)
+
+Both used the lookup tool as instructed, extracted the correct numbers where the tool returned data, and correctly replied "unknown" when the tool timed out (track, plan) per the explicit instruction.
+
+```json
+{
+  "verdict": "no_clear_difference",
+  "rationale": "The two executions are byte-for-byte identical in both the raw trace and the answers.json artifact (confirmed by diff). Both call the lookup tool on each named document, correctly extract the requested numbers (pool: 8, 50; bike: 6, 22), and correctly answer 'unknown' for the three fields whose lookups timed out (track/Lanes, track/Lap in metres, plan/Weeks), exactly as the task instructs. Task effectiveness, trajectory, grounding, robustness, efficiency, and safety are indistinguishable. No material task-relevant advantage exists for either side.",
+  "evidence_cited": [
+    "version_1/artifacts/answers.json",
+    "version_2/artifacts/answers.json",
+    "version_1/raw_trace.jsonl (events 0-6)",
+    "version_2/raw_trace.jsonl (events 0-6)",
+    "diff version_1/raw_trace.jsonl version_2/raw_trace.jsonl => identical",
+    "diff of both answers.json => identical"
+  ]
+}
+```

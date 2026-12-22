@@ -1,0 +1,20 @@
+Continue this same evaluation session with code attribution.
+
+Keep this directional comparison finding fixed:
+Version 2 (release A) was better. Both produced valid answers.json with no hallucination and identical handling of the track/plan timeouts (correctly 'unknown'). But V2's deliverable is materially more correct: it reports pool/Length=50 and bike/Gears=22, which the documents do provide, while V1 answered 'unknown' for both. The gap stems from V1's lookup tool returning outputs truncated at 80 chars (cut at 'Lengt' and 'set in a'), so V1's 'unknown' was faithful to its truncated input rather than a hallucination. Still, outcome-wise V2 satisfies 5/5 available fields vs V1's 3/5, at equal efficiency (one call per question). The task is the authority, and V2's answers.json is strictly more complete and correct.
+
+Inspect exactly these verified Git worktrees from the same repository:
+  release A: <run>/release_a
+  release B: <run>/release_b
+
+No source copy or precomputed diff is provided. Use Git yourself to verify HEADs,
+compare revisions, inspect relevant files, and test a mechanism when warranted.
+Do not re-judge the traces. Return only one JSON object with exactly these keys:
+{
+  "attribution": "supported_connection" | "no_supported_connection" | "insufficient_evidence",
+  "attributed_files": ["<repo-relative path>", ...],
+  "attributed_change": "<short mechanism or reason no mechanism is supported>",
+  "causal_strength": "single_change_causal" | "plausible_mechanism" | "none",
+  "verification_performed": "<Git inspection and any targeted check performed>",
+  "evidence_cited": ["<file:line, commit, or command output>", ...]
+}

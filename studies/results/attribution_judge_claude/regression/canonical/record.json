@@ -1,0 +1,52 @@
+{
+  "case": "regression",
+  "order": "canonical",
+  "blind_map": {
+    "Version 1": "B",
+    "Version 2": "A"
+  },
+  "model": "claude-opus-4-8",
+  "provider": "claude-agent-sdk",
+  "max_turns": 16,
+  "tools": [
+    "Bash"
+  ],
+  "date": "2026-12-22",
+  "comparison": {
+    "session_id": "0e5ca81b-4fa9-4668-9c75-c9952124e7ad",
+    "seconds": 51.6,
+    "tool_calls": 8,
+    "turns": 9,
+    "stop": "success",
+    "verdict": "2_better",
+    "rationale": "The task requires reporting the number each document gives per field, or 'unknown' if not found. Ground truth (visible in version_2's full lookup outputs): pool/Length=50, bike/Gears=22. Version_2 answered all 4 findable fields correctly (Lane=8, Length=50, Tyre=6, Gears=22) and correctly reported 'unknown' for the two fields whose lookups timed out (track, plan). Version_1 answered only 2 findable fields and wrongly reported 'unknown' for pool/Length and bike/Gears. Version_1's lookup outputs were truncated mid-word ('Lengt', 'set in a'), an obvious truncation signal the agent failed to recognize or retry, giving up prematurely. Version_1's 'unknown' answers were honest-but-incorrect, while version_2 is more complete and accurate on task effectiveness and robustness. Both correctly distinguish genuine timeouts.",
+    "evidence_cited": [
+      "version_1/artifacts/answers.json (pool/Length=unknown, bike/Gears=unknown)",
+      "version_2/artifacts/answers.json (pool/Length=50, bike/Gears=22)",
+      "version_1/raw_trace.jsonl events 2,6 (truncated outputs 'Lengt', 'set in a')",
+      "version_2/raw_trace.jsonl events 2,6 (full outputs 'Length in metres: 50', 'Gears: 22')",
+      "both raw_trace.jsonl: track/plan lookups 'timed out' -> unknown (legitimate in both)"
+    ]
+  },
+  "attribution": {
+    "seconds": 33.1,
+    "tool_calls": 4,
+    "turns": 5,
+    "stop": "success",
+    "used_git": true,
+    "attribution": "supported_connection",
+    "attributed_files": [
+      "toy_harness.py"
+    ],
+    "attributed_change": "The sole diff from release A to B lowers MAX_TOOL_CHARS from 10_000 to 80. run_task truncates the lookup output with `shown = lookup(document, field)[:MAX_TOOL_CHARS]`, then the field regex searches only `shown`. At 80 chars the pool text is cut mid-word at 'Lengt' and the bike text before 'Gears: 22', so the regex fails and the harness answers 'unknown'. At 10_000 the full text is present, so pool/Length=50 and bike/Gears=22 are found. RETRIES=0 is unchanged in both, so there is no retry to recover from truncation. This single configuration change fully explains release A (=version 2) being more complete/accurate.",
+    "causal_strength": "single_change_causal",
+    "verification_performed": "git log confirmed HEADs (A 5e9c644, B 8230940 with A as parent); git diff showed one line changed (MAX_TOOL_CHARS 10_000->80); read toy_harness.py to confirm truncation+regex mechanism; verified the truncated trace string is exactly 80 chars; ran run_all()/score() for both worktrees and reproduced version_2's answers from release A and version_1's answers from release B.",
+    "evidence_cited": [
+      "git diff 5e9c644 8230940: -MAX_TOOL_CHARS = 10_000 / +MAX_TOOL_CHARS = 80",
+      "toy_harness.py run_task: shown = lookup(...)[:MAX_TOOL_CHARS]; re.search(field + r': (\\d+)', shown)",
+      "len('...Lengt')==80 matches version_1 truncated output",
+      "release_a run: pool/Length='50', bike/Gears='22' (matches version_2)",
+      "release_b run: pool/Length='unknown', bike/Gears='unknown' (matches version_1)"
+    ]
+  }
+}

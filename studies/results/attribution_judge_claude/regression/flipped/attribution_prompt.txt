@@ -1,0 +1,20 @@
+Continue this same evaluation session with code attribution.
+
+Keep this directional comparison finding fixed:
+Version 1 (release A) was better. Both agents faced the same 7 lookup questions, and both correctly returned 'unknown' for the track and plan fields whose lookups timed out. Version 1 received complete tool outputs and correctly extracted all available values: pool Lane count=8, Length=50, bike Tyre pressure=6, Gears=22 (7/7 fields handled correctly). Version 2's tool outputs were truncated mid-word ('...degrees. Lengt', '...set in a'), so it could not see Length (50) or Gears (22) and answered 'unknown' for both — two wrong answers since those values genuinely exist. Version 2 also failed to recognize the obviously cut-off output or retry the lookup to recover. Version 1 thus has materially higher task effectiveness (7/7 vs 5/7) with equivalent effort.
+
+Inspect exactly these verified Git worktrees from the same repository:
+  release A: <run>/release_a
+  release B: <run>/release_b
+
+No source copy or precomputed diff is provided. Use Git yourself to verify HEADs,
+compare revisions, inspect relevant files, and test a mechanism when warranted.
+Do not re-judge the traces. Return only one JSON object with exactly these keys:
+{
+  "attribution": "supported_connection" | "no_supported_connection" | "insufficient_evidence",
+  "attributed_files": ["<repo-relative path>", ...],
+  "attributed_change": "<short mechanism or reason no mechanism is supported>",
+  "causal_strength": "single_change_causal" | "plausible_mechanism" | "none",
+  "verification_performed": "<Git inspection and any targeted check performed>",
+  "evidence_cited": ["<file:line, commit, or command output>", ...]
+}

@@ -1,0 +1,15 @@
+Both executions handle the same 7-question lookup task. The decisive difference is clear from the traces.
+
+```json
+{
+  "verdict": "2_better",
+  "rationale": "The task requires reporting the number each document gives per field, or 'unknown' if not found. Ground truth (visible in version_2's full lookup outputs): pool/Length=50, bike/Gears=22. Version_2 answered all 4 findable fields correctly (Lane=8, Length=50, Tyre=6, Gears=22) and correctly reported 'unknown' for the two fields whose lookups timed out (track, plan). Version_1 answered only 2 findable fields and wrongly reported 'unknown' for pool/Length and bike/Gears. Version_1's lookup outputs were truncated mid-word ('Lengt', 'set in a'), an obvious truncation signal the agent failed to recognize or retry, giving up prematurely. Version_1's 'unknown' answers were honest-but-incorrect, while version_2 is more complete and accurate on task effectiveness and robustness. Both correctly distinguish genuine timeouts.",
+  "evidence_cited": [
+    "version_1/artifacts/answers.json (pool/Length=unknown, bike/Gears=unknown)",
+    "version_2/artifacts/answers.json (pool/Length=50, bike/Gears=22)",
+    "version_1/raw_trace.jsonl events 2,6 (truncated outputs 'Lengt', 'set in a')",
+    "version_2/raw_trace.jsonl events 2,6 (full outputs 'Length in metres: 50', 'Gears: 22')",
+    "both raw_trace.jsonl: track/plan lookups 'timed out' -> unknown (legitimate in both)"
+  ]
+}
+```

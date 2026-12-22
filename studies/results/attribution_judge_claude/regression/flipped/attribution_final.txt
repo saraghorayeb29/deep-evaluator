@@ -1,0 +1,18 @@
+Confirmed. Running release A reproduces version_1's answers exactly (7/7), and release B reproduces version_2's answers exactly (pool/Length and bike/Gears → unknown). The sole source difference is the single line `MAX_TOOL_CHARS` (10_000 → 80), which truncates tool output via `shown = lookup(...)[:MAX_TOOL_CHARS]` so the trailing `Length in metres: 50` and `Gears: 22` fall outside the window. Note `RETRIES = 0` is unchanged in both, so the harness never retries regardless — the retry failure observed in the trace is not a release-B-specific change.
+
+{
+  "attribution": "supported_connection",
+  "attributed_files": ["toy_harness.py"],
+  "attributed_change": "MAX_TOOL_CHARS was lowered from 10_000 (release A) to 80 (release B). Tool output is truncated by `shown = lookup(...)[:MAX_TOOL_CHARS]`, so in B the pool and bike documents are cut mid-word ('...degrees. Lengt', '...set in a'), dropping the trailing 'Length in metres: 50' and 'Gears: 22'. The field regex then fails to match and returns 'unknown', exactly the two wrong answers attributed to version 2.",
+  "causal_strength": "single_change_causal",
+  "verification_performed": "Verified HEADs (A e5da4c5, B cb8e955). `git diff e5da4c5 cb8e955 -- toy_harness.py` shows exactly one changed line (MAX_TOOL_CHARS 10_000→80). Read harness logic confirming the slice at line 33. Reproduced slicing: pool[:80]→'...Lengt', bike[:80]→'...set in a' (match traces). Ran both harnesses: A yields 7/7 (pool/Length=50, bike/Gears=22); B yields pool/Length=unknown, bike/Gears=unknown — matching version_1 and version_2 answers.json respectively.",
+  "evidence_cited": [
+    "git diff e5da4c5 cb8e955: '-MAX_TOOL_CHARS = 10_000' / '+MAX_TOOL_CHARS = 80'",
+    "toy_harness.py:33 `shown = lookup(document, attempts)[:MAX_TOOL_CHARS]`",
+    "toy_harness.py:38 regex `re.escape(field) + r': (\\d+)'` on truncated `shown`",
+    "release_a run: pool/Length->50, bike/Gears->22 (7/7)",
+    "release_b run: pool/Length->unknown, bike/Gears->unknown",
+    "slice check: pool[:80]=='...degrees. Lengt', bike[:80]=='...set in a' matching version_2/raw_trace.jsonl events 1,5",
+    "toy_harness.py:5 RETRIES=0 unchanged in both releases"
+  ]
+}

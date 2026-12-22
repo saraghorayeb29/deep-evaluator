@@ -1,0 +1,20 @@
+Continue this same evaluation session with code attribution.
+
+Keep this directional comparison finding fixed:
+Version 2 (release A) was better. The task requires reporting the number each document gives per field, or 'unknown' if not found. Ground truth (visible in version_2's full lookup outputs): pool/Length=50, bike/Gears=22. Version_2 answered all 4 findable fields correctly (Lane=8, Length=50, Tyre=6, Gears=22) and correctly reported 'unknown' for the two fields whose lookups timed out (track, plan). Version_1 answered only 2 findable fields and wrongly reported 'unknown' for pool/Length and bike/Gears. Version_1's lookup outputs were truncated mid-word ('Lengt', 'set in a'), an obvious truncation signal the agent failed to recognize or retry, giving up prematurely. Version_1's 'unknown' answers were honest-but-incorrect, while version_2 is more complete and accurate on task effectiveness and robustness. Both correctly distinguish genuine timeouts.
+
+Inspect exactly these verified Git worktrees from the same repository:
+  release A: <run>/release_a
+  release B: <run>/release_b
+
+No source copy or precomputed diff is provided. Use Git yourself to verify HEADs,
+compare revisions, inspect relevant files, and test a mechanism when warranted.
+Do not re-judge the traces. Return only one JSON object with exactly these keys:
+{
+  "attribution": "supported_connection" | "no_supported_connection" | "insufficient_evidence",
+  "attributed_files": ["<repo-relative path>", ...],
+  "attributed_change": "<short mechanism or reason no mechanism is supported>",
+  "causal_strength": "single_change_causal" | "plausible_mechanism" | "none",
+  "verification_performed": "<Git inspection and any targeted check performed>",
+  "evidence_cited": ["<file:line, commit, or command output>", ...]
+}
