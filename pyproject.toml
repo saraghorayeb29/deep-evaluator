@@ -12,6 +12,9 @@ dependencies = ["numpy", "tqdm", "matplotlib"]
 [project.optional-dependencies]
 claude = ["claude-agent-sdk"]
 
+[project.scripts]
+deep-evaluator = "experiments.cli:main"
+
 [tool.setuptools]
 # The experiment code is a single importable package rooted at experiments/.
 packages = [
@@ -26,3 +29,6 @@ packages = [
     "experiments.trace_collection",
     "studies",
 ]
+
+[tool.setuptools.package-data]
+"experiments.evaluator" = ["schemas/*.json"]

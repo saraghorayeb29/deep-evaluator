@@ -121,6 +121,20 @@ def _version_dir(case: Path, arm: str, destination: Path) -> None:
     (destination / "artifacts" / "answers.json").write_text(json.dumps({t["task"]: t["answer"] for t in traces}, indent=2) + "\n")
 
 
+def export_case(case_name: str, destination: Path) -> Path:
+    """One case as two run directories (``run_a`` base, ``run_b`` candidate) and two source trees, for ``deep-evaluator judge``."""
+    case = CASES_DIR / case_name
+    for arm, label in (("base", "a"), ("candidate", "b")):
+        run = destination / f"run_{label}"
+        _version_dir(case, arm, run)
+        task = (run / "task.txt").read_text()
+        (run / "task.txt").unlink()  # the judge writes task.txt from run.json
+        (run / "run.json").write_text(json.dumps({"task_id": case_name, "task_prompt": task, "raw_trace_path": "raw_trace.jsonl",
+                                                  "artifacts_path": "artifacts", "completeness": {"ok": True, "reasons": []}}, indent=2) + "\n")
+        shutil.copytree(case / arm, destination / f"source_{label}")
+    return destination
+
+
 def _worktrees(case: Path, root: Path) -> tuple[Path, Path]:
     """One Git repository with release A (base) and release B (candidate) as two commits, checked out as two worktrees."""
     repo = root / "repo"
@@ -236,7 +250,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--score", action="store_true", help="score the saved outputs only")
     parser.add_argument("--workers", type=int, default=5)
+    parser.add_argument("--export", nargs=2, metavar=("CASE", "DIR"), help="write one case as run directories and source trees, then stop")
     args = parser.parse_args(argv)
+    if args.export:
+        print(export_case(args.export[0], Path(args.export[1])))
+        return 0
     if not args.score:
         jobs = [(case, order) for case in sorted(p.name for p in CASES_DIR.iterdir() if (p / "truth.json").is_file())
                 for order in ORDERS if not (RESULTS_DIR / case / order / "record.json").is_file()]
