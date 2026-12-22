@@ -140,7 +140,7 @@ The tests run the `--check` comparison. Full tables, including the per-feature i
 | `studies/codex_features.py`, `studies/results/codex_features/` | The Codex harness-feature study: the per-judgment frame, the tables and the figures |
 | `studies/` | Three small studies on public data, described below |
 | `figures/` | One figure per study on public data, written by `python -m experiments.analysis.figures --studies` |
-| `tests/` | 182 tests that make no model calls |
+| `tests/` | 205 tests that make no model calls |
 
 Code layout and run commands are in [`experiments/README.md`](experiments/README.md).
 
@@ -192,6 +192,21 @@ The judge got all ten right. It picked the better version in both orders of the 
 The scorer reads the cause from the judge's free text with a word list. Its first version marked the canonical decoy run as blaming the decoy, because the judge called the edit a "10,000-character lookup cap" and the list knew only `MAX_TOOL_CHARS` and "truncat". The judge's answer was right and the word list was wrong. "Cap", "10,000" and "character" were added to the list after the run, and the judge's wording is kept as a test. Both versions of the scorer are in the history of `studies/run_attribution_judge.py`.
 
 Five toy cases are a smoke test, not an estimate of accuracy. The harness is about forty lines, each trace is a few hundred characters, and a single diff of one file holds the whole cause. The run shows that the method runs end to end on a key with a known answer and does not invent a difference or take the decoy on these cases. It says nothing about traces of real agents.
+
+#### The same judge through the Claude Agent SDK
+
+`studies/run_attribution_judge_claude.py` runs the same frozen prompts, the same blinding, the same evidence folders and Git worktrees, and the same checks with a different agent: the Claude Code CLI, driven by the `claude-agent-sdk` Python package. The comparison turn must use a tool, and the attribution turn must use Git and run in the same session; the SDK resumes the comparison session for it. Bash is the only tool, the counterpart of the Hermes terminal tool, and each prompt is capped at 16 turns. The model is `claude-opus-4-8`, the judge model of the Codex study, reached through an Anthropic-compatible gateway. It ran once on 22 December 2026: ten judge sessions, with an attribution turn in the six that gave a directional verdict. The unchanged scorer scored it.
+
+| Judge | Run date | Winner right | Cause right | Decoy blamed |
+|---|---|---|---|---|
+| gpt-6.2-sol via Hermes Agent | 22 December 2026 | 10 of 10 | 10 of 10 | 0 of 2 |
+| claude-opus-4-8 via the Claude Agent SDK | 22 December 2026 | 10 of 10 | 10 of 10 | 0 of 2 |
+
+Both backends got all ten right. The Claude judge used 7 to 9 shell commands in each comparison turn and 4 to 6 in each attribution turn, read the diff with Git every time, and ran both versions of the harness in all six attribution turns. In the canonical decoy run its answer mentions all three edits the scorer looks for: it put the failures on the cut in tool output, said the prefix change affects only the wording of the trace, and noted that the retry count is the same in both. The scorer counts that as naming the decoy, not blaming it. `studies/results/attribution_judge_claude/` holds every prompt, every event and the scores in the same layout as the first run. Besides the path changes above, the script replaces the opaque signature of each thinking block, an encrypted string with no readable content, by `<removed>`.
+
+```bash
+python -m studies.run_attribution_judge_claude --score   # scores the saved outputs again; without --score it runs the ten sessions
+```
 
 ### A published judge against its human labels
 
