@@ -7,6 +7,9 @@ the scrubbing of saved text, and the scorer. The agent is the Claude Code CLI dr
 ``claude-agent-sdk`` Python package, with one tool (Bash, the counterpart of the Hermes terminal tool),
 at most ``MAX_TURNS`` turns per prompt, and the attribution turn resumed in the comparison session.
 
+Saved events keep every message as returned, except that the signature of each thinking block, an
+opaque encrypted string with no readable content, is replaced by ``<removed>``.
+
 The endpoint comes from ``ANTHROPIC_BASE_URL`` and ``ANTHROPIC_API_KEY`` in the environment of this
 process; they are handed to the CLI subprocess and never written to disk. Claude Code reads no user
 settings: its configuration folder is a fresh folder inside the run's scratch directory.
@@ -53,14 +56,22 @@ def options(workdir: Path, session_id: str | None, sdk=None):
                                   resume=session_id, env=env)
 
 
+def drop_signatures(event: dict) -> dict:
+    """The event with the opaque signature of each thinking block replaced by a marker; nothing else changes."""
+    for block in event.get("content") or []:
+        if isinstance(block, dict) and block.get("block") == "ThinkingBlock" and block.get("signature"):
+            block["signature"] = "<removed>"
+    return event
+
+
 def as_event(message) -> dict:
-    """One SDK message as a JSON-ready dict, with its class name as ``type``."""
+    """One SDK message as a JSON-ready dict, with its class name as ``type`` and thinking signatures removed."""
     body = dataclasses.asdict(message) if dataclasses.is_dataclass(message) else {"value": repr(message)}
     content = getattr(message, "content", None)
     if isinstance(content, list):
         body["content"] = [{"block": type(block).__name__, **(dataclasses.asdict(block) if dataclasses.is_dataclass(block) else {"value": repr(block)})}
                            for block in content]
-    return {"type": type(message).__name__, **body}
+    return drop_signatures({"type": type(message).__name__, **body})
 
 
 def bash_commands(events: list[dict]) -> list[str]:

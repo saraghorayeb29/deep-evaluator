@@ -144,3 +144,8 @@ def test_saved_text_hides_the_endpoint_and_the_key(endpoint_env):
 
 def test_results_go_to_their_own_folder():
     assert claude.RESULTS_DIR.name == "attribution_judge_claude" and claude.RESULTS_DIR != shared.RESULTS_DIR
+
+
+def test_thinking_signatures_are_removed_and_nothing_else():
+    event = {"type": "AssistantMessage", "content": [{"block": "ThinkingBlock", "thinking": "plan", "signature": "opaque"}, {"block": "TextBlock", "text": "answer"}]}
+    assert claude.drop_signatures(event)["content"] == [{"block": "ThinkingBlock", "thinking": "plan", "signature": "<removed>"}, {"block": "TextBlock", "text": "answer"}]
