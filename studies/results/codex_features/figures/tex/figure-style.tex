@@ -1,0 +1,30 @@
+% Shared style of the TikZ figures.
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,patterns}
+\definecolor{ink}{HTML}{1D2D3D}
+\definecolor{muted}{HTML}{566572}
+\definecolor{rule}{HTML}{B8C5CE}
+\definecolor{pale}{HTML}{F1F5F7}
+\definecolor{teal}{HTML}{007F79}
+\definecolor{tealpale}{HTML}{EAF5F2}
+\definecolor{blue}{HTML}{326C9D}
+\definecolor{bluepale}{HTML}{EDF3F9}
+\definecolor{orange}{HTML}{B86D21}
+\definecolor{orangepale}{HTML}{FCF3E7}
+\tikzset{
+  every picture/.style={x=1mm,y=1mm,font=\sffamily\fontsize{8}{10}\selectfont,text=ink},
+  every node/.style={inner sep=0pt,outer sep=0pt},
+  box/.style={draw=rule,fill=white,rounded corners=1.5pt,line width=.65pt},
+  flow/.style={-{Stealth[length=1.7mm,width=1.2mm]},draw=muted,line width=.75pt},
+  softflow/.style={-{Stealth[length=1.5mm,width=1.1mm]},draw=rule,line width=.65pt},
+  heading/.style={font=\sffamily\bfseries\fontsize{8.5}{10.5}\selectfont,anchor=west},
+  small/.style={font=\sffamily\fontsize{7.8}{9.5}\selectfont,text=muted},
+  tinylabel/.style={font=\sffamily\fontsize{7.3}{9}\selectfont,text=muted},
+  badge/.style={font=\sffamily\bfseries\fontsize{7.8}{9.5}\selectfont},
+  axis/.style={draw=muted,line width=.55pt},
+  gridline/.style={draw=rule,line width=.35pt},
+  title/.style={font=\sffamily\bfseries\fontsize{8}{10}\selectfont,text=orange,align=center}
+}

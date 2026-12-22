@@ -1,0 +1,1748 @@
+{
+ "reference": "native",
+ "panels": [
+  {
+   "feature": "warning_visibility",
+   "title": "Warning visibility",
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "Deep Evaluator",
+     "reference": "native",
+     "feature": "warning_visibility",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 20,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       4,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       1,
+       15
+      ]
+     ],
+     "raw": 0.95,
+     "raw_ci": [
+      0.85,
+      1.0
+     ],
+     "kappa": 0.8611111111111109,
+     "kappa_ci": [
+      0.47368421052631576,
+      1.0
+     ],
+     "tie_excluded": 1.0,
+     "n_tie_excluded": 4,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1 LLM judge, not agent",
+     "reference": "native",
+     "feature": "warning_visibility",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 19,
+     "coverage_method": 0.95,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       4,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       13
+      ]
+     ],
+     "raw": 0.8947368421052632,
+     "raw_ci": [
+      0.7368421052631579,
+      1.0
+     ],
+     "kappa": 0.7466666666666667,
+     "kappa_ci": [
+      0.36666666666666636,
+      1.0
+     ],
+     "tie_excluded": 1.0,
+     "n_tie_excluded": 4,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2 single judgment",
+     "reference": "native",
+     "feature": "warning_visibility",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       12,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       2,
+       45
+      ]
+     ],
+     "raw": 0.95,
+     "raw_ci": [
+      0.8666666666666667,
+      1.0
+     ],
+     "kappa": 0.8598130841121494,
+     "kappa_ci": [
+      0.5744680851063829,
+      1.0
+     ],
+     "tie_excluded": 1.0,
+     "n_tie_excluded": 12,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3 diff only, no Git access",
+     "reference": "native",
+     "feature": "warning_visibility",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 20,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       4,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       2,
+       14
+      ]
+     ],
+     "raw": 0.9,
+     "raw_ci": [
+      0.75,
+      1.0
+     ],
+     "kappa": 0.7500000000000001,
+     "kappa_ci": [
+      0.368421052631579,
+      1.0
+     ],
+     "tie_excluded": 1.0,
+     "n_tie_excluded": 4,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "mtbench_pair",
+     "display": "MT-Bench pairwise",
+     "reference": "native",
+     "feature": "warning_visibility",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       5,
+       0,
+       7
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       5,
+       40
+      ]
+     ],
+     "raw": 0.75,
+     "raw_ci": [
+      0.5666666666666667,
+      0.9166666666666666
+     ],
+     "kappa": 0.27884615384615385,
+     "kappa_ci": [
+      -0.13402061855670103,
+      0.6739130434782609
+     ],
+     "tie_excluded": 1.0,
+     "n_tie_excluded": 5,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "aaj",
+     "display": "Agent-as-a-Judge",
+     "reference": "native",
+     "feature": "warning_visibility",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 59,
+     "coverage_method": 0.9833333333333333,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       4
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       45
+      ]
+     ],
+     "raw": 0.8813559322033898,
+     "raw_ci": [
+      0.75,
+      0.9833333333333333
+     ],
+     "kappa": 0.5990291262135922,
+     "kappa_ci": [
+      -0.029411764705883043,
+      0.9157894736842106
+     ],
+     "tie_excluded": 1.0,
+     "n_tie_excluded": 7,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    }
+   ],
+   "ceiling": null
+  },
+  {
+   "feature": "image_inspection",
+   "title": "Image inspection",
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "Deep Evaluator",
+     "reference": "native",
+     "feature": "image_inspection",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 19,
+     "coverage_method": 0.95,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       5,
+       4,
+       2
+      ],
+      [
+       2,
+       2,
+       2
+      ],
+      [
+       0,
+       1,
+       1
+      ]
+     ],
+     "raw": 0.42105263157894735,
+     "raw_ci": [
+      0.21052631578947367,
+      0.631578947368421
+     ],
+     "kappa": 0.09913793103448275,
+     "kappa_ci": [
+      -0.217948717948718,
+      0.4166666666666667
+     ],
+     "tie_excluded": 0.5384615384615384,
+     "n_tie_excluded": 13,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1 LLM judge, not agent",
+     "reference": "native",
+     "feature": "image_inspection",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 6,
+     "coverage_method": 0.3,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       3,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       0,
+       1,
+       0
+      ]
+     ],
+     "raw": 0.6666666666666666,
+     "raw_ci": [
+      0.2,
+      1.0
+     ],
+     "kappa": 0.42857142857142855,
+     "kappa_ci": [
+      -0.06060606060606059,
+      1.0
+     ],
+     "tie_excluded": 1.0,
+     "n_tie_excluded": 4,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2 single judgment",
+     "reference": "native",
+     "feature": "image_inspection",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       17,
+       8,
+       8
+      ],
+      [
+       6,
+       7,
+       5
+      ],
+      [
+       1,
+       4,
+       4
+      ]
+     ],
+     "raw": 0.4666666666666667,
+     "raw_ci": [
+      0.2833333333333333,
+      0.65
+     ],
+     "kappa": 0.16990920881971466,
+     "kappa_ci": [
+      -0.07095046854083001,
+      0.41798941798941797
+     ],
+     "tie_excluded": 0.631578947368421,
+     "n_tie_excluded": 38,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3 diff only, no Git access",
+     "reference": "native",
+     "feature": "image_inspection",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 19,
+     "coverage_method": 0.95,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       5,
+       3,
+       2
+      ],
+      [
+       2,
+       2,
+       2
+      ],
+      [
+       0,
+       1,
+       2
+      ]
+     ],
+     "raw": 0.47368421052631576,
+     "raw_ci": [
+      0.25,
+      0.6842105263157895
+     ],
+     "kappa": 0.19831223628691982,
+     "kappa_ci": [
+      -0.14545454545454545,
+      0.49999999999999994
+     ],
+     "tie_excluded": 0.5833333333333334,
+     "n_tie_excluded": 12,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "mtbench_pair",
+     "display": "MT-Bench pairwise",
+     "reference": "native",
+     "feature": "image_inspection",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       7,
+       6,
+       20
+      ],
+      [
+       3,
+       8,
+       7
+      ],
+      [
+       3,
+       1,
+       5
+      ]
+     ],
+     "raw": 0.3333333333333333,
+     "raw_ci": [
+      0.15,
+      0.5166666666666667
+     ],
+     "kappa": 0.08151549942594716,
+     "kappa_ci": [
+      -0.16822429906542058,
+      0.312883435582822
+     ],
+     "tie_excluded": 0.625,
+     "n_tie_excluded": 24,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "aaj",
+     "display": "Agent-as-a-Judge",
+     "reference": "native",
+     "feature": "image_inspection",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       2,
+       10,
+       21
+      ],
+      [
+       1,
+       12,
+       5
+      ],
+      [
+       3,
+       5,
+       1
+      ]
+     ],
+     "raw": 0.25,
+     "raw_ci": [
+      0.1,
+      0.4166666666666667
+     ],
+     "kappa": -0.01010101010101011,
+     "kappa_ci": [
+      -0.20728929384965827,
+      0.15217391304347824
+     ],
+     "tie_excluded": 0.56,
+     "n_tie_excluded": 25,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    }
+   ],
+   "ceiling": null
+  },
+  {
+   "feature": "deferred_discovery",
+   "title": "Deferred discovery",
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "Deep Evaluator",
+     "reference": "native",
+     "feature": "deferred_discovery",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 20,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       2,
+       0,
+       17
+      ]
+     ],
+     "raw": 0.85,
+     "raw_ci": [
+      0.7,
+      1.0
+     ],
+     "kappa": 0.2207792207792207,
+     "kappa_ci": [
+      0.10447761194029828,
+      0.4871794871794869
+     ],
+     "tie_excluded": 0.0,
+     "n_tie_excluded": 1,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1 LLM judge, not agent",
+     "reference": "native",
+     "feature": "deferred_discovery",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 19,
+     "coverage_method": 0.95,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       6,
+       0,
+       13
+      ]
+     ],
+     "raw": 0.6842105263157895,
+     "raw_ci": [
+      0.47058823529411764,
+      0.8947368421052632
+     ],
+     "kappa": null,
+     "kappa_ci": null,
+     "tie_excluded": null,
+     "n_tie_excluded": 0,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2 single judgment",
+     "reference": "native",
+     "feature": "deferred_discovery",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       4,
+       0,
+       53
+      ]
+     ],
+     "raw": 0.9,
+     "raw_ci": [
+      0.8,
+      1.0
+     ],
+     "kappa": 0.3750000000000003,
+     "kappa_ci": [
+      0.2156862745098041,
+      0.6551724137931035
+     ],
+     "tie_excluded": 0.3333333333333333,
+     "n_tie_excluded": 3,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3 diff only, no Git access",
+     "reference": "native",
+     "feature": "deferred_discovery",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 20,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       19
+      ]
+     ],
+     "raw": 0.95,
+     "raw_ci": [
+      0.85,
+      1.0
+     ],
+     "kappa": 0.4871794871794869,
+     "kappa_ci": [
+      0.44444444444444453,
+      0.4871794871794869
+     ],
+     "tie_excluded": 0.0,
+     "n_tie_excluded": 1,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "mtbench_pair",
+     "display": "MT-Bench pairwise",
+     "reference": "native",
+     "feature": "deferred_discovery",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       3
+      ],
+      [
+       10,
+       3,
+       44
+      ]
+     ],
+     "raw": 0.7333333333333333,
+     "raw_ci": [
+      0.55,
+      0.9
+     ],
+     "kappa": -0.052631578947368765,
+     "kappa_ci": [
+      -0.14754098360655712,
+      -0.03448275862068968
+     ],
+     "tie_excluded": null,
+     "n_tie_excluded": 0,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "aaj",
+     "display": "Agent-as-a-Judge",
+     "reference": "native",
+     "feature": "deferred_discovery",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       3,
+       0,
+       0
+      ],
+      [
+       8,
+       18,
+       31
+      ]
+     ],
+     "raw": 0.5166666666666667,
+     "raw_ci": [
+      0.3333333333333333,
+      0.7166666666666667
+     ],
+     "kappa": 0.021922428330522825,
+     "kappa_ci": [
+      -0.012658227848101306,
+      0.1250000000000001
+     ],
+     "tie_excluded": 0.0,
+     "n_tie_excluded": 3,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    }
+   ],
+   "ceiling": null
+  },
+  {
+   "feature": "compaction",
+   "title": "Compaction",
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "Deep Evaluator",
+     "reference": "native",
+     "feature": "compaction",
+     "n_pairs_method": 5,
+     "n_pairs_reference": 5,
+     "n_pairs_both": 5,
+     "n_compared": 4,
+     "coverage_method": 0.8,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       4
+      ]
+     ],
+     "raw": 1.0,
+     "raw_ci": [
+      0.3976353643835253,
+      1.0
+     ],
+     "kappa": null,
+     "kappa_ci": null,
+     "tie_excluded": null,
+     "n_tie_excluded": 0,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1 LLM judge, not agent",
+     "reference": "native",
+     "feature": "compaction",
+     "n_pairs_method": 5,
+     "n_pairs_reference": 5,
+     "n_pairs_both": 5,
+     "n_compared": 0,
+     "coverage_method": 0.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "raw": null,
+     "raw_ci": null,
+     "kappa": null,
+     "kappa_ci": null,
+     "tie_excluded": null,
+     "n_tie_excluded": 0,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2 single judgment",
+     "reference": "native",
+     "feature": "compaction",
+     "n_pairs_method": 5,
+     "n_pairs_reference": 5,
+     "n_pairs_both": 5,
+     "n_compared": 15,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       3,
+       10
+      ]
+     ],
+     "raw": 0.6666666666666666,
+     "raw_ci": [
+      0.4666666666666667,
+      0.8666666666666667
+     ],
+     "kappa": null,
+     "kappa_ci": null,
+     "tie_excluded": null,
+     "n_tie_excluded": 0,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3 diff only, no Git access",
+     "reference": "native",
+     "feature": "compaction",
+     "n_pairs_method": 5,
+     "n_pairs_reference": 5,
+     "n_pairs_both": 5,
+     "n_compared": 4,
+     "coverage_method": 0.8,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       1
+      ]
+     ],
+     "raw": 0.25,
+     "raw_ci": [
+      0.0,
+      0.75
+     ],
+     "kappa": null,
+     "kappa_ci": null,
+     "tie_excluded": null,
+     "n_tie_excluded": 0,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "mtbench_pair",
+     "display": "MT-Bench pairwise",
+     "reference": "native",
+     "feature": "compaction",
+     "n_pairs_method": 5,
+     "n_pairs_reference": 5,
+     "n_pairs_both": 5,
+     "n_compared": 15,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       15
+      ]
+     ],
+     "raw": 1.0,
+     "raw_ci": [
+      0.7819806390894659,
+      1.0
+     ],
+     "kappa": null,
+     "kappa_ci": null,
+     "tie_excluded": null,
+     "n_tie_excluded": 0,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "aaj",
+     "display": "Agent-as-a-Judge",
+     "reference": "native",
+     "feature": "compaction",
+     "n_pairs_method": 5,
+     "n_pairs_reference": 5,
+     "n_pairs_both": 5,
+     "n_compared": 14,
+     "coverage_method": 0.9333333333333333,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       14
+      ]
+     ],
+     "raw": 1.0,
+     "raw_ci": [
+      0.7683642383498834,
+      1.0
+     ],
+     "kappa": null,
+     "kappa_ci": null,
+     "tie_excluded": null,
+     "n_tie_excluded": 0,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    }
+   ],
+   "ceiling": null
+  },
+  {
+   "feature": "code_mode",
+   "title": "Code Mode",
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "Deep Evaluator",
+     "reference": "native",
+     "feature": "code_mode",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 20,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       5,
+       0,
+       14
+      ]
+     ],
+     "raw": 0.7,
+     "raw_ci": [
+      0.5,
+      0.9
+     ],
+     "kappa": 0.10447761194029828,
+     "kappa_ci": [
+      0.051094890510948864,
+      0.31034482758620713
+     ],
+     "tie_excluded": 0.0,
+     "n_tie_excluded": 1,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1 LLM judge, not agent",
+     "reference": "native",
+     "feature": "code_mode",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 19,
+     "coverage_method": 0.95,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       6,
+       1,
+       12
+      ]
+     ],
+     "raw": 0.631578947368421,
+     "raw_ci": [
+      0.4117647058823529,
+      0.8421052631578947
+     ],
+     "kappa": null,
+     "kappa_ci": null,
+     "tie_excluded": null,
+     "n_tie_excluded": 0,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2 single judgment",
+     "reference": "native",
+     "feature": "code_mode",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       2,
+       1,
+       0
+      ],
+      [
+       18,
+       2,
+       37
+      ]
+     ],
+     "raw": 0.6333333333333333,
+     "raw_ci": [
+      0.5,
+      0.7666666666666667
+     ],
+     "kappa": 0.1093117408906881,
+     "kappa_ci": [
+      0.07264296754250389,
+      0.28934010152284284
+     ],
+     "tie_excluded": 0.3333333333333333,
+     "n_tie_excluded": 3,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3 diff only, no Git access",
+     "reference": "native",
+     "feature": "code_mode",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 19,
+     "coverage_method": 0.95,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       0,
+       0
+      ],
+      [
+       5,
+       0,
+       13
+      ]
+     ],
+     "raw": 0.6842105263157895,
+     "raw_ci": [
+      0.47368421052631576,
+      0.8947368421052632
+     ],
+     "kappa": 0.10236220472440942,
+     "kappa_ci": [
+      0.04968944099378878,
+      0.3090909090909091
+     ],
+     "tie_excluded": 0.0,
+     "n_tie_excluded": 1,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "mtbench_pair",
+     "display": "MT-Bench pairwise",
+     "reference": "native",
+     "feature": "code_mode",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       3,
+       0
+      ],
+      [
+       13,
+       0,
+       44
+      ]
+     ],
+     "raw": 0.7833333333333333,
+     "raw_ci": [
+      0.6166666666666667,
+      0.9166666666666666
+     ],
+     "kappa": 0.27977839335180044,
+     "kappa_ci": [
+      0.17293233082706766,
+      0.7058823529411765
+     ],
+     "tie_excluded": 1.0,
+     "n_tie_excluded": 3,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "aaj",
+     "display": "Agent-as-a-Judge",
+     "reference": "native",
+     "feature": "code_mode",
+     "n_pairs_method": 20,
+     "n_pairs_reference": 20,
+     "n_pairs_both": 20,
+     "n_compared": 60,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       1,
+       1,
+       1
+      ],
+      [
+       12,
+       17,
+       28
+      ]
+     ],
+     "raw": 0.48333333333333334,
+     "raw_ci": [
+      0.31666666666666665,
+      0.65
+     ],
+     "kappa": 0.017432646592709964,
+     "kappa_ci": [
+      -0.010928961748633859,
+      0.10077519379844967
+     ],
+     "tie_excluded": 0.5,
+     "n_tie_excluded": 2,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    }
+   ],
+   "ceiling": null
+  },
+  {
+   "feature": "all",
+   "title": "All pairs",
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "Deep Evaluator",
+     "reference": "native",
+     "feature": "all",
+     "n_pairs_method": 85,
+     "n_pairs_reference": 85,
+     "n_pairs_both": 85,
+     "n_compared": 83,
+     "coverage_method": 0.9764705882352941,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       9,
+       4,
+       2
+      ],
+      [
+       4,
+       2,
+       2
+      ],
+      [
+       7,
+       2,
+       51
+      ]
+     ],
+     "raw": 0.7469879518072289,
+     "raw_ci": [
+      0.6547619047619048,
+      0.8333333333333334
+     ],
+     "kappa": 0.45953488372093015,
+     "kappa_ci": [
+      0.2888052681091252,
+      0.620274914089347
+     ],
+     "tie_excluded": 0.5789473684210527,
+     "n_tie_excluded": 19,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1 LLM judge, not agent",
+     "reference": "native",
+     "feature": "all",
+     "n_pairs_method": 85,
+     "n_pairs_reference": 85,
+     "n_pairs_both": 85,
+     "n_compared": 63,
+     "coverage_method": 0.7411764705882353,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       7,
+       0,
+       1
+      ],
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       12,
+       4,
+       38
+      ]
+     ],
+     "raw": 0.7301587301587301,
+     "raw_ci": [
+      0.6212121212121212,
+      0.8333333333333334
+     ],
+     "kappa": 0.37221570926143016,
+     "kappa_ci": [
+      0.15231788079470182,
+      0.585084745762712
+     ],
+     "tie_excluded": 1.0,
+     "n_tie_excluded": 8,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2 single judgment",
+     "reference": "native",
+     "feature": "all",
+     "n_pairs_method": 85,
+     "n_pairs_reference": 85,
+     "n_pairs_both": 85,
+     "n_compared": 255,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       29,
+       8,
+       8
+      ],
+      [
+       10,
+       9,
+       5
+      ],
+      [
+       26,
+       11,
+       149
+      ]
+     ],
+     "raw": 0.7333333333333333,
+     "raw_ci": [
+      0.6627450980392157,
+      0.807843137254902
+     ],
+     "kappa": 0.44593558282208573,
+     "kappa_ci": [
+      0.28709148751566566,
+      0.5793491024995806
+     ],
+     "tie_excluded": 0.6785714285714286,
+     "n_tie_excluded": 56,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3 diff only, no Git access",
+     "reference": "native",
+     "feature": "all",
+     "n_pairs_method": 85,
+     "n_pairs_reference": 85,
+     "n_pairs_both": 85,
+     "n_compared": 82,
+     "coverage_method": 0.9647058823529412,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       9,
+       3,
+       2
+      ],
+      [
+       4,
+       2,
+       2
+      ],
+      [
+       7,
+       4,
+       49
+      ]
+     ],
+     "raw": 0.7317073170731707,
+     "raw_ci": [
+      0.6385542168674698,
+      0.8292682926829268
+     ],
+     "kappa": 0.4348370927318296,
+     "kappa_ci": [
+      0.26834170854271344,
+      0.6022176022176021
+     ],
+     "tie_excluded": 0.6111111111111112,
+     "n_tie_excluded": 18,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "mtbench_pair",
+     "display": "MT-Bench pairwise",
+     "reference": "native",
+     "feature": "all",
+     "n_pairs_method": 85,
+     "n_pairs_reference": 85,
+     "n_pairs_both": 85,
+     "n_compared": 255,
+     "coverage_method": 1.0,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       12,
+       6,
+       27
+      ],
+      [
+       3,
+       11,
+       10
+      ],
+      [
+       29,
+       9,
+       148
+      ]
+     ],
+     "raw": 0.6705882352941176,
+     "raw_ci": [
+      0.5803921568627451,
+      0.7607843137254902
+     ],
+     "kappa": 0.23530041769304896,
+     "kappa_ci": [
+      0.054122407688416675,
+      0.40946985891406584
+     ],
+     "tie_excluded": 0.71875,
+     "n_tie_excluded": 32,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    },
+    {
+     "method": "aaj",
+     "display": "Agent-as-a-Judge",
+     "reference": "native",
+     "feature": "all",
+     "n_pairs_method": 85,
+     "n_pairs_reference": 85,
+     "n_pairs_both": 85,
+     "n_compared": 253,
+     "coverage_method": 0.9921568627450981,
+     "coverage_reference": 1.0,
+     "confusion": [
+      [
+       9,
+       10,
+       25
+      ],
+      [
+       5,
+       13,
+       6
+      ],
+      [
+       25,
+       41,
+       119
+      ]
+     ],
+     "raw": 0.5573122529644269,
+     "raw_ci": [
+      0.4666666666666667,
+      0.6456692913385826
+     ],
+     "kappa": 0.14151543611961098,
+     "kappa_ci": [
+      0.015726650449737,
+      0.2785126101052995
+     ],
+     "tie_excluded": 0.5945945945945946,
+     "n_tie_excluded": 37,
+     "seed": 20260908,
+     "replicates": 2000,
+     "labels": [
+      "treatment",
+      "control",
+      "tie"
+     ]
+    }
+   ],
+   "ceiling": null
+  }
+ ]
+}

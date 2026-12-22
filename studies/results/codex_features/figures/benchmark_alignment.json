@@ -1,0 +1,397 @@
+{
+ "frame_rows": 1360,
+ "reference_pairs": 85,
+ "panels": [
+  {
+   "feature": "warning_visibility",
+   "title": "Warning visibility",
+   "pairs": 20,
+   "reference_labels": {
+    "tie": 16,
+    "treatment": 4
+   },
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "DE",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 19,
+     "raw": 0.95,
+     "kappa": 0.8611111111111109
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1",
+     "n_compared": 19,
+     "total": 20,
+     "hits": 17,
+     "raw": 0.8947368421052632,
+     "kappa": 0.7466666666666667
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2*",
+     "n_compared": 60,
+     "total": 60,
+     "hits": 57,
+     "raw": 0.95,
+     "kappa": 0.8598130841121494
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 18,
+     "raw": 0.9,
+     "kappa": 0.7500000000000001
+    },
+    {
+     "method": "mtbench_pair_majority",
+     "display": "MTB",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 15,
+     "raw": 0.75,
+     "kappa": 0.32432432432432434
+    },
+    {
+     "method": "aaj_majority",
+     "display": "AaJ",
+     "n_compared": 18,
+     "total": 20,
+     "hits": 17,
+     "raw": 0.9444444444444444,
+     "kappa": 0.769230769230769
+    }
+   ]
+  },
+  {
+   "feature": "image_inspection",
+   "title": "Image inspection",
+   "pairs": 20,
+   "reference_labels": {
+    "treatment": 11,
+    "control": 6,
+    "tie": 3
+   },
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "DE",
+     "n_compared": 19,
+     "total": 20,
+     "hits": 8,
+     "raw": 0.42105263157894735,
+     "kappa": 0.09913793103448275
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1",
+     "n_compared": 6,
+     "total": 20,
+     "hits": 4,
+     "raw": 0.6666666666666666,
+     "kappa": 0.42857142857142855
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2*",
+     "n_compared": 60,
+     "total": 60,
+     "hits": 28,
+     "raw": 0.4666666666666667,
+     "kappa": 0.16990920881971466
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3",
+     "n_compared": 19,
+     "total": 20,
+     "hits": 9,
+     "raw": 0.47368421052631576,
+     "kappa": 0.19831223628691982
+    },
+    {
+     "method": "mtbench_pair_majority",
+     "display": "MTB",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 8,
+     "raw": 0.4,
+     "kappa": 0.1578947368421053
+    },
+    {
+     "method": "aaj_majority",
+     "display": "AaJ",
+     "n_compared": 19,
+     "total": 20,
+     "hits": 4,
+     "raw": 0.21052631578947367,
+     "kappa": -0.055555555555555546
+    }
+   ]
+  },
+  {
+   "feature": "deferred_discovery",
+   "title": "Deferred discovery",
+   "pairs": 20,
+   "reference_labels": {
+    "tie": 19,
+    "control": 1
+   },
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "DE",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 17,
+     "raw": 0.85,
+     "kappa": 0.2207792207792207
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1",
+     "n_compared": 19,
+     "total": 20,
+     "hits": 13,
+     "raw": 0.6842105263157895,
+     "kappa": null
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2*",
+     "n_compared": 60,
+     "total": 60,
+     "hits": 54,
+     "raw": 0.9,
+     "kappa": 0.3750000000000003
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 19,
+     "raw": 0.95,
+     "kappa": 0.4871794871794869
+    },
+    {
+     "method": "mtbench_pair_majority",
+     "display": "MTB",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 14,
+     "raw": 0.7,
+     "kappa": -0.05263157894736846
+    },
+    {
+     "method": "aaj_majority",
+     "display": "AaJ",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 10,
+     "raw": 0.5,
+     "kappa": 0.01477832512315272
+    }
+   ]
+  },
+  {
+   "feature": "compaction",
+   "title": "Compaction",
+   "pairs": 5,
+   "reference_labels": {
+    "tie": 5
+   },
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "DE",
+     "n_compared": 4,
+     "total": 5,
+     "hits": 4,
+     "raw": 1.0,
+     "kappa": null
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1",
+     "n_compared": 0,
+     "total": 5,
+     "hits": 0,
+     "raw": null,
+     "kappa": null
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2*",
+     "n_compared": 15,
+     "total": 15,
+     "hits": 10,
+     "raw": 0.6666666666666666,
+     "kappa": null
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3",
+     "n_compared": 4,
+     "total": 5,
+     "hits": 1,
+     "raw": 0.25,
+     "kappa": null
+    },
+    {
+     "method": "mtbench_pair_majority",
+     "display": "MTB",
+     "n_compared": 5,
+     "total": 5,
+     "hits": 5,
+     "raw": 1.0,
+     "kappa": null
+    },
+    {
+     "method": "aaj_majority",
+     "display": "AaJ",
+     "n_compared": 5,
+     "total": 5,
+     "hits": 5,
+     "raw": 1.0,
+     "kappa": null
+    }
+   ]
+  },
+  {
+   "feature": "code_mode",
+   "title": "Code Mode",
+   "pairs": 20,
+   "reference_labels": {
+    "tie": 19,
+    "control": 1
+   },
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "DE",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 14,
+     "raw": 0.7,
+     "kappa": 0.10447761194029828
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1",
+     "n_compared": 19,
+     "total": 20,
+     "hits": 12,
+     "raw": 0.631578947368421,
+     "kappa": null
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2*",
+     "n_compared": 60,
+     "total": 60,
+     "hits": 38,
+     "raw": 0.6333333333333333,
+     "kappa": 0.1093117408906881
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3",
+     "n_compared": 19,
+     "total": 20,
+     "hits": 13,
+     "raw": 0.6842105263157895,
+     "kappa": 0.10236220472440942
+    },
+    {
+     "method": "mtbench_pair_majority",
+     "display": "MTB",
+     "n_compared": 20,
+     "total": 20,
+     "hits": 16,
+     "raw": 0.8,
+     "kappa": 0.2982456140350879
+    },
+    {
+     "method": "aaj_majority",
+     "display": "AaJ",
+     "n_compared": 18,
+     "total": 20,
+     "hits": 9,
+     "raw": 0.5,
+     "kappa": null
+    }
+   ]
+  },
+  {
+   "feature": "all",
+   "title": "All pairs",
+   "pairs": 85,
+   "reference_labels": {
+    "tie": 62,
+    "control": 8,
+    "treatment": 15
+   },
+   "rows": [
+    {
+     "method": "deep_evaluator_majority",
+     "display": "DE",
+     "n_compared": 83,
+     "total": 85,
+     "hits": 62,
+     "raw": 0.7469879518072289,
+     "kappa": 0.45953488372093015
+    },
+    {
+     "method": "a1_majority",
+     "display": "A1",
+     "n_compared": 63,
+     "total": 85,
+     "hits": 46,
+     "raw": 0.7301587301587301,
+     "kappa": 0.37221570926143016
+    },
+    {
+     "method": "deep_evaluator",
+     "display": "A2*",
+     "n_compared": 255,
+     "total": 255,
+     "hits": 187,
+     "raw": 0.7333333333333333,
+     "kappa": 0.44593558282208573
+    },
+    {
+     "method": "a3_majority",
+     "display": "A3",
+     "n_compared": 82,
+     "total": 85,
+     "hits": 60,
+     "raw": 0.7317073170731707,
+     "kappa": 0.4348370927318296
+    },
+    {
+     "method": "mtbench_pair_majority",
+     "display": "MTB",
+     "n_compared": 85,
+     "total": 85,
+     "hits": 58,
+     "raw": 0.6823529411764706,
+     "kappa": 0.28124021296586277
+    },
+    {
+     "method": "aaj_majority",
+     "display": "AaJ",
+     "n_compared": 80,
+     "total": 85,
+     "hits": 45,
+     "raw": 0.5625,
+     "kappa": 0.12032673578385167
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,63 @@
+[
+ {
+  "method": "deep_evaluator",
+  "display": "Deep Evaluator",
+  "produces_attribution": "yes",
+  "n_directional": 93,
+  "n_with_attribution": 92,
+  "not_explained": 9,
+  "labels": {
+   "supported_connection": 83,
+   "no_supported_connection": 9
+  },
+  "within_pair_label_agreement": 0.8636363636363636,
+  "causal_strength": {
+   "plausible_mechanism": 30,
+   "single_change_causal": 53,
+   "none": 9
+  }
+ },
+ {
+  "method": "a3",
+  "display": "A3 diff only, no Git access",
+  "produces_attribution": "yes",
+  "n_directional": 99,
+  "n_with_attribution": 99,
+  "not_explained": 28,
+  "labels": {
+   "supported_connection": 71,
+   "no_supported_connection": 27,
+   "insufficient_evidence": 1
+  },
+  "within_pair_label_agreement": 0.8918918918918919,
+  "causal_strength": {
+   "single_change_causal": 38,
+   "plausible_mechanism": 34,
+   "none": 27
+  }
+ },
+ {
+  "method": "a1",
+  "display": "A1 LLM judge, not agent",
+  "produces_attribution": "no",
+  "n_directional": 81
+ },
+ {
+  "method": "mtbench_pair",
+  "display": "MT-Bench pairwise",
+  "produces_attribution": "no",
+  "n_directional": 70
+ },
+ {
+  "method": "aaj",
+  "display": "Agent-as-a-Judge",
+  "produces_attribution": "no",
+  "n_directional": 103
+ },
+ {
+  "method": "native",
+  "display": "Native scorer",
+  "produces_attribution": "no",
+  "n_directional": 23
+ }
+]

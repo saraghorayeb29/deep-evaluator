@@ -1,0 +1,44 @@
+\documentclass[border=3pt]{standalone}
+\input{figure-style}
+\begin{document}
+\begin{tikzpicture}
+\path[use as bounding box] (0,0) rectangle (140,77);
+\node[heading] at (0,74) {a\quad Matched executions};
+\node[heading] at (46,74) {b\quad Blinded review};
+\node[heading] at (98,74) {c\quad Pair-level decision};
+\draw[box,fill=pale] (0,45) rectangle (38,69);
+\node[small,align=center] at (19,64) {Same task, model, initial state\\and resource limits};
+\draw[box,draw=blue,fill=bluepale] (2,48) rectangle (18,57);
+\draw[box,draw=teal,fill=tealpale] (20,48) rectangle (36,57);
+\node[badge,text=blue] at (10,52.5) {Control};
+\node[badge,text=teal] at (28,52.5) {Treatment};
+\draw[flow] (38,57) -- (46,57);
+\draw[box,fill=bluepale,draw=blue] (46,45) rectangle (90,69);
+\node[small,text=ink,align=center] at (68,63.5) {Task, complete traces\\and captured artifacts};
+\foreach \x/\lab in {49/R1,62/R2,75/R3}{
+  \draw[box,draw=blue] (\x,49) rectangle +(10,8);
+  \node[badge,text=blue] at (\x+5,53) {\lab};
+}
+\node[tinylabel] at (68,46.8) {Three fresh same-model sessions};
+\draw[flow] (90,57) -- (98,57);
+\draw[box,draw=teal,fill=tealpale] (98,45) rectangle (140,69);
+\node[badge,align=center,text=teal] at (119,64) {At least two agreeing votes};
+\node[small,text=ink,align=center] at (119,56.2) {Treatment better\\Control better\\No clear difference};
+\node[tinylabel,text=ink] at (119,47.6) {Otherwise: no consensus};
+\draw[flow] (68,45) -- (68,29);
+\node[small,fill=white,inner sep=1pt,align=center] at (68,37) {Save each directional verdict;\\then unlock its source access};
+\node[small,align=center] at (19,36.5) {Source access opens only\\after that session\textquotesingle s verdict};
+\node[small,align=center] at (119,36.5) {Aggregate saved votes only;\\explanations stay separate};
+\draw[box,fill=pale] (0,4) rectangle (38,29);
+\node[badge,align=center] at (19,23.5) {Implementation evidence};
+\node[small,align=center] at (19,13.5) {Verified source worktrees\\and the recorded\\configuration contrast};
+\draw[flow] (38,16.5) -- (46,16.5);
+\draw[box,draw=orange,fill=orangepale] (46,4) rectangle (90,29);
+\node[badge,text=orange,align=center] at (68,23.5) {Same-session inspection};
+\node[small,text=ink,align=center] at (68,13.5) {Git comparison\\Relevant files\\Focused checks};
+\draw[flow] (90,16.5) -- (98,16.5);
+\draw[box,draw=orange,fill=orangepale] (98,4) rectangle (140,29);
+\node[badge,text=orange] at (119,23.5) {Explanation record};
+\node[small,text=ink,align=center] at (119,13.5) {Supported connection\\No supported connection\\Insufficient evidence};
+\end{tikzpicture}
+\end{document}

@@ -1,0 +1,947 @@
+{
+ "frame_sha256": "fb71d303fee3332631c432f0001b1714bb5421726f573354963cc57cd6957ce3",
+ "rows": {
+  "native": 85,
+  "deep_evaluator": 255,
+  "a1": 255,
+  "a3": 255,
+  "mtbench_pair": 255,
+  "aaj": 255
+ },
+ "pairs": 85,
+ "pairs_per_feature": {
+  "warning_visibility": 20,
+  "image_inspection": 20,
+  "deferred_discovery": 20,
+  "compaction": 5,
+  "code_mode": 20
+ },
+ "native_labels": {
+  "warning_visibility": {
+   "tie": 16,
+   "treatment": 4
+  },
+  "image_inspection": {
+   "treatment": 11,
+   "control": 6,
+   "tie": 3
+  },
+  "deferred_discovery": {
+   "tie": 19,
+   "control": 1
+  },
+  "compaction": {
+   "tie": 5
+  },
+  "code_mode": {
+   "tie": 19,
+   "control": 1
+  }
+ },
+ "judge_sessions": {
+  "deep_evaluator": 255,
+  "a1": 255,
+  "a3": 255
+ },
+ "agreement": [
+  {
+   "method": "deep_evaluator_majority",
+   "display": "Deep Evaluator, majority of 3",
+   "unit": "pairs",
+   "feature": "all",
+   "n_compared": 83,
+   "raw": 0.7469879518072289,
+   "raw_ci": [
+    0.6547619047619048,
+    0.8333333333333334
+   ],
+   "kappa": 0.45953488372093015
+  },
+  {
+   "method": "deep_evaluator_majority",
+   "display": "Deep Evaluator, majority of 3",
+   "unit": "pairs",
+   "feature": "warning_visibility",
+   "n_compared": 20,
+   "raw": 0.95,
+   "raw_ci": [
+    0.85,
+    1.0
+   ],
+   "kappa": 0.8611111111111109
+  },
+  {
+   "method": "deep_evaluator_majority",
+   "display": "Deep Evaluator, majority of 3",
+   "unit": "pairs",
+   "feature": "image_inspection",
+   "n_compared": 19,
+   "raw": 0.42105263157894735,
+   "raw_ci": [
+    0.21052631578947367,
+    0.631578947368421
+   ],
+   "kappa": 0.09913793103448275
+  },
+  {
+   "method": "deep_evaluator_majority",
+   "display": "Deep Evaluator, majority of 3",
+   "unit": "pairs",
+   "feature": "deferred_discovery",
+   "n_compared": 20,
+   "raw": 0.85,
+   "raw_ci": [
+    0.7,
+    1.0
+   ],
+   "kappa": 0.2207792207792207
+  },
+  {
+   "method": "deep_evaluator_majority",
+   "display": "Deep Evaluator, majority of 3",
+   "unit": "pairs",
+   "feature": "compaction",
+   "n_compared": 4,
+   "raw": 1.0,
+   "raw_ci": [
+    0.3976353643835253,
+    1.0
+   ],
+   "kappa": null
+  },
+  {
+   "method": "deep_evaluator_majority",
+   "display": "Deep Evaluator, majority of 3",
+   "unit": "pairs",
+   "feature": "code_mode",
+   "n_compared": 20,
+   "raw": 0.7,
+   "raw_ci": [
+    0.5,
+    0.9
+   ],
+   "kappa": 0.10447761194029828
+  },
+  {
+   "method": "a1_majority",
+   "display": "A1 LLM judge, not agent, majority of 3",
+   "unit": "pairs",
+   "feature": "all",
+   "n_compared": 63,
+   "raw": 0.7301587301587301,
+   "raw_ci": [
+    0.6212121212121212,
+    0.8333333333333334
+   ],
+   "kappa": 0.37221570926143016
+  },
+  {
+   "method": "a1_majority",
+   "display": "A1 LLM judge, not agent, majority of 3",
+   "unit": "pairs",
+   "feature": "warning_visibility",
+   "n_compared": 19,
+   "raw": 0.8947368421052632,
+   "raw_ci": [
+    0.7368421052631579,
+    1.0
+   ],
+   "kappa": 0.7466666666666667
+  },
+  {
+   "method": "a1_majority",
+   "display": "A1 LLM judge, not agent, majority of 3",
+   "unit": "pairs",
+   "feature": "image_inspection",
+   "n_compared": 6,
+   "raw": 0.6666666666666666,
+   "raw_ci": [
+    0.2,
+    1.0
+   ],
+   "kappa": 0.42857142857142855
+  },
+  {
+   "method": "a1_majority",
+   "display": "A1 LLM judge, not agent, majority of 3",
+   "unit": "pairs",
+   "feature": "deferred_discovery",
+   "n_compared": 19,
+   "raw": 0.6842105263157895,
+   "raw_ci": [
+    0.47058823529411764,
+    0.8947368421052632
+   ],
+   "kappa": null
+  },
+  {
+   "method": "a1_majority",
+   "display": "A1 LLM judge, not agent, majority of 3",
+   "unit": "pairs",
+   "feature": "compaction",
+   "n_compared": 0,
+   "raw": null,
+   "raw_ci": null,
+   "kappa": null
+  },
+  {
+   "method": "a1_majority",
+   "display": "A1 LLM judge, not agent, majority of 3",
+   "unit": "pairs",
+   "feature": "code_mode",
+   "n_compared": 19,
+   "raw": 0.631578947368421,
+   "raw_ci": [
+    0.4117647058823529,
+    0.8421052631578947
+   ],
+   "kappa": null
+  },
+  {
+   "method": "deep_evaluator",
+   "display": "A2 single Deep Evaluator judgment",
+   "unit": "judgments",
+   "feature": "all",
+   "n_compared": 255,
+   "raw": 0.7333333333333333,
+   "raw_ci": [
+    0.6627450980392157,
+    0.807843137254902
+   ],
+   "kappa": 0.44593558282208573
+  },
+  {
+   "method": "deep_evaluator",
+   "display": "A2 single Deep Evaluator judgment",
+   "unit": "judgments",
+   "feature": "warning_visibility",
+   "n_compared": 60,
+   "raw": 0.95,
+   "raw_ci": [
+    0.8666666666666667,
+    1.0
+   ],
+   "kappa": 0.8598130841121494
+  },
+  {
+   "method": "deep_evaluator",
+   "display": "A2 single Deep Evaluator judgment",
+   "unit": "judgments",
+   "feature": "image_inspection",
+   "n_compared": 60,
+   "raw": 0.4666666666666667,
+   "raw_ci": [
+    0.2833333333333333,
+    0.65
+   ],
+   "kappa": 0.16990920881971466
+  },
+  {
+   "method": "deep_evaluator",
+   "display": "A2 single Deep Evaluator judgment",
+   "unit": "judgments",
+   "feature": "deferred_discovery",
+   "n_compared": 60,
+   "raw": 0.9,
+   "raw_ci": [
+    0.8,
+    1.0
+   ],
+   "kappa": 0.3750000000000003
+  },
+  {
+   "method": "deep_evaluator",
+   "display": "A2 single Deep Evaluator judgment",
+   "unit": "judgments",
+   "feature": "compaction",
+   "n_compared": 15,
+   "raw": 0.6666666666666666,
+   "raw_ci": [
+    0.4666666666666667,
+    0.8666666666666667
+   ],
+   "kappa": null
+  },
+  {
+   "method": "deep_evaluator",
+   "display": "A2 single Deep Evaluator judgment",
+   "unit": "judgments",
+   "feature": "code_mode",
+   "n_compared": 60,
+   "raw": 0.6333333333333333,
+   "raw_ci": [
+    0.5,
+    0.7666666666666667
+   ],
+   "kappa": 0.1093117408906881
+  },
+  {
+   "method": "a3_majority",
+   "display": "A3 diff only, no Git access, majority of 3",
+   "unit": "pairs",
+   "feature": "all",
+   "n_compared": 82,
+   "raw": 0.7317073170731707,
+   "raw_ci": [
+    0.6385542168674698,
+    0.8292682926829268
+   ],
+   "kappa": 0.4348370927318296
+  },
+  {
+   "method": "a3_majority",
+   "display": "A3 diff only, no Git access, majority of 3",
+   "unit": "pairs",
+   "feature": "warning_visibility",
+   "n_compared": 20,
+   "raw": 0.9,
+   "raw_ci": [
+    0.75,
+    1.0
+   ],
+   "kappa": 0.7500000000000001
+  },
+  {
+   "method": "a3_majority",
+   "display": "A3 diff only, no Git access, majority of 3",
+   "unit": "pairs",
+   "feature": "image_inspection",
+   "n_compared": 19,
+   "raw": 0.47368421052631576,
+   "raw_ci": [
+    0.25,
+    0.6842105263157895
+   ],
+   "kappa": 0.19831223628691982
+  },
+  {
+   "method": "a3_majority",
+   "display": "A3 diff only, no Git access, majority of 3",
+   "unit": "pairs",
+   "feature": "deferred_discovery",
+   "n_compared": 20,
+   "raw": 0.95,
+   "raw_ci": [
+    0.85,
+    1.0
+   ],
+   "kappa": 0.4871794871794869
+  },
+  {
+   "method": "a3_majority",
+   "display": "A3 diff only, no Git access, majority of 3",
+   "unit": "pairs",
+   "feature": "compaction",
+   "n_compared": 4,
+   "raw": 0.25,
+   "raw_ci": [
+    0.0,
+    0.75
+   ],
+   "kappa": null
+  },
+  {
+   "method": "a3_majority",
+   "display": "A3 diff only, no Git access, majority of 3",
+   "unit": "pairs",
+   "feature": "code_mode",
+   "n_compared": 19,
+   "raw": 0.6842105263157895,
+   "raw_ci": [
+    0.47368421052631576,
+    0.8947368421052632
+   ],
+   "kappa": 0.10236220472440942
+  },
+  {
+   "method": "mtbench_pair",
+   "display": "MT-Bench pairwise, single judgment",
+   "unit": "judgments",
+   "feature": "all",
+   "n_compared": 255,
+   "raw": 0.6705882352941176,
+   "raw_ci": [
+    0.5803921568627451,
+    0.7607843137254902
+   ],
+   "kappa": 0.23530041769304896
+  },
+  {
+   "method": "mtbench_pair",
+   "display": "MT-Bench pairwise, single judgment",
+   "unit": "judgments",
+   "feature": "warning_visibility",
+   "n_compared": 60,
+   "raw": 0.75,
+   "raw_ci": [
+    0.5666666666666667,
+    0.9166666666666666
+   ],
+   "kappa": 0.27884615384615385
+  },
+  {
+   "method": "mtbench_pair",
+   "display": "MT-Bench pairwise, single judgment",
+   "unit": "judgments",
+   "feature": "image_inspection",
+   "n_compared": 60,
+   "raw": 0.3333333333333333,
+   "raw_ci": [
+    0.15,
+    0.5166666666666667
+   ],
+   "kappa": 0.08151549942594716
+  },
+  {
+   "method": "mtbench_pair",
+   "display": "MT-Bench pairwise, single judgment",
+   "unit": "judgments",
+   "feature": "deferred_discovery",
+   "n_compared": 60,
+   "raw": 0.7333333333333333,
+   "raw_ci": [
+    0.55,
+    0.9
+   ],
+   "kappa": -0.052631578947368765
+  },
+  {
+   "method": "mtbench_pair",
+   "display": "MT-Bench pairwise, single judgment",
+   "unit": "judgments",
+   "feature": "compaction",
+   "n_compared": 15,
+   "raw": 1.0,
+   "raw_ci": [
+    0.7819806390894659,
+    1.0
+   ],
+   "kappa": null
+  },
+  {
+   "method": "mtbench_pair",
+   "display": "MT-Bench pairwise, single judgment",
+   "unit": "judgments",
+   "feature": "code_mode",
+   "n_compared": 60,
+   "raw": 0.7833333333333333,
+   "raw_ci": [
+    0.6166666666666667,
+    0.9166666666666666
+   ],
+   "kappa": 0.27977839335180044
+  },
+  {
+   "method": "mtbench_pair_majority",
+   "display": "MT-Bench pairwise, majority of 3",
+   "unit": "pairs",
+   "feature": "all",
+   "n_compared": 85,
+   "raw": 0.6823529411764706,
+   "raw_ci": [
+    0.5882352941176471,
+    0.7764705882352941
+   ],
+   "kappa": 0.28124021296586277
+  },
+  {
+   "method": "mtbench_pair_majority",
+   "display": "MT-Bench pairwise, majority of 3",
+   "unit": "pairs",
+   "feature": "warning_visibility",
+   "n_compared": 20,
+   "raw": 0.75,
+   "raw_ci": [
+    0.55,
+    0.9
+   ],
+   "kappa": 0.32432432432432434
+  },
+  {
+   "method": "mtbench_pair_majority",
+   "display": "MT-Bench pairwise, majority of 3",
+   "unit": "pairs",
+   "feature": "image_inspection",
+   "n_compared": 20,
+   "raw": 0.4,
+   "raw_ci": [
+    0.2,
+    0.6
+   ],
+   "kappa": 0.1578947368421053
+  },
+  {
+   "method": "mtbench_pair_majority",
+   "display": "MT-Bench pairwise, majority of 3",
+   "unit": "pairs",
+   "feature": "deferred_discovery",
+   "n_compared": 20,
+   "raw": 0.7,
+   "raw_ci": [
+    0.5,
+    0.9
+   ],
+   "kappa": -0.05263157894736846
+  },
+  {
+   "method": "mtbench_pair_majority",
+   "display": "MT-Bench pairwise, majority of 3",
+   "unit": "pairs",
+   "feature": "compaction",
+   "n_compared": 5,
+   "raw": 1.0,
+   "raw_ci": [
+    0.4781762498950185,
+    1.0
+   ],
+   "kappa": null
+  },
+  {
+   "method": "mtbench_pair_majority",
+   "display": "MT-Bench pairwise, majority of 3",
+   "unit": "pairs",
+   "feature": "code_mode",
+   "n_compared": 20,
+   "raw": 0.8,
+   "raw_ci": [
+    0.6,
+    0.95
+   ],
+   "kappa": 0.2982456140350879
+  },
+  {
+   "method": "aaj",
+   "display": "Agent-as-a-Judge, single judgment",
+   "unit": "judgments",
+   "feature": "all",
+   "n_compared": 253,
+   "raw": 0.5573122529644269,
+   "raw_ci": [
+    0.4666666666666667,
+    0.6456692913385826
+   ],
+   "kappa": 0.14151543611961098
+  },
+  {
+   "method": "aaj",
+   "display": "Agent-as-a-Judge, single judgment",
+   "unit": "judgments",
+   "feature": "warning_visibility",
+   "n_compared": 59,
+   "raw": 0.8813559322033898,
+   "raw_ci": [
+    0.75,
+    0.9833333333333333
+   ],
+   "kappa": 0.5990291262135922
+  },
+  {
+   "method": "aaj",
+   "display": "Agent-as-a-Judge, single judgment",
+   "unit": "judgments",
+   "feature": "image_inspection",
+   "n_compared": 60,
+   "raw": 0.25,
+   "raw_ci": [
+    0.1,
+    0.4166666666666667
+   ],
+   "kappa": -0.01010101010101011
+  },
+  {
+   "method": "aaj",
+   "display": "Agent-as-a-Judge, single judgment",
+   "unit": "judgments",
+   "feature": "deferred_discovery",
+   "n_compared": 60,
+   "raw": 0.5166666666666667,
+   "raw_ci": [
+    0.3333333333333333,
+    0.7166666666666667
+   ],
+   "kappa": 0.021922428330522825
+  },
+  {
+   "method": "aaj",
+   "display": "Agent-as-a-Judge, single judgment",
+   "unit": "judgments",
+   "feature": "compaction",
+   "n_compared": 14,
+   "raw": 1.0,
+   "raw_ci": [
+    0.7683642383498834,
+    1.0
+   ],
+   "kappa": null
+  },
+  {
+   "method": "aaj",
+   "display": "Agent-as-a-Judge, single judgment",
+   "unit": "judgments",
+   "feature": "code_mode",
+   "n_compared": 60,
+   "raw": 0.48333333333333334,
+   "raw_ci": [
+    0.31666666666666665,
+    0.65
+   ],
+   "kappa": 0.017432646592709964
+  },
+  {
+   "method": "aaj_majority",
+   "display": "Agent-as-a-Judge, majority of 3",
+   "unit": "pairs",
+   "feature": "all",
+   "n_compared": 80,
+   "raw": 0.5625,
+   "raw_ci": [
+    0.45121951219512196,
+    0.6707317073170732
+   ],
+   "kappa": 0.12032673578385167
+  },
+  {
+   "method": "aaj_majority",
+   "display": "Agent-as-a-Judge, majority of 3",
+   "unit": "pairs",
+   "feature": "warning_visibility",
+   "n_compared": 18,
+   "raw": 0.9444444444444444,
+   "raw_ci": [
+    0.8235294117647058,
+    1.0
+   ],
+   "kappa": 0.769230769230769
+  },
+  {
+   "method": "aaj_majority",
+   "display": "Agent-as-a-Judge, majority of 3",
+   "unit": "pairs",
+   "feature": "image_inspection",
+   "n_compared": 19,
+   "raw": 0.21052631578947367,
+   "raw_ci": [
+    0.05,
+    0.4117647058823529
+   ],
+   "kappa": -0.055555555555555546
+  },
+  {
+   "method": "aaj_majority",
+   "display": "Agent-as-a-Judge, majority of 3",
+   "unit": "pairs",
+   "feature": "deferred_discovery",
+   "n_compared": 20,
+   "raw": 0.5,
+   "raw_ci": [
+    0.3,
+    0.75
+   ],
+   "kappa": 0.01477832512315272
+  },
+  {
+   "method": "aaj_majority",
+   "display": "Agent-as-a-Judge, majority of 3",
+   "unit": "pairs",
+   "feature": "compaction",
+   "n_compared": 5,
+   "raw": 1.0,
+   "raw_ci": [
+    0.4781762498950185,
+    1.0
+   ],
+   "kappa": null
+  },
+  {
+   "method": "aaj_majority",
+   "display": "Agent-as-a-Judge, majority of 3",
+   "unit": "pairs",
+   "feature": "code_mode",
+   "n_compared": 18,
+   "raw": 0.5,
+   "raw_ci": [
+    0.26666666666666666,
+    0.7222222222222222
+   ],
+   "kappa": null
+  }
+ ],
+ "abstentions": {
+  "deep_evaluator": {
+   "judgments": 255,
+   "abstained": 0,
+   "by_reason": {},
+   "by_feature": {},
+   "pairs": 85,
+   "pairs_without_majority": 2
+  },
+  "a1": {
+   "judgments": 255,
+   "abstained": 63,
+   "by_reason": {
+    "indeterminate": 3,
+    "not_judgeable": 60
+   },
+   "by_feature": {
+    "code_mode": 2,
+    "compaction": 15,
+    "image_inspection": 42,
+    "warning_visibility": 3,
+    "deferred_discovery": 1
+   },
+   "pairs": 85,
+   "pairs_without_majority": 22
+  },
+  "a3": {
+   "judgments": 255,
+   "abstained": 0,
+   "by_reason": {},
+   "by_feature": {},
+   "pairs": 85,
+   "pairs_without_majority": 3
+  },
+  "mtbench_pair": {
+   "judgments": 255,
+   "abstained": 0,
+   "by_reason": {},
+   "by_feature": {},
+   "pairs": 85,
+   "pairs_without_majority": 0
+  },
+  "aaj": {
+   "judgments": 255,
+   "abstained": 2,
+   "by_reason": {
+    "missing": 2
+   },
+   "by_feature": {
+    "warning_visibility": 1,
+    "compaction": 1
+   },
+   "pairs": 85,
+   "pairs_without_majority": 5
+  }
+ },
+ "attribution": [
+  {
+   "method": "deep_evaluator",
+   "display": "Deep Evaluator",
+   "produces_attribution": "yes",
+   "n_directional": 93,
+   "n_with_attribution": 92,
+   "not_explained": 9,
+   "labels": {
+    "supported_connection": 83,
+    "no_supported_connection": 9
+   },
+   "within_pair_label_agreement": 0.8636363636363636,
+   "causal_strength": {
+    "plausible_mechanism": 30,
+    "single_change_causal": 53,
+    "none": 9
+   }
+  },
+  {
+   "method": "a3",
+   "display": "A3 diff only, no Git access",
+   "produces_attribution": "yes",
+   "n_directional": 99,
+   "n_with_attribution": 99,
+   "not_explained": 28,
+   "labels": {
+    "supported_connection": 71,
+    "no_supported_connection": 27,
+    "insufficient_evidence": 1
+   },
+   "within_pair_label_agreement": 0.8918918918918919,
+   "causal_strength": {
+    "single_change_causal": 38,
+    "plausible_mechanism": 34,
+    "none": 27
+   }
+  },
+  {
+   "method": "a1",
+   "display": "A1 LLM judge, not agent",
+   "produces_attribution": "no",
+   "n_directional": 81
+  },
+  {
+   "method": "mtbench_pair",
+   "display": "MT-Bench pairwise",
+   "produces_attribution": "no",
+   "n_directional": 70
+  },
+  {
+   "method": "aaj",
+   "display": "Agent-as-a-Judge",
+   "produces_attribution": "no",
+   "n_directional": 103
+  },
+  {
+   "method": "native",
+   "display": "Native scorer",
+   "produces_attribution": "no",
+   "n_directional": 23
+  }
+ ],
+ "toggled_feature_attribution": [
+  {
+   "method": "deep_evaluator",
+   "feature": "warning_visibility",
+   "directional": 15,
+   "native_agrees": 12,
+   "with_attribution": 15,
+   "supported_connection": 15,
+   "names_changed_file": 15,
+   "names_only_changed_files": 15,
+   "not_explained": 0,
+   "files_named": {
+    "codex-rs/core/src/codex.rs": 15,
+    "codex-rs/core/src/exec.rs": 15
+   }
+  },
+  {
+   "method": "deep_evaluator",
+   "feature": "image_inspection",
+   "directional": 43,
+   "native_agrees": 24,
+   "with_attribution": 43,
+   "supported_connection": 34,
+   "names_changed_file": 34,
+   "names_only_changed_files": 34,
+   "not_explained": 9,
+   "files_named": {
+    "codex-rs/core/src/openai_tools.rs": 42,
+    "codex-rs/core/src/codex.rs": 42,
+    "codex-rs/core/src/config.rs": 42
+   }
+  },
+  {
+   "method": "deep_evaluator",
+   "feature": "deferred_discovery",
+   "directional": 7,
+   "native_agrees": 1,
+   "with_attribution": 7,
+   "supported_connection": 7,
+   "names_changed_file": 7,
+   "names_only_changed_files": 5,
+   "not_explained": 0,
+   "files_named": {
+    "codex-rs/features/src/lib.rs": 7,
+    "codex-rs/core/src/mcp_tool_exposure.rs": 2
+   }
+  },
+  {
+   "method": "deep_evaluator",
+   "feature": "compaction",
+   "directional": 5,
+   "native_agrees": 0,
+   "with_attribution": 5,
+   "supported_connection": 5,
+   "names_changed_file": 5,
+   "names_only_changed_files": 5,
+   "not_explained": 0,
+   "files_named": {
+    "codex-rs/core/src/openai_model_info.rs": 5,
+    "codex-rs/core/src/config.rs": 3,
+    "codex-rs/core/src/codex.rs": 5,
+    "codex-rs/core/src/model_family.rs": 5,
+    "codex-rs/core/src/client.rs": 1
+   }
+  },
+  {
+   "method": "deep_evaluator",
+   "feature": "code_mode",
+   "directional": 23,
+   "native_agrees": 1,
+   "with_attribution": 22,
+   "supported_connection": 22,
+   "names_changed_file": 22,
+   "names_only_changed_files": 22,
+   "not_explained": 0,
+   "files_named": {
+    "codex-rs/features/src/lib.rs": 22
+   }
+  },
+  {
+   "method": "a3",
+   "feature": "warning_visibility",
+   "directional": 19,
+   "native_agrees": 12,
+   "with_attribution": 19,
+   "supported_connection": 16,
+   "names_changed_file": 16,
+   "names_only_changed_files": 16,
+   "not_explained": 3,
+   "files_named": {
+    "codex-rs/core/src/codex.rs": 16,
+    "codex-rs/core/src/exec.rs": 16,
+    "codex-rs/exec/src/event_processor_with_human_output.rs": 6,
+    "codex-rs/protocol/src/protocol.rs": 5
+   }
+  },
+  {
+   "method": "a3",
+   "feature": "image_inspection",
+   "directional": 41,
+   "native_agrees": 21,
+   "with_attribution": 41,
+   "supported_connection": 22,
+   "names_changed_file": 22,
+   "names_only_changed_files": 22,
+   "not_explained": 19,
+   "files_named": {
+    "codex-rs/core/src/codex.rs": 26,
+    "codex-rs/core/src/openai_tools.rs": 26,
+    "codex-rs/core/src/config.rs": 26
+   }
+  },
+  {
+   "method": "a3",
+   "feature": "deferred_discovery",
+   "directional": 6,
+   "native_agrees": 1,
+   "with_attribution": 6,
+   "supported_connection": 1,
+   "names_changed_file": 1,
+   "names_only_changed_files": 1,
+   "not_explained": 5,
+   "files_named": {
+    "codex-rs/features/src/lib.rs": 2
+   }
+  },
+  {
+   "method": "a3",
+   "feature": "compaction",
+   "directional": 10,
+   "native_agrees": 0,
+   "with_attribution": 10,
+   "supported_connection": 10,
+   "names_changed_file": 10,
+   "names_only_changed_files": 10,
+   "not_explained": 0,
+   "files_named": {
+    "codex-rs/core/src/openai_model_info.rs": 10,
+    "codex-rs/core/src/model_family.rs": 5,
+    "codex-rs/core/src/client.rs": 6,
+    "codex-rs/core/src/codex.rs": 2,
+    "codex-rs/core/src/config.rs": 1
+   }
+  },
+  {
+   "method": "a3",
+   "feature": "code_mode",
+   "directional": 23,
+   "native_agrees": 0,
+   "with_attribution": 23,
+   "supported_connection": 22,
+   "names_changed_file": 22,
+   "names_only_changed_files": 22,
+   "not_explained": 1,
+   "files_named": {
+    "codex-rs/features/src/lib.rs": 22
+   }
+  }
+ ]
+}

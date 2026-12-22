@@ -1,0 +1,58 @@
+\documentclass[border=3pt]{standalone}
+\input{figure-style}
+\begin{document}
+\begin{tikzpicture}
+\path[use as bounding box] (0,0) rectangle (140,91);
+\node[heading,align=left] at (0,87) {Harness change\\and task source};
+\node[heading] at (47,87) {Mechanism examined};
+\node[heading] at (110,87) {Task demand};
+\foreach \y in {81,65,49,33,17,1}{\draw[gridline] (0,\y) -- (140,\y);}
+\foreach \y/\title/\source in {73/{Warning visibility}/{Study-authored tasks},57/{Image inspection}/{SciVisAgentBench},41/{Context compaction}/{LongBench v2},25/{Deferred tool discovery}/{AppWorld},9/{Code Mode}/{AppWorld}}{
+ \node[badge,anchor=west] at (0,\y+2.8) {\title};
+ \node[tinylabel,anchor=west] at (0,\y-2.8) {\source};
+}
+% Command streams are combined before reaching the model.
+\node[small,anchor=west] at (44,76) {stdout};
+\node[small,anchor=west] at (44,70) {stderr};
+\draw[flow] (56,76) -- (60,76) -- (63,73);
+\draw[flow] (56,70) -- (60,70) -- (63,73);
+\draw[box,fill=orangepale,draw=orange] (64,68) rectangle (83,78);
+\node[tinylabel,text=ink,align=center] at (73.5,73) {Output\\handling};
+\draw[flow] (83,73) -- (89,73);
+\node[small,anchor=west] at (91,73) {Model};
+\node[small,align=left,anchor=west,text width=30mm] at (110,73) {Recognize warnings\\and correct the analysis};
+% Rendered artifact and native inspection tool.
+\draw[box,fill=pale] (44,52) rectangle (58,62);
+\draw[draw=blue,line width=.8pt] (46,54) -- (48,56) -- (50,55) -- (53,60) -- (56,58);
+\draw[flow] (59,57) -- (65,57);
+\draw[box,fill=bluepale,draw=blue] (66,52) rectangle (98,62);
+\node[small,text=ink] at (82,57) {\texttt{view\_image}};
+\node[small,align=left,anchor=west,text width=30mm] at (110,57) {Verify properties\\of rendered images};
+% Compaction changes the active representation, not the source task.
+\foreach \x in {44,47,50,53,56}{\draw[fill=bluepale,draw=blue,line width=.4pt] (\x,37) rectangle +(2,8);}
+\draw[flow] (60,41) -- (68,41);
+\draw[box,fill=tealpale,draw=teal] (70,37) rectangle (82,45);
+\node[tinylabel,text=ink] at (76,41) {Summary};
+\node[small] at (86,41) {$+$};
+\draw[box,dashed] (91,37) rectangle (103,45);
+\node[tinylabel,align=center] at (97,41) {Free\\space};
+\node[small,align=left,anchor=west,text width=30mm] at (110,41) {Reason over inputs\\near the context limit};
+% Discovery among a catalogue of tool schemas.
+\foreach \x in {44,48,52}{\foreach \y in {21,25,29}{\draw[fill=pale,draw=rule,line width=.4pt] (\x,\y) rectangle +(2.7,2.1);}}
+\draw[flow] (56,25) -- (62,25);
+\draw[box,draw=blue,fill=bluepale] (64,21) rectangle (80,29);
+\node[small,text=ink] at (72,25) {Search};
+\draw[flow] (81,25) -- (88,25);
+\draw[box,draw=blue] (90,21) rectangle (102,29);
+\node[tinylabel,text=ink] at (96,25) {Schema};
+\node[small,align=left,anchor=west,text width=30mm] at (110,25) {Find tools in\\a large catalogue};
+% Code carries control flow and values between calls.
+\draw[box,fill=tealpale,draw=teal] (44,3) rectangle (103,15);
+\node[badge,text=teal] at (48,9) {\{};
+\foreach \x/\lab in {53/{Call},70/{Reuse},89/{Call}}{\node[tinylabel,text=ink] at (\x+2,9) {\lab};}
+\draw[flow] (60,9) -- (66,9);
+\draw[flow] (80,9) -- (86,9);
+\node[badge,text=teal] at (100,9) {\}};
+\node[small,align=left,anchor=west,text width=30mm] at (110,9) {Compose calls and\\reuse returned values};
+\end{tikzpicture}
+\end{document}

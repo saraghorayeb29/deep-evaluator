@@ -1,0 +1,80 @@
+{
+ "source": "https://github.com/openai/codex",
+ "note": "Files that differ between the two source trees the attribution turn received, from git diff --name-only control_commit treatment_commit. For deferred_discovery and code_mode both arms ran one binary with the feature set in config.toml; the treatment tree is one local commit on control_commit that flips the feature's default in codex-rs/features/src/lib.rs, the same runtime state.",
+ "features": {
+  "warning_visibility": {
+   "control_commit": "eca97d85598b8d19cbe55fd2bf90c7499722fb84",
+   "treatment_commit": "957d44918d334e89473b9abad14df96f843a19aa",
+   "treatment_commit_upstream": true,
+   "changed_files": [
+    "codex-rs/core/src/codex.rs",
+    "codex-rs/core/src/exec.rs",
+    "codex-rs/core/tests/exec.rs",
+    "codex-rs/core/tests/exec_stream_events.rs",
+    "codex-rs/exec/src/event_processor_with_human_output.rs",
+    "codex-rs/protocol/src/protocol.rs",
+    "codex-rs/tui/src/chatwidget/tests.rs",
+    "codex-rs/tui/tests/fixtures/ideal-binary-response.txt"
+   ]
+  },
+  "image_inspection": {
+   "control_commit": "3e309805ae34308a16f3ee1eb2147d67286c1f26",
+   "treatment_commit": "4e9ad238649c71690cbb0402e110943223c16fcd",
+   "treatment_commit_upstream": true,
+   "changed_files": [
+    "codex-rs/core/src/codex.rs",
+    "codex-rs/core/src/config.rs",
+    "codex-rs/core/src/openai_tools.rs",
+    "codex-rs/core/tests/suite/prompt_caching.rs",
+    "codex-rs/exec/src/lib.rs",
+    "codex-rs/mcp-server/src/codex_message_processor.rs",
+    "codex-rs/mcp-server/src/codex_tool_config.rs",
+    "codex-rs/tui/src/lib.rs"
+   ]
+  },
+  "deferred_discovery": {
+   "control_commit": "95da8fd25193fd58d1c5984eee20d1ef7bd50e77",
+   "treatment_commit": "55c95ec3b5ed30c8d5b364e23a61e2f860f07525",
+   "treatment_commit_upstream": false,
+   "changed_files": [
+    "codex-rs/features/src/lib.rs"
+   ]
+  },
+  "compaction": {
+   "control_commit": "cda6db6ccf133f2650c6441fbec3f80ab14a381d",
+   "treatment_commit": "049a61bcfcc2d7f4d174630beec03506ef2cf3b3",
+   "treatment_commit_upstream": true,
+   "changed_files": [
+    "AGENTS.md",
+    "codex-rs/core/src/client.rs",
+    "codex-rs/core/src/codex.rs",
+    "codex-rs/core/src/config.rs",
+    "codex-rs/core/src/model_family.rs",
+    "codex-rs/core/src/openai_model_info.rs",
+    "codex-rs/core/src/state/session.rs",
+    "codex-rs/core/tests/common/responses.rs",
+    "codex-rs/core/tests/suite/client.rs",
+    "codex-rs/core/tests/suite/compact.rs",
+    "codex-rs/exec/src/exec_events.rs",
+    "codex-rs/otel/src/otel_event_manager.rs",
+    "codex-rs/protocol/src/num_format.rs",
+    "codex-rs/protocol/src/protocol.rs",
+    "codex-rs/tui/src/bottom_pane/chat_composer.rs",
+    "codex-rs/tui/src/bottom_pane/footer.rs",
+    "codex-rs/tui/src/bottom_pane/mod.rs",
+    "codex-rs/tui/src/chatwidget.rs",
+    "codex-rs/tui/src/status/card.rs",
+    "codex-rs/tui/src/status/helpers.rs",
+    "codex-rs/tui/src/status/rate_limits.rs"
+   ]
+  },
+  "code_mode": {
+   "control_commit": "2808a4deb181e5ca2b1293a1a5980938cb746861",
+   "treatment_commit": "2da46e8ae7de0007a1c675976a313f32ecf112ea",
+   "treatment_commit_upstream": false,
+   "changed_files": [
+    "codex-rs/features/src/lib.rs"
+   ]
+  }
+ }
+}
