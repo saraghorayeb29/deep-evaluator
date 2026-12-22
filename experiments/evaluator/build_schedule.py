@@ -17,10 +17,11 @@ are the base commit and one commit that flips the flag's default (2026-09-10).
 
     python -m experiments.evaluator.build_schedule <results_root> <worktree_root> <rep> [--features warning image deferred]
 
-Same-version pairs (judge noise floor). ``--same-version <rep_a> <rep_b>`` pairs
+Same-version pairs (no-change control). ``--same-version <rep_a> <rep_b>`` pairs
 each task's run of one release at ``rep_a`` with the same release at ``rep_b``,
-for both releases; the code is identical on both sides, so any directional
-verdict is judge noise and any ``supported_connection`` is a false positive.
+for both releases. The code is identical on both sides, so a directional verdict
+is not evidence of a version effect: it is judge noise or a real difference
+between two runs of a stochastic agent. Any ``supported_connection`` is a false positive.
 The pair id carries the release so the two arms stay separate downstream.
 Files are ``manifest-same-rep<a>v<b>-pairs.json`` and
 ``schedule-same-rep<a>v<b>-x3.json``; seed = SEED_BASE + 1000 + rep_a.
@@ -177,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("rep", type=int)
     ap.add_argument("--features", nargs="+", default=["warning", "image", "deferred"], choices=sorted(FEATURES))
     ap.add_argument("--same-version", nargs=2, type=int, metavar=("REP_A", "REP_B"),
-                    help="pair each release with itself across two replicates (judge noise floor)")
+                    help="pair each release with itself across two replicates (no-change control)")
     ap.add_argument("--ignore-infra-signal", action="append", default=[], choices=["missing_files"],
                     help="same-version only: infra-audit signal that does not exclude a run (recorded in the manifest)")
     ap.add_argument("--judgments-per-pair", type=int, default=JUDGMENTS_PER_PAIR, choices=[1, 3],

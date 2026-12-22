@@ -63,6 +63,12 @@ Pooled over the 85 pairs. Raw agreement on the three labels, 95% interval from a
 
 The majority of three Deep Evaluator judgments agrees with the benchmark score on 0.75 of pairs. Single judgments of the same judge (A2) agree on 0.73, the A3 pass on 0.73, and A1 on 0.73, but A1 is scored on 63 pairs only: it abstained on 63 of its 255 judgments (60 because the input did not fit the context window, 3 indeterminate), which left 22 of 85 pairs without a majority verdict, among them every compaction pair and 14 of 20 image pairs. MT-Bench pairwise and Agent-as-a-Judge agree less often; their majority of three gives 0.68 and 0.56.
 
+### Does the judge name a winner when nothing changed?
+
+The study has a control that I had not reported. On the 20 image tasks I also compared two runs of the same Codex version, with one judgment per pair. The judge named a winner in 22 of 40 judgments. On the different-version pairs of the same tasks it named one in 43 of 60.
+
+Two runs of one version can differ in quality, because the agent is stochastic, so a winner on a same-version pair is not automatically a judge error. It does make a directional verdict on a single pair weak evidence of a version effect. A larger control with three judgments per pair is planned in [`studies/same_version_control/PLAN.md`](studies/same_version_control/PLAN.md), which also gives a blinding flaw of these 40 judgments.
+
 ### Per feature
 
 Raw agreement with the benchmark score, with n compared. The first row shows the benchmark's own labels.
