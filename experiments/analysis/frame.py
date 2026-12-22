@@ -294,6 +294,17 @@ def read_native(manifest_path: Path, *, tie_band: float = 0.0, execution_rep: in
 # --------------------------------------------------------------------------- #
 
 
+def relative_source_paths(rows: Iterable[Row], root: Path | str) -> list[Row]:
+    """Rows with ``source_path`` rewritten relative to the results root, so a frame carries no local paths."""
+    root_text = str(Path(root)).rstrip("/") + "/"
+    out = []
+    for row in rows:
+        if not row.source_path.startswith(root_text):
+            raise ValueError(f"source_path outside {root_text}: {row.source_path}")
+        out.append(Row(**{**asdict(row), "source_path": row.source_path[len(root_text):]}))
+    return out
+
+
 def write_csv(rows: Iterable[Row], path: Path) -> int:
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -418,8 +429,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--judging-dir", type=Path, required=True, help="e.g. <results>/judging/rep0")
     parser.add_argument("--rep", type=int, default=0)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--relative-to", type=Path, help="results root; source_path is written relative to it")
     args = parser.parse_args(argv)
     rows = build_frame(args.judging_dir, execution_rep=args.rep)
+    if args.relative_to:
+        rows = relative_source_paths(rows, args.relative_to)
     n = write_csv(rows, args.out)
     by_method: dict[str, int] = {}
     for r in rows:
