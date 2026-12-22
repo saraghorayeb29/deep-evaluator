@@ -1,15 +1,129 @@
 # Deep Evaluator
 
-Experiment code for Deep Evaluator, a method that compares two versions of an agent harness and explains the difference.
+When a coding agent's harness changes, did the agent get better or worse, and which change caused it?
+
+A benchmark score answers the first half at most. It says whether a version passed more tasks, not why, and agent benchmarks that report accuracy alone have led to wrong conclusions about where accuracy gains came from (Kapoor et al., 2024). Two runs of the same agent on the same task also differ: on SWE-bench Verified, single-run pass@1 moved by 2.2 to 6.0 points according to which run was picked (Bjarnason et al., 2026), so a small change in score can be noise. Judges that read only the final outcome miss the step-by-step work of an agent (Zhuge et al., 2024), and that is where a harness change shows up.
+
+Deep Evaluator is a tool-using judge built for this question. The better-or-worse verdict is measured here against each benchmark's own score on 85 before/after pairs of the Codex CLI. The named cause is checked against a known answer: on five constructed toy cases, and on the 85 Codex pairs, where each pair differs by one known feature switch, so the files that differ between the two versions are known by design.
+
+## The method
 
 When a harness changes (a prompt, a tool, memory, context handling), a benchmark score says whether the result moved. It does not say how the agent's behavior changed or which code change caused it. Deep Evaluator answers both questions in two steps:
 
-1. **Blinded behavioral review.** A tool-using judge receives the complete traces of both versions on the same task, with version labels removed. It investigates the evidence with its own shell and returns a verdict.
-2. **Attribution.** After a directional verdict, the same judge session receives both source trees and states which code change explains what it saw.
+1. Blinded behavioral review. A tool-using judge receives the complete traces of both versions on the same task, with version labels removed. It investigates the evidence with its own shell and returns a verdict: version 1 better, version 2 better, or no clear difference.
+2. Attribution. After a directional verdict, the same judge session receives both source trees as Git worktrees and states which code change explains what it saw.
 
 Each pair is judged three times in fresh sessions, and a verdict needs a 2-of-3 majority.
 
-This repository holds the code. The paper is in preparation, and the study protocol, the results and the benchmark-derived inputs are released with it.
+![The method: matched executions, three blinded reviews, and same-session inspection of the source after each directional verdict](studies/results/codex_features/figures/pipeline.png)
+
+## The Codex harness-feature study
+
+The question: does a blinded agent judge that can inspect the code agree with benchmark scores, and can it name the cause?
+
+### Design
+
+The agent under test is the Codex CLI. Five Codex harness features were each run off and on, on the same tasks, with each benchmark's prompts byte for byte. One pair is the two executions of one task.
+
+| Feature | Tasks from | Pairs | What differs between the two source trees |
+|---|---|---|---|
+| Warning visibility | tasks written for this study | 20 | an upstream Codex commit, 8 files |
+| Image inspection (`view_image`) | SciVisAgentBench (Ai et al., 2026) | 20 | an upstream Codex commit, 8 files |
+| Deferred tool discovery | AppWorld (Trivedi et al., 2024) | 20 | one feature default in `codex-rs/features/src/lib.rs` |
+| Context compaction | LongBench v2 (Bai et al., 2024) | 5 | an upstream Codex commit, 21 files |
+| Code Mode | AppWorld | 20 | two feature defaults in `codex-rs/features/src/lib.rs` |
+
+![The five harness features, the mechanism each one changes, and the task source](studies/results/codex_features/figures/harness-settings.png)
+
+For deferred discovery and Code Mode both arms ran one binary with the feature set in `config.toml`; the attribution turn received the base commit and one commit on top of it that flips the same default in source. The commits and changed files are in [`feature_diffs.json`](studies/results/codex_features/feature_diffs.json). An infrastructure audit ran before judging and excluded no pair.
+
+Deep Evaluator judged each pair three times in fresh sessions, with version labels removed and the presentation order counterbalanced 2:1 across the three sessions. The judge model is `claude-opus-4-8`, as recorded in the frame. The reference is each benchmark's native score, reduced to a label per pair: feature on better, feature off better, or tie.
+
+Four comparators ran on the same pairs, three times each:
+
+- A1, an LLM judge that is not an agent: the same model and prompt in one plain call, with both traces rendered inline and no tools. It abstains when the input does not fit the context window.
+- A2, a single Deep Evaluator judgment instead of the majority of three.
+- A3, diff only: the same agent judge, but the attribution turn gets the `git diff` as text and Git itself is blocked. Its verdicts are fresh draws of the same comparison turn.
+- MT-Bench pairwise judging (Zheng et al., 2023) and Agent-as-a-Judge (Zhuge et al., 2024), run as their authors' pinned code.
+
+Scale: 170 Codex executions, 255 Deep Evaluator judge sessions, and 255 judgments each from A1, A3, MT-Bench and Agent-as-a-Judge, 1,360 judgment rows in all.
+
+### Agreement with the benchmark score
+
+Pooled over the 85 pairs. Raw agreement on the three labels, 95% interval from a task bootstrap, and Cohen's kappa. n is the number compared after abstentions.
+
+| Method | Unit | n | Agreement [95% CI] | Kappa |
+|---|---|---|---|---|
+| Deep Evaluator, majority of 3 | pairs | 83 | 0.75 [0.65, 0.83] | 0.46 |
+| A1, LLM judge not agent, majority of 3 | pairs | 63 | 0.73 [0.62, 0.83] | 0.37 |
+| A2, single Deep Evaluator judgment | judgments | 255 | 0.73 [0.66, 0.81] | 0.45 |
+| A3, diff only, majority of 3 | pairs | 82 | 0.73 [0.64, 0.83] | 0.43 |
+| MT-Bench pairwise | judgments | 255 | 0.67 [0.58, 0.76] | 0.24 |
+| Agent-as-a-Judge | judgments | 253 | 0.56 [0.47, 0.65] | 0.14 |
+
+The majority of three Deep Evaluator judgments agrees with the benchmark score on 0.75 of pairs. Single judgments of the same judge (A2) agree on 0.73, the A3 pass on 0.73, and A1 on 0.73, but A1 is scored on 63 pairs only: it abstained on 63 of its 255 judgments (60 because the input did not fit the context window, 3 indeterminate), which left 22 of 85 pairs without a majority verdict, among them every compaction pair and 14 of 20 image pairs. MT-Bench pairwise and Agent-as-a-Judge agree less often; their majority of three gives 0.68 and 0.56.
+
+### Per feature
+
+Raw agreement with the benchmark score, with n compared. The first row shows the benchmark's own labels.
+
+| | Warning visibility | Image inspection | Deferred discovery | Compaction | Code Mode |
+|---|---|---|---|---|---|
+| Benchmark labels | on better 4, tie 16 | on better 11, off better 6, tie 3 | off better 1, tie 19 | tie 5 | off better 1, tie 19 |
+| Deep Evaluator | 0.95 (n=20) | 0.42 (n=19) | 0.85 (n=20) | 1.00 (n=4) | 0.70 (n=20) |
+| A1 | 0.89 (n=19) | 0.67 (n=6) | 0.68 (n=19) | NA (n=0) | 0.63 (n=19) |
+| A3 | 0.90 (n=20) | 0.47 (n=19) | 0.95 (n=20) | 0.25 (n=4) | 0.68 (n=19) |
+| MT-Bench pairwise | 0.75 (n=60) | 0.33 (n=60) | 0.73 (n=60) | 1.00 (n=15) | 0.78 (n=60) |
+| Agent-as-a-Judge | 0.88 (n=59) | 0.25 (n=60) | 0.52 (n=60) | 1.00 (n=14) | 0.48 (n=60) |
+
+![Agreement with the native score per feature and method, point estimates](studies/results/codex_features/figures/benchmark_alignment.png)
+
+- Warning visibility is the clearest case. Deep Evaluator agrees on 19 of 20 pairs, kappa 0.86.
+- Image inspection is weak for every method. Deep Evaluator agrees on 0.42 of pairs, kappa 0.10, and no method reaches 0.70. It is also the feature with the most directional benchmark labels: 17 of 20 pairs.
+- On deferred discovery and Code Mode the benchmark calls 19 of 20 pairs a tie. Raw agreement is high when a judge also says tie, and kappa is low and unstable because almost every reference label is the same.
+- Compaction has 5 pairs, all ties on the benchmark. Deep Evaluator's majority is a tie on all 4 pairs it decided. Five pairs support no claim.
+
+### Attribution against the known cause
+
+Each pair differs by one known feature switch, so a correct attribution should name the files that differ between the two source trees. For each directional judgment the table counts whether the attribution reports a supported connection and whether it names a changed file.
+
+| Feature | Directional judgments | Benchmark agrees with the direction | Supported connection | Names a changed file | Names only changed files | Not explained |
+|---|---|---|---|---|---|---|
+| Warning visibility | 15 | 12 | 15 | 15 | 15 | 0 |
+| Image inspection | 43 | 24 | 34 | 34 | 34 | 9 |
+| Deferred discovery | 7 | 1 | 7 | 7 | 5 | 0 |
+| Compaction | 5 | 0 | 5 | 5 | 5 | 0 |
+| Code Mode | 23 | 1 | 22 | 22 | 22 | 0 |
+| All | 93 | 38 | 83 | 83 | 81 | 9 |
+
+Deep Evaluator's attributions named a changed file in 83 of its 93 directional judgments. On Code Mode, all 22 attributions name `codex-rs/features/src/lib.rs`, the one file that differs; the 23rd directional judgment has no saved attribution. On deferred discovery all 7 name that file, and 2 of them also name a file outside the diff. All 9 judgments left unexplained are on image inspection.
+
+Two limits. On the three features built from upstream commits the diff spans 8 to 21 files, so naming one of them is a weak test; the one-file features are the sharp test. And a correct cause does not make the verdict correct: on Code Mode only 1 of 23 directional judgments point the same way as the benchmark, which calls 19 of the 20 pairs a tie. In those judgments the judge reported a difference that the task score does not register and tied it to the right switch; whether that difference matters to a user is not measured here.
+
+### Comparison with A1 and A3
+
+Verdict agreement does not separate Deep Evaluator from the simpler variants: A1, A2 and A3 all land within 0.02 of it, with overlapping intervals. Attribution does separate the two variants that produce one:
+
+| Method | Directional judgments | With an attribution | Not explained | Within-pair label agreement |
+|---|---|---|---|---|
+| Deep Evaluator, Git access | 93 | 92 | 9 | 0.86 |
+| A3, diff as text, no Git | 99 | 99 | 28 | 0.89 |
+
+With Git access the judge left 9 of 92 attributions unexplained; with the diff as text and no Git, 28 of 99. The gap is largest on image inspection (9 against 19) and deferred discovery (0 against 5). A1 has no attribution turn, because there is no session to continue.
+
+### What is in the repository
+
+The raw traces, worktrees and judge sessions take 81 GB and are not in this repository. [`studies/results/codex_features/frame.csv`](studies/results/codex_features/frame.csv) is the per-judgment record they reduce to: one row per judgment, with the method, feature, task, presentation order, blinded verdict, unblinded label, attribution label and files, and both native scores. Its `source_path` column is relative to the results tree and no code reads it.
+
+One command recomputes every table and figure above from the committed frame:
+
+```bash
+python -m studies.codex_features          # writes summary.md, summary.json and figures/ under studies/results/codex_features/
+python -m studies.codex_features --check  # recomputes the tables in a scratch folder and exits 1 if any differs
+python -m studies.codex_features --pdf    # also compiles the TikZ figures, with pdflatex
+```
+
+The tests run the `--check` comparison. Full tables, including the per-feature intervals and the confusion matrices, are in [`summary.md`](studies/results/codex_features/summary.md) and [`figures/appendix_confusion_native.md`](studies/results/codex_features/figures/appendix_confusion_native.md).
 
 ## What is here
 
@@ -22,19 +136,19 @@ This repository holds the code. The paper is in preparation, and the study proto
 | `experiments/scoring/` | Native scorers for AppWorld, LongBench v2, SciVisAgentBench and a warning-visibility task set |
 | `experiments/baselines/` | MT-Bench pairwise judging (FastChat) and Agent-as-a-Judge, run as unchanged pinned upstream code |
 | `experiments/ablations/` | The judge without tools; the judge without Git is a flag on the frozen judge |
-| `experiments/human_review/` | A blinded two-reviewer package for collecting human reference labels |
 | `experiments/infra_audit.py`, `experiments/validate_run.py` | Outcome-blind checks that exclude runs broken by infrastructure faults |
+| `studies/codex_features.py`, `studies/results/codex_features/` | The Codex harness-feature study: the per-judgment frame, the tables and the figures |
 | `studies/` | Three small studies on public data, described below |
-| `figures/` | One figure per study, written by `python -m experiments.analysis.figures --studies` |
+| `figures/` | One figure per study on public data, written by `python -m experiments.analysis.figures --studies` |
 | `tests/` | 182 tests that make no model calls |
 
 Code layout and run commands are in [`experiments/README.md`](experiments/README.md).
 
 ## Studies on public data
 
-Three first versions. Each one runs from a pinned public source or from files in this repository, calls no model, and runs in CI. None of them is a result of Deep Evaluator: no Deep Evaluator judgment is in this repository yet.
+Three small studies. Each one runs from a pinned public source or from files in this repository and runs in CI. The first is an answer key for attribution, which serves as the reproducible smoke test of the method; the judge's runs on it follow its description.
 
-### An answer key for attribution
+### An answer key for attribution: the smoke test
 
 `studies/attribution_cases.py` builds five pairs of versions of a toy harness. The cause of each behavior change is known, because the script makes the edit.
 
@@ -95,9 +209,9 @@ Reading: the grey bar is the agreement of a judge that reads nothing. On MetaGPT
 
 366 requirements per system. The three published alignment rates reproduce from the released files, to rounding. The last four columns are not in the paper's table.
 
-- **An alignment rate needs its baseline.** On MetaGPT the humans mark 22.1% of the requirements as satisfied, so a judge that always answers "not satisfied" scores 77.87%. The paper's LLM judge scores 68.86% there, below that baseline.
-- **The agent judge holds up after the correction for chance.** Its kappa is 0.73 to 0.80 on the three systems.
-- **Its errors lean one way.** On all three systems it says "satisfied" where the humans say no more often than the reverse: 17 against 12, 28 against 21, 19 against 17.
+- An alignment rate needs its baseline. On MetaGPT the humans mark 22.1% of the requirements as satisfied, so a judge that always answers "not satisfied" scores 77.87%. The paper's LLM judge scores 68.86% there, below that baseline.
+- The agent judge holds up after the correction for chance. Its kappa is 0.73 to 0.80 on the three systems.
+- Its errors lean one way. On all three systems it says "satisfied" where the humans say no more often than the reverse: 17 against 12, 28 against 21, 19 against 17.
 
 Limit: the released files hold the agent judge's verdicts. They do not hold the LLM judge's verdicts, so its kappa cannot be recomputed.
 
@@ -116,10 +230,10 @@ Limit: the released files hold the agent judge's verdicts. They do not hold the 
 
 Reading: the left panel shows the table above. In the right panel the lines cross. ChatDev (blue) and MetaGPT (orange) start together under "any failure mode" and end 36 points apart under "a verification failure", in the reverse order of "a specification failure".
 
-- **The definition decides which system looks worse.** ChatDev and MetaGPT fail on 94% and 95% of their traces under "any failure mode". Under "a specification failure" ChatDev fails on 93% and MetaGPT on 57%. Under "a verification failure" the order reverses: 50% against 86%. Of the 21 pairs of systems, 7 swap order between "any failure mode" and "a specification failure".
-- **The failure modes overlap across the category lines.** A trace has 3.14 failure modes on average. Four of the five pairs that most often occur together sit in two different categories, for example "Loss of Conversation History" (1.4) with "Conversation Reset" (2.1).
-- **The human labels in the release are too few to settle the granularity question.** The file has 19 traces labeled by three annotators. Raw agreement on single failure modes is 93% to 100%, and 73% to 92% of the labels are a "no". In the round on unseen systems, kappa is 0.64 on failure modes and 0.67 on categories, from 54 and 12 decisions.
-- **A property of the released file.** The 19 traces carry 8 distinct label blocks: in each round, several traces have identical labels from all three annotators on every failure mode. It means that the agreement figures in the first table of the results file rest on fewer independent traces than 19.
+- The definition decides which system looks worse. ChatDev and MetaGPT fail on 94% and 95% of their traces under "any failure mode". Under "a specification failure" ChatDev fails on 93% and MetaGPT on 57%. Under "a verification failure" the order reverses: 50% against 86%. Of the 21 pairs of systems, 7 swap order between "any failure mode" and "a specification failure".
+- The failure modes overlap across the category lines. A trace has 3.14 failure modes on average. Four of the five pairs that most often occur together sit in two different categories, for example "Loss of Conversation History" (1.4) with "Conversation Reset" (2.1).
+- The human labels in the release are too few to settle the granularity question. The file has 19 traces labeled by three annotators. Raw agreement on single failure modes is 93% to 100%, and 73% to 92% of the labels are a "no". In the round on unseen systems, kappa is 0.64 on failure modes and 0.67 on categories, from 54 and 12 decisions.
+- A property of the released file. The 19 traces carry 8 distinct label blocks: in each round, several traces have identical labels from all three annotators on every failure mode. It means that the agreement figures in the first table of the results file rest on fewer independent traces than 19.
 
 The systems ran different benchmarks, so the per-system rates compare rows of this dataset and are not a ranking. Full tables: [`studies/results/failure_taxonomy.md`](studies/results/failure_taxonomy.md).
 
@@ -127,11 +241,11 @@ Open: a second taxonomy on the same traces. That needs a judge run.
 
 ## Design choices
 
-- **The judge sees evidence, never labels.** Model inputs are allowlisted copies that exclude scores, diffs, release labels and source paths. `blinding_audit.py` checks the copies.
-- **Behavior first, code second.** The judge gives its behavioral verdict before it sees any source code, so the diff cannot bias the verdict.
-- **Baselines run as their authors wrote them.** The FastChat and Agent-as-a-Judge code is pinned by commit and file hash. Tests check the pins when the upstream checkouts are present.
-- **Infrastructure faults are not results.** A run that failed on a transport error or a missing artifact is excluded on both arms, and the reason is recorded.
-- **Statistics respect the design.** Uncertainty comes from resampling tasks, because judgments of one task are not independent.
+- The judge sees evidence, never labels. Model inputs are allowlisted copies that exclude scores, diffs, release labels and source paths. `blinding_audit.py` checks the copies.
+- Behavior first, code second. The judge gives its behavioral verdict before it sees any source code, so the diff cannot bias the verdict.
+- Baselines run as their authors wrote them. The FastChat and Agent-as-a-Judge code is pinned by commit and file hash. Tests check the pins when the upstream checkouts are present.
+- Infrastructure faults are not results. A run that failed on a transport error or a missing artifact is excluded on both arms, and the reason is recorded.
+- Statistics respect the design. Uncertainty comes from resampling tasks, because judgments of one task are not independent.
 
 ## Tests
 
@@ -143,6 +257,7 @@ python -m pytest -q
 The studies:
 
 ```bash
+python -m studies.codex_features --check            # recomputes the Codex study tables from the committed frame
 python -m studies.attribution_cases                 # writes studies/cases/
 python -m studies.run_attribution_judge --score     # scores the saved judge outputs again; without --score it calls the model
 python -m studies.judge_against_humans              # clones the pinned judgments, exits 1 on a mismatch with the paper
@@ -154,7 +269,17 @@ Five tests skip without the pinned FastChat and Agent-as-a-Judge checkouts or an
 
 ## Benchmark data
 
-No benchmark data is in this repository. The AppWorld authors ask that their tasks and API documentation stay out of plain text online, so every file derived from them is left out. To use the human review package on AppWorld runs, generate `tool_descriptions.json` from your own AppWorld installation with `experiments/human_review/extract_tool_descriptions.py`.
+No benchmark data is in this repository. The AppWorld authors ask that their tasks and API documentation stay out of plain text online, so every file derived from them is left out.
+
+## Sources
+
+- Ai, K., Miao, H., Tang, K., Gorski, N., et al. (2026). SciVisAgentBench: A Benchmark for Evaluating Scientific Data Analysis and Visualization Agents. [arXiv:2603.29139](https://arxiv.org/abs/2603.29139)
+- Bai, Y., Tu, S., Zhang, J., Peng, H., et al. (2024). LongBench v2: Towards Deeper Understanding and Reasoning on Realistic Long-context Multitasks. [arXiv:2412.15204](https://arxiv.org/abs/2412.15204)
+- Bjarnason, B. H., Silva, A., and Monperrus, M. (2026). On Randomness in Agentic Evals. [arXiv:2602.07150](https://arxiv.org/abs/2602.07150)
+- Kapoor, S., Stroebl, B., Siegel, Z. S., Nadgir, N., et al. (2024). AI Agents That Matter. [arXiv:2407.01502](https://arxiv.org/abs/2407.01502)
+- Trivedi, H., Khot, T., Hartmann, M., Manku, R., et al. (2024). AppWorld: A Controllable World of Apps and People for Benchmarking Interactive Coding Agents. ACL 2024. [ACL Anthology](https://aclanthology.org/2024.acl-long.850), [arXiv:2407.18901](https://arxiv.org/abs/2407.18901)
+- Zheng, L., Chiang, W.-L., Sheng, Y., Zhuang, S., et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena. NeurIPS 2023 Datasets and Benchmarks. [arXiv:2306.05685](https://arxiv.org/abs/2306.05685)
+- Zhuge, M., Zhao, C., Ashley, D., Wang, W., et al. (2024). Agent-as-a-Judge: Evaluate Agents with Agents. [arXiv:2410.10934](https://arxiv.org/abs/2410.10934)
 
 ## License
 
