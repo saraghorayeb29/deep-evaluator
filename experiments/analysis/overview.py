@@ -87,7 +87,7 @@ def build(frame_csv: Path, out_png: Path, *, replicates: int = 2000) -> Path:
     handles = [Rectangle((0, 0), 1, 1, color=c) for c in LABEL_COLOURS.values()]
     fig.legend(handles, [f"{l} (feature on)" if l == "treatment" else f"{l} (feature off)" if l == "control" else l for l in LABEL_COLOURS],
                loc="lower center", ncol=4, fontsize=7, frameon=False, bbox_to_anchor=(0.3, -0.01))
-    fig.suptitle("Replicate 0: 65 pairs, every method", fontsize=9)
+    fig.suptitle(f"Replicate 0: {len({ag.pair_key(r) for r in native})} pairs, every method", fontsize=9)
     fig.tight_layout(rect=(0, 0.03, 1, 0.98))
     out_png = Path(out_png)
     out_png.parent.mkdir(parents=True, exist_ok=True)

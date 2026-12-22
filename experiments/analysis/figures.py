@@ -31,12 +31,13 @@ from typing import Iterable, Sequence
 from experiments.analysis import agreement as ag
 from experiments.analysis.frame import Row
 
-FEATURES = ("warning_visibility", "image_inspection", "deferred_discovery", "compaction")
+FEATURES = ("warning_visibility", "image_inspection", "deferred_discovery", "compaction", "code_mode")
 FEATURE_TITLES = {
     "warning_visibility": "Warning visibility",
     "image_inspection": "Image inspection",
     "deferred_discovery": "Deferred discovery",
     "compaction": "Compaction",
+    "code_mode": "Code Mode",
     "all": "All pairs",
 }
 
@@ -315,24 +316,22 @@ def table2_data(rows: list[Row]) -> list[dict]:
                 "labels": dict(labels),
                 "within_pair_label_agreement": (sum(comps) / len(comps)) if comps else None,
                 "causal_strength": dict(Counter(r.causal_strength for r in with_attr)),
-                "human_rating": None,
-                "controlled_suite": None,
             }
         )
     return out
 
 
 def render_table2_markdown(table: list[dict]) -> str:
-    head = "| Method | Attribution | Directional N | Not explained X/N | Within-pair label agreement | Human rating | Controlled suite |\n|---|---|---|---|---|---|---|\n"
+    head = "| Method | Attribution | Directional N | Not explained X/N | Within-pair label agreement |\n|---|---|---|---|---|\n"
     lines = []
     for r in table:
         if r["produces_attribution"] == "no":
-            lines.append(f"| {r['display']} | none | {r['n_directional']} | none | none | none | none |")
+            lines.append(f"| {r['display']} | none | {r['n_directional']} | none | none |")
         else:
             wp = r["within_pair_label_agreement"]
             lines.append(
                 f"| {r['display']} | yes | {r['n_directional']} | {r['not_explained']} / {r['n_with_attribution']} | "
-                f"{'NA' if wp is None else f'{wp:.2f}'} | {r['human_rating'] or 'pending rubric'} | {r['controlled_suite'] or 'pending suite'} |"
+                f"{'NA' if wp is None else f'{wp:.2f}'} |"
             )
     return head + "\n".join(lines) + "\n"
 
