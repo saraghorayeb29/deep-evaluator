@@ -34,7 +34,7 @@ __all__ = [
 ]
 
 # Frozen evaluator model, shared across every model-based method (EXPERIMENTS.md
-# Fixed roles). The exact Bifrost route is vertex/claude-opus-4-8.
+# Fixed roles). The exact gateway route is vertex/claude-opus-4-8.
 # JUDGE_MODEL_OVERRIDE allows a monitoring/measurement run to retarget the judge
 # without changing the frozen default used by real experiments.
 DEFAULT_MODEL = os.environ.get("JUDGE_MODEL_OVERRIDE", "vertex/claude-opus-4-8")

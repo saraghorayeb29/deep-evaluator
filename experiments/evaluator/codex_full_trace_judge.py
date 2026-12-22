@@ -125,16 +125,16 @@ def prepare_evidence_workspace(run_a, run_b, destination, flip_orientation: bool
 
 
 def config_toml(model: str) -> str:
-    gateway = os.environ.get("LITELLM_BASE_URL", "http://127.0.0.1:18080/openai/v1").rstrip("/")
+    gateway = os.environ.get("JUDGE_GATEWAY_BASE_URL", "http://127.0.0.1:18080/openai/v1").rstrip("/")
     return f'''model = {json.dumps(model)}
-model_provider = "litellm"
+model_provider = "gateway"
 approval_policy = "never"
 sandbox_mode = "read-only"
 web_search = "disabled"
-[model_providers.litellm]
-name = "Local LiteLLM"
+[model_providers.gateway]
+name = "Local gateway"
 base_url = {json.dumps(gateway)}
-env_key = "LITELLM_MASTER_KEY"
+env_key = "JUDGE_GATEWAY_KEY"
 wire_api = "responses"
 '''
 

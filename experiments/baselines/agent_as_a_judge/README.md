@@ -59,7 +59,7 @@ The unchanged author provider reads these required variables:
 ```bash
 export DEFAULT_LLM='openai/vertex/claude-opus-4-8'
 export OPENAI_API_BASE='http://127.0.0.1:18080/openai/v1'
-export OPENAI_API_KEY='local-bifrost'
+export OPENAI_API_KEY='local-gateway'
 ```
 
 `run_native.py` rejects any other model or non-loopback endpoint. Run one validated common execution as follows:

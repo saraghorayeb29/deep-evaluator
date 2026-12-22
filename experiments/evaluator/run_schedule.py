@@ -28,8 +28,8 @@ DEFAULT_CODEX_BIN = "codex"
 
 def _env() -> dict:
     env = os.environ.copy()
-    env.setdefault("LITELLM_BASE_URL", "http://127.0.0.1:18080/openai/v1")
-    env.setdefault("LITELLM_MASTER_KEY", "local-bifrost-placeholder")
+    env.setdefault("JUDGE_GATEWAY_BASE_URL", "http://127.0.0.1:18080/openai/v1")
+    env.setdefault("JUDGE_GATEWAY_KEY", "local-gateway-placeholder")
     env["PYTHONPATH"] = str(REPO)
     return env
 

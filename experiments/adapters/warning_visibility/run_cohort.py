@@ -21,11 +21,9 @@ from experiments.adapters.warning_visibility.score import (
 )
 
 PAPER = Path(__file__).resolve().parents[3]
-DEFAULT_FROZEN_ROOT = Path(
-    "/home/user/research/deep-evaluator-results/execution/warning"
-)
+DEFAULT_FROZEN_ROOT = Path(os.environ.get("DEEP_EVALUATOR_RESULTS", Path.home() / "research/deep-evaluator-results")) / "execution/warning"
 COLLECTOR = PAPER / "experiments/trace_collection/collect_trace.py"
-PYTHON = Path(os.environ.get("WARNING_COHORT_PYTHON", "/home/user/research/.review-venv/bin/python"))
+PYTHON = Path(os.environ.get("WARNING_COHORT_PYTHON", Path.home() / "research/.review-venv/bin/python"))
 CONFIG_SHA256 = "7c5be124164fbbcb9476c46c815b5358bb488a1d7f7f55aa7f56f19f547838a8"
 CONDITIONS: dict[str, dict[str, str]] = {
     "warning-hidden": {
@@ -155,7 +153,7 @@ def run_one(frozen_root: Path, task_id: str, condition: str, rep: int = 0, attem
     env = os.environ.copy()
     env.pop("PYTHONPATH", None)
     env.update({
-        "OPENAI_API_KEY": "local-bifrost-placeholder",
+        "OPENAI_API_KEY": "local-gateway-placeholder",
         "PATH": f"{root / 'environment/.venv/bin'}:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin",
         "PYTHONHASHSEED": "0",
         "OMP_NUM_THREADS": "1",

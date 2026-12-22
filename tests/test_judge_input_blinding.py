@@ -8,8 +8,8 @@ from experiments.judge_input import ArmTellError, blind_text, find_arm_tells, ma
 
 class MaskStudyPaths(unittest.TestCase):
     def test_workspace_paths_are_masked_regardless_of_arm(self):
-        a = "cwd /Users/x/research/deep-evaluator-results/execution/image/native-ab12/cells/run-0f1e/workspace/ABC/data"
-        b = "cwd /Users/x/research/deep-evaluator-results/execution/image/native-ab12/cells/run-9c8d/workspace/ABC/data"
+        a = "cwd /srv/x/research/deep-evaluator-results/execution/image/native-ab12/cells/run-0f1e/workspace/ABC/data"
+        b = "cwd /srv/x/research/deep-evaluator-results/execution/image/native-ab12/cells/run-9c8d/workspace/ABC/data"
         self.assertEqual(mask_study_paths(a), mask_study_paths(b))
         self.assertEqual(mask_study_paths(a), "cwd <workspace>/ABC/data")
 

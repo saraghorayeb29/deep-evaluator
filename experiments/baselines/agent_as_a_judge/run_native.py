@@ -27,7 +27,7 @@ from experiments.baselines.agent_as_a_judge.constants import (
 from experiments.judge_input import JudgeInputError, build_requirement_input
 from experiments.validate_run import RunValidationError, validate_requirements
 
-NATIVE_LITELLM_MODEL = f"openai/{FROZEN_EVALUATOR_MODEL}"
+NATIVE_GATEWAY_MODEL = f"openai/{FROZEN_EVALUATOR_MODEL}"
 DEVELOPER_AGENT = "candidate"
 INSTANCE_NAME = "instance"
 JUDGE_INPUT_ALLOWLIST = {
@@ -121,11 +121,11 @@ def verify_upstream_source(upstream_root: str | Path) -> dict[str, Any]:
 def native_environment(environ: dict[str, str]) -> dict[str, str]:
     """Validate environment variables consumed by the unchanged author provider."""
     environment = dict(environ)
-    if environment.get("DEFAULT_LLM") != NATIVE_LITELLM_MODEL:
-        raise ContractError(f"DEFAULT_LLM must be {NATIVE_LITELLM_MODEL}")
+    if environment.get("DEFAULT_LLM") != NATIVE_GATEWAY_MODEL:
+        raise ContractError(f"DEFAULT_LLM must be {NATIVE_GATEWAY_MODEL}")
     base_url = environment.get("OPENAI_API_BASE", "")
     if urlsplit(base_url).hostname not in {"127.0.0.1", "localhost", "::1"}:
-        raise ContractError("OPENAI_API_BASE must select the loopback Bifrost endpoint")
+        raise ContractError("OPENAI_API_BASE must select the loopback gateway endpoint")
     if not environment.get("OPENAI_API_KEY"):
         raise ContractError("OPENAI_API_KEY must be configured for the released provider")
     return environment

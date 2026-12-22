@@ -20,7 +20,7 @@ human_review/                   two-reviewer blinded review package
 
 Each run directory contains `run.json`, `raw_trace.jsonl`, `artifacts/`, `changes.diff`, optional frozen `requirements.json`, and `benchmark_result.json`. Model judges never receive the source run directory. `judge_input.py` creates method-specific allowlisted copies that exclude `run.json`, benchmark results, diffs, release labels, provenance and source paths.
 
-External methods are native FastChat pairwise judging and Agent-as-a-Judge, invoked as unchanged pinned upstream code. Deep Evaluator is blinded full-trace review by a tool-using judge, three fresh sessions per pair with a 2-of-3 majority, and same-session Git-worktree attribution after a directional verdict. The judge model is Claude Opus 4.8 through the pinned local Bifrost route.
+External methods are native FastChat pairwise judging and Agent-as-a-Judge, invoked as unchanged pinned upstream code. Deep Evaluator is blinded full-trace review by a tool-using judge, three fresh sessions per pair with a 2-of-3 majority, and same-session Git-worktree attribution after a directional verdict. The judge model is Claude Opus 4.8 through a pinned local OpenAI-compatible gateway route.
 
 ## Running a cohort
 

@@ -209,12 +209,12 @@ ARM_TELL_PATTERNS: tuple[tuple[str, str], ...] = (
 #: (cwd, data paths). They carry no arm information but they are the study's paths, so
 #: they are replaced by one neutral token, identically for both arms of a pair.
 _RESULTS_ROOT_RE = re.compile(
-    r"/Users/[^/\s\"'\\]+/research/deep-evaluator-results/execution/"
+    r"/(?:[^/\s\"'\\]+/)*?research/deep-evaluator-results/execution/"
     r"(?:[^\s\"'\\]*?/(?:workspace|workdir)(?![A-Za-z0-9_.-])"   # a run's working directory
     r"|[a-z-]+/native-[0-9a-f]+/(?:cells/run-[0-9a-f]+/?)?"             # or the opaque cell root written in pieces
     r"|[a-z-]+/?)"                                                       # or the bare feature root, when a path is built in fragments
 )
-_ENV_ROOT_RE = re.compile(r"/Users/[^/\s\"'\\]+/research/deep-evaluator-results/execution/[a-z-]+/environment/\.venv")
+_ENV_ROOT_RE = re.compile(r"/(?:[^/\s\"'\\]+/)*?research/deep-evaluator-results/execution/[a-z-]+/environment/\.venv")
 _B64_RE = re.compile(r"[A-Za-z0-9+/]{200,}={0,2}")
 
 

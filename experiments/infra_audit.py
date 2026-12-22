@@ -27,7 +27,7 @@ from pathlib import Path
 TOOL_CALL_TYPES = {"function_call", "custom_tool_call", "local_shell_call"}
 GATEWAY_PATTERNS = [
     r"\b5\d\d\b.*(?:error|Error)", r"stream disconnected", r"Connection refused", r"connection reset", r"ECONNRESET",
-    r"unexpected EOF", r"Transport error", r"error sending request", r"bifrost.*error", r"context_length_exceeded",
+    r"unexpected EOF", r"Transport error", r"error sending request", r"gateway.*error", r"context_length_exceeded",
     r"exceeded.*retry limit", r"Reconnecting",
 ]
 RECOVERY_PATTERNS = [r"task_complete", r'"type":"task_complete"', r"tokens used", r"codex\s*$"]

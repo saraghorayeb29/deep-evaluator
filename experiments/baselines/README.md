@@ -8,7 +8,7 @@ MT-Bench model-facing inputs are generated as temporary native FastChat data fil
 | MT-Bench pairwise | Same FastChat revision, `pair-v2` | Unchanged `gen_judgment.py` in `pairwise-all` mode, including both answer orders; native JSONL retained | Any release-label reconciliation is downstream analysis |
 | Agent-as-a-Judge | `metauto-ai/agent-as-a-judge` `43c2fa7b84ef0c1522e8250576e6798bace29dd0` | Gray-box efficient workflow, exact upstream prompts, locate/read/retrieve/judge sequence, requirement-level labels | Compare dependency-aware Requirements Met; independent Requirements Met is diagnostic |
 
-For MT-Bench, the loopback OpenAI-compatible transport maps FastChat's supported `gpt-4` judge name to the frozen `vertex/claude-opus-4-8` Bifrost route at `http://127.0.0.1:18080/openai/v1`. FastChat source, prompts, parsing, scoring and ordering remain unchanged. There is no model fallback. The provenance artifact retains the FastChat-side `judge_model` alias and separately records the resolved evaluator route and gateway base URL.
+For MT-Bench, the loopback OpenAI-compatible transport maps FastChat's supported `gpt-4` judge name to the frozen `vertex/claude-opus-4-8` gateway route at `http://127.0.0.1:18080/openai/v1`. FastChat source, prompts, parsing, scoring and ordering remain unchanged. There is no model fallback. The provenance artifact retains the FastChat-side `judge_model` alias and separately records the resolved evaluator route and gateway base URL.
 
 ## Evidence and outputs
 

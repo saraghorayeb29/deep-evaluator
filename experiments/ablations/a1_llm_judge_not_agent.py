@@ -88,8 +88,8 @@ def render_evidence(evidence_root: Path) -> list[dict]:
 def chat_completion(content: list[dict], *, model: str, timeout: int) -> dict:
     """One user message to the pinned local gateway, the route the Codex judge uses. No sampling
     parameters are set, matching Codex, which sends none; the provider default applies."""
-    base = os.environ.get("LITELLM_BASE_URL", "http://127.0.0.1:18080/openai/v1").rstrip("/")
-    key = os.environ.get("LITELLM_MASTER_KEY", "local-bifrost-placeholder")
+    base = os.environ.get("JUDGE_GATEWAY_BASE_URL", "http://127.0.0.1:18080/openai/v1").rstrip("/")
+    key = os.environ.get("JUDGE_GATEWAY_KEY", "local-gateway-placeholder")
     body = {
         "model": model,
         "messages": [{"role": "user", "content": content}],

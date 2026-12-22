@@ -258,11 +258,11 @@ class NativeAgentAsAJudgeTests(unittest.TestCase):
             "--critical_threshold", "0.5",
         ])
 
-    def test_environment_selects_opus_48_through_loopback_bifrost(self) -> None:
+    def test_environment_selects_opus_48_through_loopback_gateway(self) -> None:
         environment = NATIVE.native_environment({
             "DEFAULT_LLM": "openai/vertex/claude-opus-4-8",
             "OPENAI_API_BASE": "http://127.0.0.1:18080/v1",
-            "OPENAI_API_KEY": "local-bifrost",
+            "OPENAI_API_KEY": "local-gateway",
         })
         self.assertEqual(environment["DEFAULT_LLM"], "openai/vertex/claude-opus-4-8")
         for changed in (

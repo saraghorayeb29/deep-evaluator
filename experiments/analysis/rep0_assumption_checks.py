@@ -24,7 +24,7 @@ import numpy as np
 from experiments.analysis.frame import TREATMENT_RELEASES
 from experiments.evaluator.common import blinded_runs, verdict_from_message
 
-RESULTS = Path("/home/user/research/deep-evaluator-results")
+RESULTS = Path(os.environ.get("DEEP_EVALUATOR_RESULTS", Path.home() / "research/deep-evaluator-results"))
 JUDGING = RESULTS / "judging"
 VERDICT_ROOT = JUDGING / "rep0" / "deep_evaluator"
 OUT_DIR = Path(__file__).resolve().parent

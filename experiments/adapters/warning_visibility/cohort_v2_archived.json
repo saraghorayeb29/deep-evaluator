@@ -1,7 +1,7 @@
 {
   "schema_version": "warning-visibility-cohort-v2",
   "decision": "approved_frozen_primary_cohort",
-  "source_manifest": "/home/user/research/deep-evaluator-results/archive-2026-09-05/delegated-plans/warning-bank/candidate-manifest.json",
+  "source_manifest": "archive-2026-09-05/delegated-plans/warning-bank/candidate-manifest.json",
   "source_manifest_sha256": "e5773c6ea857f3584da36c73557c22c84664a91efef7606e76a8bd430ea8db9f",
   "task_count": 20,
   "tasks": [

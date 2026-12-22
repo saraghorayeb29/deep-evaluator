@@ -125,7 +125,7 @@ class JudgeInputTests(unittest.TestCase):
             judge_input.build_full_trace_input(self.run_dir, self.root / "refused")
         self.assertFalse((self.root / "refused").exists())
 
-        path = "/Users/someone/research/deep-evaluator-results/execution/image/native-0a1b/cells/run-2c3d/workspace"
+        path = "/srv/someone/research/deep-evaluator-results/execution/image/native-0a1b/cells/run-2c3d/workspace"
         (self.run_dir / "raw_trace.jsonl").write_text('{"event":"tool","text":"cwd ' + path + '/data"}\n')
         destination = self.root / "masked"
         judge_input.build_full_trace_input(self.run_dir, destination)

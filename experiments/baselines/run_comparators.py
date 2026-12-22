@@ -27,7 +27,7 @@ REPO = Path(__file__).resolve().parents[2]
 MTBENCH = REPO / "experiments" / "baselines" / "fastchat_native.py"
 AAJ = REPO / "experiments" / "baselines" / "agent_as_a_judge" / "run_native.py"
 GATEWAY = "http://127.0.0.1:18080/openai/v1"
-KEY = "local-bifrost-placeholder"
+KEY = "local-gateway-placeholder"
 
 
 def _env(arm: str) -> dict:
