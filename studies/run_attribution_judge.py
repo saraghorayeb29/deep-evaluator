@@ -101,10 +101,13 @@ def score(truth: dict, record: dict) -> dict:
 
 
 def _scrub(text: str, run_root: Path | None = None) -> str:
-    """Replace the scratch directory, the home directory and the local user name in saved text."""
+    """Replace the scratch directory, the home directory, the local user name and any model endpoint or key in saved text."""
     if run_root is not None:
         text = text.replace(str(run_root.resolve()), "<run>").replace(str(run_root), "<run>")
     text = text.replace(str(Path.home()), "~")
+    for variable, token in (("ANTHROPIC_BASE_URL", "<endpoint>"), ("ANTHROPIC_API_KEY", "<key>")):
+        if os.environ.get(variable):
+            text = text.replace(os.environ[variable].rstrip("/"), token)
     return re.sub(rf"\b{re.escape(getpass.getuser())}\b", "user", text)
 
 
@@ -158,8 +161,14 @@ def _hermes_turn(prompt: str, workdir: Path, session_id: str | None) -> dict:
             "commands": [e["input"].get("command", "") for e in events if e.get("type") == "tool_use" and isinstance(e.get("input"), dict)]}
 
 
-def judge(case_name: str, order: str, out: Path) -> dict:
-    """One judgment: the comparison turn, then, after a directional verdict, attribution in the same session."""
+def judge(case_name: str, order: str, out: Path, turn_fn=None, meta: dict | None = None) -> dict:
+    """One judgment: the comparison turn, then, after a directional verdict, attribution in the same session.
+
+    ``turn_fn(prompt, workdir, session_id)`` runs one turn and defaults to Hermes Agent; ``meta`` replaces the
+    model fields of the record. Another backend passes both and changes nothing else.
+    """
+    turn_fn = turn_fn or _hermes_turn
+    meta = meta or {"model": MODEL, "provider": PROVIDER, "reasoning": REASONING}
     case = CASES_DIR / case_name
     run_root = Path(tempfile.mkdtemp(prefix="judge-"))  # neutral name: the judge can see its own path
     workspace = run_root / "workspace"
@@ -169,8 +178,8 @@ def judge(case_name: str, order: str, out: Path) -> dict:
         _version_dir(case, {"A": "base", "B": "candidate"}[key], workspace / "evidence" / label.lower().replace(" ", "_"))
     worktree_a, worktree_b = _worktrees(case, run_root)
     out.mkdir(parents=True, exist_ok=True)
-    record = {"case": case_name, "order": order, "blind_map": blind_map, "model": MODEL, "provider": PROVIDER,
-              "reasoning": REASONING, "date": date.today().isoformat(), "comparison": None, "attribution": None}
+    record = {"case": case_name, "order": order, "blind_map": blind_map, **meta,
+              "date": date.today().isoformat(), "comparison": None, "attribution": None}
 
     def save(name: str, prompt: str, turn: dict) -> None:
         (out / f"{name}_prompt.txt").write_text(_scrub(prompt, run_root))
@@ -178,9 +187,10 @@ def judge(case_name: str, order: str, out: Path) -> dict:
         (out / f"{name}_final.txt").write_text(_scrub(turn["final"], run_root))
 
     prompt = build_prompt()
-    turn = _hermes_turn(prompt, workspace, None)
+    turn = turn_fn(prompt, workspace, None)
     save("comparison", prompt, turn)
-    comparison = {"session_id": turn["session_id"], "seconds": turn["seconds"], "tool_calls": len(turn["commands"])}
+    comparison = {"session_id": turn["session_id"], "seconds": turn["seconds"], "tool_calls": len(turn["commands"]),
+                  **{key: turn[key] for key in ("turns", "stop") if key in turn}}
     try:
         comparison.update(verdict_from_message(turn["final"], "verdict"))
         if not turn["commands"]:
@@ -192,9 +202,10 @@ def judge(case_name: str, order: str, out: Path) -> dict:
         version = "Version 1" if comparison["verdict"] == "1_better" else "Version 2"
         finding = f"{version} (release {blind_map[version]}) was better. {comparison.get('rationale', '')}"
         prompt = build_same_session_prompt(finding, worktree_a, worktree_b)
-        turn = _hermes_turn(prompt, workspace, comparison["session_id"])
+        turn = turn_fn(prompt, workspace, comparison["session_id"])
         save("attribution", prompt, turn)
         attribution = {"seconds": turn["seconds"], "tool_calls": len(turn["commands"]),
+                       **{key: turn[key] for key in ("turns", "stop") if key in turn},
                        "used_git": any(re.search(r"(^|\s|/)git(\s|$)", c) for c in turn["commands"])}
         try:
             attribution.update(verdict_from_message(turn["final"], "attribution"))
