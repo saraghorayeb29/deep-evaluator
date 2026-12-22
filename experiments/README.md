@@ -5,6 +5,8 @@ This README covers code layout and execution. Code comments that cite `EXPERIMEN
 ## Layout
 
 ```text
+cli.py                          the deep-evaluator command: judge, check, adapt
+harness_runs.py                 run-directory contract and the Codex, Claude and Hermes trace adapters
 validate_run.py                 validate one preserved execution
 judge_input.py                  build score-blind model inputs
 infra_audit.py                  outcome-blind infra gate over packaged runs
@@ -12,7 +14,8 @@ trace_collection/               capture execution traces and artifacts
 adapters/                       convert native benchmark outputs (warning_visibility is current;
                                 asi_bench and autoresearch_eval belong to the retired 2026-09-02 pilot)
 baselines/                      external methods run as pinned author code (FastChat, Agent-as-a-Judge)
-evaluator/                      Deep Evaluator: frozen judge, attribution, schedule builder, judging driver
+evaluator/                      Deep Evaluator: frozen judge (Codex CLI or Claude Agent SDK backend),
+                                attribution, schedule builder, judging driver
 ablations/                      A1 (no agent); A3 (no Git) is a flag on the frozen judge
 analysis/                       verdict frame, agreement statistics, figures (no model calls)
 human_review/                   two-reviewer blinded review package

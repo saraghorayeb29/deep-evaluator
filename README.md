@@ -129,7 +129,8 @@ The tests run the `--check` comparison. Full tables, including the per-feature i
 
 | Path | Contents |
 |---|---|
-| `experiments/evaluator/` | The frozen judge, the attribution turn, the schedule builder and the judging driver |
+| `experiments/evaluator/` | The frozen judge, its two backends (`codex_full_trace_judge.py` with the Codex CLI, `claude_backend.py` with the Claude Agent SDK), the attribution turn, the schedule builder and the judging driver |
+| `experiments/cli.py`, `experiments/harness_runs.py`, `Dockerfile` | The `deep-evaluator` command, the run-directory contract with its three harness adapters, and the image that runs both backends |
 | `experiments/judge_input.py`, `experiments/blinding_audit.py` | Score-blind judge inputs, and the audit that checks no version label or source path reaches the judge |
 | `experiments/analysis/agreement.py` | Agreement with a reference: raw agreement, Cohen's kappa, and a seeded task-cluster bootstrap |
 | `experiments/analysis/rep0_assumption_checks.py` | Checks on repeated judgments: order effects, ties, and how far judgments of one pair agree |
@@ -140,9 +141,60 @@ The tests run the `--check` comparison. Full tables, including the per-feature i
 | `studies/codex_features.py`, `studies/results/codex_features/` | The Codex harness-feature study: the per-judgment frame, the tables and the figures |
 | `studies/` | Three small studies on public data, described below |
 | `figures/` | One figure per study on public data, written by `python -m experiments.analysis.figures --studies` |
-| `tests/` | 205 tests that make no model calls |
+| `tests/` | 231 tests that make no model calls |
 
 Code layout and run commands are in [`experiments/README.md`](experiments/README.md).
+
+## Run the judge on your own harness
+
+The judge compares two runs of the same task, one per release of your agent harness, and then, in the same session, looks for the code change behind the difference. Either the Codex CLI or the Claude Agent SDK can run it. The method is the same for both: the same prompts, the same blinding, the same checks (the comparison turn must use a tool; the attribution turn must use Git and resume the comparison session), the same verdict schemas, and the same files in each judgment folder. One image holds both; the backend is a flag.
+
+**Input: one run directory per release.**
+
+```
+run_a/
+  run.json          {"task_id": "...", "task_prompt": "...", "completeness": {"ok": true, "reasons": []}}
+  raw_trace.jsonl   the complete trace, verbatim, in the harness's own format
+  artifacts/        the agent's working directory when it finished (may be empty)
+```
+
+The judge sees `task.txt` (written from `task_prompt`), `raw_trace.jsonl` and `artifacts/`. It never sees `run.json` or any score. A run is refused before any model call when a file is missing, `completeness.ok` is not true, `artifacts/` holds a symlink or a `benchmark_result.json`, `run.json` or `changes.diff`, or any text names a study arm. The two runs must have the same `task_id` and `task_prompt`. `deep-evaluator check run_a run_b` applies exactly these checks and prints the reason for a refusal.
+
+Three adapters write a run directory from a harness's own output. Each copies the trace and takes the task, the final message and completeness from it:
+
+```bash
+deep-evaluator adapt codex  ~/.codex/sessions/.../rollout-*.jsonl run_a --artifacts path/to/workdir
+deep-evaluator adapt claude ~/.claude/projects/<dir>/<session>.jsonl run_a   # also stream-json, or SDK messages one per line
+deep-evaluator adapt hermes export.jsonl run_a --session-id <id>             # from `hermes sessions export`
+```
+
+The same task text gives the same `task_id`, so two runs of one task pair up. The Hermes adapter keeps the messages and leaves out the session header, which holds the system prompt and the billing endpoint. The frozen comparison prompt says the final message is the last `agent_message` event, which is Codex's name for it. In a Claude or Hermes trace the final message is the last assistant message.
+
+**Source: the two releases of the harness**, as two plain source trees (`--source-a/--source-b`; the command commits them into a fresh repository), one repository and two revisions (`--repo/--rev-a/--rev-b`), or two Git worktrees of one repository (`--worktree-a/--worktree-b`).
+
+**Run.** Build the image once, then run one command. Credentials and endpoints come in only as environment variables at `docker run` time; nothing is stored in the image or the repository.
+
+```bash
+docker build -t deep-evaluator .
+mkdir -m 777 judgments   # the container runs as a non-root user; or pass --user "$(id -u):$(id -g)"
+docker run --rm --network host --security-opt seccomp=unconfined \
+  -e ANTHROPIC_BASE_URL -e ANTHROPIC_API_KEY -e JUDGE_GATEWAY_BASE_URL -e JUDGE_GATEWAY_KEY \
+  -v "$PWD/runs:/in:ro" -v "$PWD/judgments:/out" \
+  deep-evaluator judge --backend claude \
+    --run-a /in/run_a --run-b /in/run_b --source-a /in/source_a --source-b /in/source_b \
+    --out /out/my-pair
+```
+
+| Backend | Environment | Default model (`--model` to change) |
+|---|---|---|
+| `--backend codex` | `JUDGE_GATEWAY_BASE_URL`: an OpenAI-compatible Responses API base URL (an Azure OpenAI resource works as `https://<resource>.openai.azure.com/openai/v1`); `JUDGE_GATEWAY_KEY`: its key. The judge writes a fresh `CODEX_HOME/config.toml` per judgment with `env_key = "JUDGE_GATEWAY_KEY"`, a read-only sandbox and no web search. | `vertex/claude-opus-4-8`, the study's gateway route |
+| `--backend claude` | `ANTHROPIC_BASE_URL`, plus `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`. Claude Code gets Bash as its only tool and a fresh `CLAUDE_CONFIG_DIR` per judgment, and reads no user settings. | `claude-opus-4-8` |
+
+`--security-opt seccomp=unconfined` lets the Codex CLI start its own read-only sandbox inside the container; without it every shell command of the judge fails. `--network host` is needed only when the endpoint listens on the host. The image pins Codex CLI 0.179.0 and claude-agent-sdk 0.2.202, which ships Claude Code 2.1.355.
+
+**Output.** `--repeats 3` (the default) runs three fresh judgments, two in one presentation order and one in the other, seeded as in the study, in `judgments/my-pair/slot1..3/`. Each slot holds the prompts, the raw output, the session transcript and the verdict file of each turn. `summary.json` gives each verdict in release terms (`A_better`, `B_better`, `no_clear_difference`, `indeterminate`), the attribution, and the 2-of-3 majority. `--repeats 1` runs one judgment.
+
+On 22 December 2026 this image ran the `regression` case of the answer key below, in one order, once with each backend, both with `claude-opus-4-8`. Both judges picked the base version and named the 80-character cut on tool output as the cause, in the same session as the verdict. This shows that the image runs; it measures nothing.
 
 ## Studies on public data
 
@@ -197,12 +249,14 @@ Five toy cases are a smoke test, not an estimate of accuracy. The harness is abo
 
 `studies/run_attribution_judge_claude.py` runs the same frozen prompts, the same blinding, the same evidence folders and Git worktrees, and the same checks with a different agent: the Claude Code CLI, driven by the `claude-agent-sdk` Python package. The comparison turn must use a tool, and the attribution turn must use Git and run in the same session; the SDK resumes the comparison session for it. Bash is the only tool, the counterpart of the Hermes terminal tool, and each prompt is capped at 16 turns. The model is `claude-opus-4-8`, the judge model of the Codex study, reached through an Anthropic-compatible gateway. It ran once on 22 December 2026: ten judge sessions, with an attribution turn in the six that gave a directional verdict. The unchanged scorer scored it.
 
-| Judge | Run date | Winner right | Cause right | Decoy blamed |
-|---|---|---|---|---|
-| gpt-6.2-sol via Hermes Agent | 22 December 2026 | 10 of 10 | 10 of 10 | 0 of 2 |
-| claude-opus-4-8 via the Claude Agent SDK | 22 December 2026 | 10 of 10 | 10 of 10 | 0 of 2 |
+The table shows one thing: the same frozen judge runs end to end on either agent and produces verdicts the scorer can score. It is not a model comparison. The two rows differ in model, agent and tools at once, each ran once on ten toy sessions, and both reached the ceiling of the key, so the table ranks neither model nor agent above the other.
 
-Both backends got all ten right. The Claude judge used 7 to 9 shell commands in each comparison turn and 4 to 6 in each attribution turn, read the diff with Git every time, and ran both versions of the harness in all six attribution turns. In the canonical decoy run its answer mentions all three edits the scorer looks for: it put the failures on the cut in tool output, said the prefix change affects only the wording of the trace, and noted that the retry count is the same in both. The scorer counts that as naming the decoy, not blaming it. `studies/results/attribution_judge_claude/` holds every prompt, every event and the scores in the same layout as the first run. Besides the path changes above, the script replaces the opaque signature of each thinking block, an encrypted string with no readable content, by `<removed>`.
+| Agent running the judge (model) | Run date | Winner right | Cause right | Decoy blamed |
+|---|---|---|---|---|
+| Hermes Agent (gpt-6.2-sol) | 22 December 2026 | 10 of 10 | 10 of 10 | 0 of 2 |
+| Claude Agent SDK (claude-opus-4-8) | 22 December 2026 | 10 of 10 | 10 of 10 | 0 of 2 |
+
+Both runs scored ten of ten. The Claude judge used 7 to 9 shell commands in each comparison turn and 4 to 6 in each attribution turn, read the diff with Git every time, and ran both versions of the harness in all six attribution turns. In the canonical decoy run its answer mentions all three edits the scorer looks for: it put the failures on the cut in tool output, said the prefix change affects only the wording of the trace, and noted that the retry count is the same in both. The scorer counts that as naming the decoy, not blaming it. `studies/results/attribution_judge_claude/` holds every prompt, every event and the scores in the same layout as the first run. Besides the path changes above, the script replaces the opaque signature of each thinking block, an encrypted string with no readable content, by `<removed>`.
 
 ```bash
 python -m studies.run_attribution_judge_claude --score   # scores the saved outputs again; without --score it runs the ten sessions
