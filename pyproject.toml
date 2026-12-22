@@ -9,6 +9,9 @@ description = "Deep Evaluator paper experiment code (packaged so the test suite 
 requires-python = ">=3.11"
 dependencies = ["numpy", "tqdm", "matplotlib"]
 
+[project.optional-dependencies]
+claude = ["claude-agent-sdk"]
+
 [tool.setuptools]
 # The experiment code is a single importable package rooted at experiments/.
 packages = [
