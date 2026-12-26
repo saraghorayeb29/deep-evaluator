@@ -14,10 +14,10 @@ def test_committed_results_recompute_from_the_csv(monkeypatch):
     assert analyze.main() == 0
 
 
-def test_readme_gives_the_committed_shares():
-    readme = (analyze.HERE.parents[1] / "README.md").read_text()
+def test_study_page_gives_the_committed_shares():
+    page = (analyze.HERE.parents[1] / "docs" / "STUDY.md").read_text()
     table = analyze.markdown(analyze.compute()).split("## New run")[1].split("Verdicts by position")[0]
-    assert all(line in readme for line in table.splitlines() if line.startswith("| "))
+    assert all(line in page for line in table.splitlines() if line.startswith("| "))
 
 
 def test_every_pair_has_three_judgments_in_two_orders():
