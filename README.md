@@ -1,23 +1,24 @@
 # Deep Evaluator
 
-Deep Evaluator compares two versions of a coding agent. It reads what each version did on the same task, says which one did better, and then looks for the code change that explains the difference.
+Deep Evaluator compares two versions of a coding agent. It reads the full trace of each version on the same task, decides which one did better, and then investigates the source code to find the change responsible.
 
-I built it because a benchmark score tells you whether a new version passed more tasks, but not what the agent did differently or which change was responsible.
+I built it because a benchmark score shows whether a new version passes more tasks, but not how its behaviour changed or why.
 
 ![Two runs of the same task go to three blinded reviews, and each review inspects the source code only after its verdict](studies/results/codex_features/figures/pipeline.png)
 
-The judge is an agent with its own shell. It gets both runs with the version names removed, and it has to give its verdict before it sees any source code. Each pair is judged three times and the majority counts.
+## How it works
 
-## What I found
+The judge is itself an agent with a shell, so it can search long traces and check the output files. The version names are removed, and the judge has to commit to a verdict before it sees any source code. Otherwise, knowing what changed could influence which run it prefers.
 
-I tested it on 85 pairs of Codex CLI runs, where one feature was on in one run and off in the other.
+If it picks a winner, it continues in the same session with access to both Git repositories and looks for the change that explains the difference. It can also conclude that no change does. Each pair is judged several times, in both orders, and the majority verdict counts.
 
-- It agreed with the benchmark score on 75% of pairs, against 68% and 56% for two published judging methods. Most pairs were ties, so always answering "tie" would already reach 72%.
-- On the image tasks, it picked a winner just as often between two runs of the same version. A single pair is weak evidence, so compare several runs of each version.
+## What I learned
 
-I then tested whether it finds the right cause. In a small test agent, I mixed one code change that affects the agent with three that do not. When the judge picked a winner, it named the right change in 94% of judgments for an obvious fault and 58% for a subtle one. It never blamed one of the other three.
+I tested it on features of the Codex CLI, and on a small agent where I hid one harmful change among unrelated ones. The judge found an obvious fault reliably and a subtle one less often. When it missed the cause, it reported that no change explained the difference and did not blame an unrelated one.
 
-The [full study](docs/STUDY.md) has the method, every table and the limits.
+Agents also behave differently from one run to the next, and the judge can prefer one of two runs of the same version. A decision about a release therefore needs several runs of each version.
+
+The [full study](docs/STUDY.md) covers the method, results and limitations.
 
 ## Try it
 
