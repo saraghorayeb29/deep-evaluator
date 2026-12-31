@@ -127,6 +127,21 @@ Deep Evaluator's attributions named a changed file in 83 of its 93 directional j
 
 Two limits. On the three features built from upstream commits the diff spans 8 to 21 files, so naming one of them is a weak test; the one-file features are the sharp test. And a correct cause does not make the verdict correct: on Code Mode only 1 of 23 directional judgments point the same way as the benchmark, which calls 19 of the 20 pairs a tie. In those judgments the judge reported a difference that the task score does not register and tied it to the right switch; whether that difference matters to a user is not measured here.
 
+### Finding one real change among four
+
+The Codex pairs above cannot show whether the judge picks the right change, because the diff holds only the feature under test. This study uses a small Python agent and 20 coding tasks with automatic checks. Each new version has four commits. In two versions, one commit affects the agent and three do not. In a third version, none of the four does. Every version ran three times per task, and two judge sessions compared each pair of runs, one in each order.
+
+| Version | Judgments that named a winner | Right commit, with Git | Right commit, diff as text |
+|---|---|---|---|
+| Obvious fault: tool output cut short | 111 of 120 | 94% [87%, 98%] | 91% [82%, 98%] |
+| Subtle fault: repeated lines removed from tool output | 62 of 120 | 58% [40%, 75%] | 39% [21%, 57%] |
+
+The percentages count only judgments that named a winner. The judge never blamed one of the other commits. When it missed, it almost always said that no commit explained the difference. The subtle fault did not lower the pass rate, which was 97% with and without it, so the judge had to see it in the trace.
+
+When none of the four commits mattered, the judge named a winner in 53 of 120 judgments and did not blame a commit in any of them. One of those 53 attributions ended in an error. Between two runs of the same version it named a winner in 59 of 120, split 29 to 30.
+
+Limits: this is a toy agent with short diffs and faults that I planted. One of the 480 judge logs contains the name `deep-evaluator`, in a list of installed programs. It does not say which version is which. The [plan](../studies/distractor_and_replicate_control/PLAN.md) and [results](../studies/distractor_and_replicate_control/results/results.md) are in the repository.
+
 ### Comparison with A1 and A3
 
 Verdict agreement does not separate Deep Evaluator from the simpler variants: A1, A2 and A3 all land within 0.02 of it, with overlapping intervals. Attribution does separate the two variants that produce one:
@@ -166,6 +181,7 @@ The tests run the `--check` comparison. Full tables, including the per-feature i
 | `experiments/ablations/` | The judge without tools; the judge without Git is a flag on the frozen judge |
 | `experiments/infra_audit.py`, `experiments/validate_run.py` | Outcome-blind checks that exclude runs broken by infrastructure faults |
 | `studies/codex_features.py`, `studies/results/codex_features/` | The Codex harness-feature study: the per-judgment frame, the tables and the figures |
+| `studies/distractor_and_replicate_control/` | The study with one real change among four: plan, tasks, runner, analysis and results |
 | `studies/same_version_control/` | The same-version control: plan, judgments, analysis and the script that ran it |
 | `studies/` | Three small studies on public data, described below |
 | `figures/` | One figure per study on public data, written by `python -m experiments.analysis.figures --studies` |

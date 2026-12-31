@@ -28,6 +28,7 @@ packages = [
     "experiments.human_review",
     "experiments.trace_collection",
     "studies",
+    "studies.distractor_and_replicate_control",
 ]
 
 [tool.setuptools.package-data]

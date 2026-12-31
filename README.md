@@ -12,9 +12,10 @@ The judge is an agent with its own shell. It gets both runs with the version nam
 
 I tested it on 85 pairs of Codex CLI runs, where one feature was on in one run and off in the other.
 
-- When the judge picked a winner, it named a file that had really changed in 83 of 93 judgments.
 - It agreed with the benchmark score on 75% of pairs, against 68% and 56% for two published judging methods. Most pairs were ties, so always answering "tie" would already reach 72%.
 - On the image tasks, it picked a winner just as often between two runs of the same version. A single pair is weak evidence, so compare several runs of each version.
+
+I then tested whether it finds the right cause. In a small test agent, I mixed one code change that affects the agent with three that do not. When the judge picked a winner, it named the right change in 94% of judgments for an obvious fault and 58% for a subtle one. It never blamed one of the other three.
 
 The [full study](docs/STUDY.md) has the method, every table and the limits.
 

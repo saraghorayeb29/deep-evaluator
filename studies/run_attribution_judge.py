@@ -27,6 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
 
+from experiments.evaluator.attribution_scoring import score_attribution
 from experiments.evaluator.codex_full_trace_judge import build_prompt
 from experiments.evaluator.common import blinded_runs, verdict_from_message
 from experiments.evaluator.same_session_attribution import build_same_session_prompt
@@ -38,15 +39,12 @@ TURN_TIMEOUT = 1800
 ORDERS = {"canonical": False, "flipped": True}
 RELEASE = {"A": "base", "B": "candidate"}  # release A is the older version, as in the frozen method
 
-# Words that name each edit in the judge's free-text attribution. The variable name is the exact sign;
-# the other words are how a reader would describe the edit. The first version of this list missed a
-# correct answer that called the edit a "10,000-character lookup cap"; "cap", "10,000" and "character"
-# were added after that run, and the test below holds the judge's wording.
+# Word-boundary patterns for legacy single-file toy cases (no unanchored substring shortcuts).
 EDIT_SIGNS = {
-    "truncate_tool_output": ("max_tool_chars", "truncat", "cap", "10,000", "10_000", "character"),
-    "retry_failed_lookup": ("retries", "retry"),
-    "reword_answer_prefix": ("answer_prefix", "prefix", "final answer"),
-    "rename_variable": ("visible", "renam"),
+    "truncate_tool_output": (r"\bmax_tool_chars\b", r"\btruncat\w*\b", r"\b10[_,]?000[- ]character\b", r"\b80[- ]character\b", r"\blookup cap\b", r"\bcharacter cap\b"),
+    "retry_failed_lookup": (r"\bretries\b", r"\bretry\w*\b"),
+    "reword_answer_prefix": (r"\banswer_prefix\b", r"\banswer[- ]prefix\b", r"\bprefix\b", r"\bfinal answer\b"),
+    "rename_variable": (r"\bvisible\b", r"\brenam\w*\b"),
 }
 
 TASK_TEXT = """Answer each question below. For each one, call the lookup tool on the named document and
@@ -57,16 +55,15 @@ reply with the number that the document gives for the named field. Reply "unknow
 
 
 def named_edits(text: str) -> list[str]:
-    """The edits whose signs appear in a piece of the judge's attribution text."""
-    lowered = text.lower()
-    return sorted(name for name, signs in EDIT_SIGNS.items() if any(sign in lowered for sign in signs))
+    """The edits whose word-boundary patterns appear in a piece of legacy attribution text."""
+    return sorted(name for name, patterns in EDIT_SIGNS.items() if any(re.search(pat, text, re.I) for pat in patterns))
 
 
 def score(truth: dict, record: dict) -> dict:
     """Score one judgment against the answer key of its case.
 
-    ``record`` holds ``blind_map`` (Version 1/2 -> release A/B), ``comparison`` (with ``verdict``) and
-    ``attribution`` (the judge's attribution object, or None when no attribution turn ran).
+    When ``truth`` provides ``causal_files`` or ``causal_commits``, grades strictly by exact
+    changed-file/commit precision and recall via ``score_attribution`` (no free-text matching).
     """
     verdict = (record.get("comparison") or {}).get("verdict")
     blind_map = record["blind_map"]
@@ -77,6 +74,28 @@ def score(truth: dict, record: dict) -> dict:
     else:
         picked = verdict or "error"
     attribution = record.get("attribution") or {}
+    if any(k in truth for k in ("causal_files", "causal_commits", "decoy_files", "decoy_commits")):
+        graded = score_attribution(
+            attribution,
+            causal_files=truth.get("causal_files") or (),
+            decoy_files=truth.get("decoy_files") or (),
+            causal_commits=truth.get("causal_commits") or (),
+            decoy_commits=truth.get("decoy_commits") or (),
+            valid_commits=truth.get("valid_commits") or (),
+        )
+        return {
+            "expected": truth["better"],
+            "picked": picked,
+            "winner_correct": picked == truth["better"],
+            "attribution": graded["attribution"],
+            "cause_expected": truth.get("causal_commits") or truth.get("causal_files"),
+            "cause_correct": graded["causal_correct"],
+            "decoy_blamed": graded["decoy_blamed"],
+            "file_precision": graded["file_precision"],
+            "file_recall": graded["file_recall"],
+            "commit_precision": graded["commit_precision"],
+            "commit_recall": graded["commit_recall"],
+        }
     change = attribution.get("attributed_change", "") if isinstance(attribution, dict) else ""
     named = named_edits(change)
     causal = truth.get("causal_edit")
@@ -190,7 +209,6 @@ def judge(case_name: str, order: str, out: Path, turn_fn=None, meta: dict | None
     blind_map = {label: key for label, key, _, _ in ordered}
     for label, key, _, _ in ordered:
         _version_dir(case, {"A": "base", "B": "candidate"}[key], workspace / "evidence" / label.lower().replace(" ", "_"))
-    worktree_a, worktree_b = _worktrees(case, run_root)
     out.mkdir(parents=True, exist_ok=True)
     record = {"case": case_name, "order": order, "blind_map": blind_map, **meta,
               "date": date.today().isoformat(), "comparison": None, "attribution": None}
@@ -213,6 +231,8 @@ def judge(case_name: str, order: str, out: Path, turn_fn=None, meta: dict | None
         comparison.update({"verdict": "error", "error": str(error)})
     record["comparison"] = comparison
     if comparison.get("verdict") in {"1_better", "2_better"} and "error" not in comparison:
+        # Stage release worktrees only after a directional verdict is recorded.
+        worktree_a, worktree_b = _worktrees(case, run_root)
         version = "Version 1" if comparison["verdict"] == "1_better" else "Version 2"
         finding = f"{version} (release {blind_map[version]}) was better. {comparison.get('rationale', '')}"
         prompt = build_same_session_prompt(finding, worktree_a, worktree_b)

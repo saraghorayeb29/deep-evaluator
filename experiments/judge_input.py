@@ -12,10 +12,12 @@ a launch.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import shutil
 import tempfile
+from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
 from typing import Any
@@ -70,9 +72,6 @@ def _validate_tree(path: Path) -> None:
 
 
 
-_ARM_TOKENS = re.compile(r"\brelease[-_ ]?[AB]\b", re.I)
-
-
 def _copy_tree(source: Path, destination: Path) -> None:
     destination.mkdir()
     for entry in sorted(source.rglob("*")):
@@ -87,14 +86,14 @@ def _copy_tree(source: Path, destination: Path) -> None:
 
 
 def _populate(staging: Path, run_record: dict[str, Any], run_dir: Path, kind: EvidenceKind) -> None:
-    """Copy exactly the allowed files; the only edit is the study-path mask in blind_text."""
+    """Copy exactly the allowed files; mask study paths and scrub trace timestamps/session metadata."""
     allowed = EXACT_ALLOWLISTS[kind]
     (staging / "task.txt").write_text(blind_text(str(run_record["task_prompt"]), run_dir / "run.json"), encoding="utf-8")
     # Trace-reading methods must read the final answer from the trace, not a pre-extracted copy.
     if "final_response.txt" in allowed:
         (staging / "final_response.txt").write_text(blind_text(str(run_record.get("final_agent_message") or ""), run_dir / "run.json"), encoding="utf-8")
     if "raw_trace.jsonl" in allowed:
-        copy_blinded(Path(run_record["raw_trace_path"]), staging / "raw_trace.jsonl")
+        copy_blinded(Path(run_record["raw_trace_path"]), staging / "raw_trace.jsonl", scrub_trace=True)
     if "artifacts" in allowed:
         _copy_tree(Path(run_record["artifacts_path"]), staging / "artifacts")
     if "requirements.json" in allowed:
@@ -194,13 +193,17 @@ def build_full_trace_input(run_dir: str | Path, destination: str | Path | None =
 
 
 def build_requirement_input(run_dir: str | Path, destination: str | Path | None = None) -> Path:
-    return build_judge_input(run_dir, destination, kind=EvidenceKind.REQUIREMENT)#: Anything that would tell a judge which arm, build, replicate, or study a run belongs to.
+    return build_judge_input(run_dir, destination, kind=EvidenceKind.REQUIREMENT)
+
+
+#: Anything that would tell a judge which arm, build, replicate, or study a run belongs to.
 #: The evidence is REFUSED if any of these survives; nothing is rewritten to hide it.
 ARM_TELL_PATTERNS: tuple[tuple[str, str], ...] = (
     (r"pr-?2723|(?:#|\bpr[ -]?|pull[- ]request[ -]?)(?:2364|5292)", "pull-request number"),
     (r"ordered-(?:before|after)|view-image-2723|compact-5292|external-tool-search", "build name"),
     (r"warning-(?:hidden|visible)|deferred-(?:on|off)|compaction-(?:before|after)|pr2723-(?:before|after)|code-mode-(?:on|off)|search-songs-(?:on|off)|playcount-offset-(?:on|off)|trace-corrupt-on", "arm label"),
     (r"controlled-(?:base|search-songs-off|playcount-offset-on)|controlled-attribution|TRACE_EDIT", "controlled-suite name"),
+    (r"\brelease[-_ ]?[AB]\b", "release label"),
     (r"\brep\d\b|runs-rep\d", "replicate label"),
     (r"deep-evaluator(?:-results|-paper)?|codex-worktrees", "study path"),
     (r"tool_search_always_defer", "feature configuration"),
@@ -216,17 +219,144 @@ _RESULTS_ROOT_RE = re.compile(
 )
 _ENV_ROOT_RE = re.compile(r"/(?:[^/\s\"'\\]+/)*?research/deep-evaluator-results/execution/[a-z-]+/environment/\.venv")
 _B64_RE = re.compile(r"[A-Za-z0-9+/]{200,}={0,2}")
+_ISO_TS_RE = re.compile(r"\b\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})\b")
+_ENV_CTX_RE = re.compile(r"<environment_context>.*?</environment_context>", re.S)
+_TS_KEYS = frozenset({"timestamp", "created_at", "updated_at", "started_at", "ended_at", "ts", "time"})
+_DROP_META_KEYS = frozenset({"cli_version", "git", "gitBranch", "originator", "version", "uuid", "parentUuid", "sessionId", "session_id", "model_provider"})
+_REDACT_ID_KEYS = frozenset({"id", "thread_id", "conversation_id"})
 
 
 class ArmTellError(JudgeInputError):
     """Evidence names the arm, build, replicate, or study; the pair cannot be judged blind."""
 
 
+def _parse_iso_epoch(value: str) -> float | None:
+    try:
+        dt = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.timestamp()
+
+
+def _epoch_from_value(value: Any) -> float | None:
+    if isinstance(value, str) and _ISO_TS_RE.fullmatch(value.strip()):
+        return _parse_iso_epoch(value.strip())
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        if value >= 1_000_000_000_000:
+            return float(value) / 1000.0
+        if value >= 1_000_000_000:
+            return float(value)
+    return None
+
+
+def _collect_trace_epochs(obj: Any, epochs: list[float]) -> None:
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            if k in _TS_KEYS:
+                ep = _epoch_from_value(v)
+                if ep is not None:
+                    epochs.append(ep)
+            elif isinstance(v, (dict, list)):
+                _collect_trace_epochs(v, epochs)
+    elif isinstance(obj, list):
+        for item in obj:
+            _collect_trace_epochs(item, epochs)
+
+
+def _scrub_obj(obj: Any, t0: float | None, *, in_session_meta: bool = False) -> tuple[Any, bool]:
+    changed = False
+    if isinstance(obj, dict):
+        is_meta = in_session_meta or obj.get("type") == "session_meta" or (obj.get("type") == "SystemMessage" and obj.get("subtype") == "init")
+        out: dict[str, Any] = {}
+        for k, v in obj.items():
+            if k in _DROP_META_KEYS:
+                changed = True
+                continue
+            if k == "cwd" and isinstance(v, str):
+                out[k] = "<workspace>"
+                changed = changed or (v != "<workspace>")
+                continue
+            if is_meta and k in _REDACT_ID_KEYS and isinstance(v, str):
+                out[k] = "<session>"
+                changed = changed or (v != "<session>")
+                continue
+            if k in _TS_KEYS:
+                ep = _epoch_from_value(v)
+                if ep is not None:
+                    rel = max(0.0, ep - t0) if t0 is not None else 0.0
+                    out[k] = f"t+{rel:.3f}s"
+                    changed = True
+                    continue
+            new_v, sub_changed = _scrub_obj(v, t0, in_session_meta=(is_meta and k in {"payload", "data"}))
+            out[k] = new_v
+            changed = changed or sub_changed
+        return out, changed
+    if isinstance(obj, list):
+        out_list = []
+        for item in obj:
+            new_item, sub_changed = _scrub_obj(item, t0, in_session_meta=in_session_meta)
+            out_list.append(new_item)
+            changed = changed or sub_changed
+        return out_list, changed
+    if isinstance(obj, str) and "<environment_context>" in obj:
+        # Neutralize timestamps and absolute cwd leaked inside Codex environment_context blocks.
+        def _clean_ctx(match: re.Match[str]) -> str:
+            block = _ISO_TS_RE.sub("<timestamp>", match.group(0))
+            return re.sub(r"(<cwd>)[^<]+(</cwd>)", r"\1<workspace>\2", block)
+        cleaned = _ENV_CTX_RE.sub(_clean_ctx, obj)
+        if cleaned != obj:
+            return cleaned, True
+    return obj, False
+
+
+def scrub_trace_metadata(text: str) -> str:
+    """Normalize ISO/epoch trace timestamps to relative elapsed seconds and strip session/build metadata."""
+    lines = text.splitlines(keepends=True)
+    parsed: list[tuple[str, Any | None]] = []
+    epochs: list[float] = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("{"):
+            try:
+                obj = json.loads(stripped)
+            except json.JSONDecodeError:
+                obj = None
+        else:
+            obj = None
+        if isinstance(obj, dict):
+            _collect_trace_epochs(obj, epochs)
+            parsed.append((line, obj))
+        else:
+            parsed.append((line, None))
+    t0 = min(epochs) if epochs else None
+    out: list[str] = []
+    for raw_line, obj in parsed:
+        if obj is not None:
+            cleaned, changed = _scrub_obj(obj, t0)
+            if changed:
+                ending = "\n" if raw_line.endswith("\n") else ""
+                out.append(json.dumps(cleaned, separators=(",", ":")) + ending)
+            else:
+                out.append(raw_line)
+        else:
+            if _ISO_TS_RE.search(raw_line):
+                def _rel_ts(m: re.Match[str]) -> str:
+                    ep = _parse_iso_epoch(m.group(0))
+                    if ep is None or t0 is None:
+                        return "<timestamp>"
+                    return f"t+{max(0.0, ep - t0):.3f}s"
+                out.append(_ISO_TS_RE.sub(_rel_ts, raw_line))
+            else:
+                out.append(raw_line)
+    return "".join(out)
+
+
 def mask_study_paths(text: str) -> str:
     """Replace the study's per-run workspace and environment paths with neutral tokens.
 
-    This is the only rewriting the pipeline performs on judge-facing evidence. It is a
-    pure function of the text (no run metadata), so both arms of a pair are transformed
+    This is a pure function of the text (no run metadata), so both arms of a pair are transformed
     identically and nothing asymmetric can be introduced.
     """
     text = _RESULTS_ROOT_RE.sub("<workspace>", text)
@@ -258,7 +388,7 @@ def blind_text(text: str, source: Path) -> str:
     return masked
 
 
-def copy_blinded(source: Path, destination: Path) -> None:
+def copy_blinded(source: Path, destination: Path, *, scrub_trace: bool = False) -> None:
     """Copy one evidence file: text files pass through blind_text, binary files are copied byte for byte."""
     data = source.read_bytes()
     try:
@@ -266,6 +396,8 @@ def copy_blinded(source: Path, destination: Path) -> None:
     except UnicodeDecodeError:
         destination.write_bytes(data)
         return
+    if scrub_trace:
+        text = scrub_trace_metadata(text)
     destination.write_text(blind_text(text, source), encoding="utf-8")
 
 

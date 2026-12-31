@@ -14,16 +14,19 @@ independent of the agent that runs it. The agent is a backend with one method,
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import re
 import shutil
 import subprocess
+import tempfile
 import time
 from pathlib import Path
+from typing import Callable
 
 from experiments.validate_run import RunValidationError, load_pair
-from experiments.judge_input import JudgeInputError, build_full_trace_input
+from experiments.judge_input import JudgeInputError, build_full_trace_input, find_arm_tells
 from experiments.process_control import run_process
 from experiments.evaluator.common import (
     DEFAULT_MODEL,
@@ -193,6 +196,7 @@ def _run_codex_turn(
     session_id: str | None = None,
     extra_env: dict | None = None,
     schema_name: str | None = None,
+    require_tool_use: bool = True,
 ) -> dict:
     """Run one new or resumed Codex turn and verify its session provenance."""
     sessions_dir = codex_home / "sessions"
@@ -248,7 +252,7 @@ def _run_codex_turn(
     saved_trace = output_dir / f"{record_name}_trace.jsonl"
     shutil.copy2(rollout, saved_trace)
     tool_commands = extract_tool_commands(saved_trace)
-    if not tool_commands:
+    if require_tool_use and not tool_commands:
         raise RuntimeError("Codex returned a result without using an inspection tool")
     if not verdict_path.is_file():
         raise RuntimeError("Codex finished without writing the final response file")
@@ -291,9 +295,14 @@ class CodexBackend:
     def prepare_home(self, home: Path, model: str) -> None:
         (home / "config.toml").write_text(config_toml(model))
 
-    def turn(self, workdir, home, prompt, output_dir, record_name, timeout, session_id=None, extra_env=None, schema_name=None) -> dict:
-        return _run_codex_turn(self.codex_bin, workdir, home, prompt, output_dir, record_name, timeout,
-                               session_id, extra_env=extra_env, schema_name=schema_name)
+    def turn(
+        self, workdir, home, prompt, output_dir, record_name, timeout,
+        session_id=None, extra_env=None, schema_name=None, require_tool_use: bool = True,
+    ) -> dict:
+        return _run_codex_turn(
+            self.codex_bin, workdir, home, prompt, output_dir, record_name, timeout,
+            session_id, extra_env=extra_env, schema_name=schema_name, require_tool_use=require_tool_use,
+        )
 
     def slot_session(self, output_dir: Path) -> str:
         return cli_thread_id((output_dir / "comparison_raw.jsonl").read_text())
@@ -310,10 +319,42 @@ def make_backend(name: str = "codex", codex_bin=DEFAULT_CODEX_BIN):
 
 
 
+_CWD_LEAK_RE = re.compile(
+    r"(?:warning_visibility|image_inspection|deferred_discovery|compaction|code_mode|"
+    r"causal_obvious|causal_subtle|null_diff|same_version|slot\d+|rep\d+|release[-_ ]?[ab])",
+    re.I,
+)
+
+
+def assert_neutral_cwd(path: Path) -> None:
+    """Refuse any judge working directory that contains a feature, arm, replicate, or slot name."""
+    text = str(path.resolve())
+    match = _CWD_LEAK_RE.search(text)
+    if match:
+        raise ValueError(f"judge cwd leaks study metadata ({match.group(0)!r}): {text}")
+    tells = find_arm_tells(text)
+    if tells:
+        raise ValueError(f"judge cwd leaks arm tell ({tells[0][0]}): {text}")
+
+
+@contextlib.contextmanager
+def neutral_workspace(source_workdir: Path):
+    """Stage evidence into a fresh neutral temp directory so cwd never leaks feature or slot names."""
+    source = Path(source_workdir).resolve()
+    with tempfile.TemporaryDirectory(prefix="judge-work-") as tmp:
+        ws = Path(tmp).resolve() / "workspace"
+        ws.mkdir(parents=True, exist_ok=True)
+        assert_neutral_cwd(ws)
+        evidence = source / "evidence"
+        if evidence.is_dir():
+            shutil.copytree(evidence, ws / "evidence")
+        yield ws
+
+
 def attribute_in_session(
     backend, workdir, home, output_dir, worktree_a, worktree_b, blind_map,
     verdict: str, rationale: str, comparison_session_id: str, timeout=DEFAULT_TIMEOUT, diff_only_attribution=False,
-    revise_after_attribution=False,
+    revise_after_attribution=False, with_commits=False,
 ) -> dict:
     """The attribution turn, resumed in the comparison session after its verdict is persisted.
 
@@ -342,14 +383,16 @@ def attribute_in_session(
         backend = make_backend(backend)
         attribution_prompt = build_same_session_prompt(
             directional_finding, worktree_a, worktree_b,
-            diff_only=diff_only_attribution, with_revision=revise_after_attribution,
+            diff_only=diff_only_attribution, with_revision=revise_after_attribution, with_commits=with_commits,
         )
         (output_dir / "attribution_prompt.txt").write_text(attribution_prompt)
+        schema_name = "attribution_with_revision" if revise_after_attribution else ("attribution_with_commits" if with_commits else None)
         attribution_record = backend.turn(
             workdir, home, attribution_prompt, output_dir,
             "attribution", timeout, comparison_session_id,
             extra_env=_no_git_path(home) if diff_only_attribution else None,
-            schema_name="attribution_with_revision" if revise_after_attribution else None,
+            schema_name=schema_name,
+            require_tool_use=not diff_only_attribution,
         )
         used_git = any(_GIT_RE.search(item["command"]) for item in attribution_record["tool_commands"])
         if diff_only_attribution and used_git:
@@ -381,36 +424,13 @@ def attribute_in_session(
         }
     return attribution_record
 
-def run_codex_review(
-    codex_bin, model, workdir, codex_home, comparison_prompt, output_dir,
-    worktree_a, worktree_b, blind_map, timeout=DEFAULT_TIMEOUT, diff_only_attribution=False,
-    revise_after_attribution=False,
+
+def run_comparison(
+    backend, model, workdir, home, comparison_prompt, output_dir, timeout=DEFAULT_TIMEOUT,
 ) -> dict:
-    """``run_review`` with the Codex backend (the study's entry point, kept for its callers)."""
-    return run_review(
-        CodexBackend(codex_bin), model, workdir, codex_home, comparison_prompt, output_dir,
-        worktree_a, worktree_b, blind_map, timeout, diff_only_attribution, revise_after_attribution,
-    )
-
-
-def run_review(
-    backend, model, workdir, home, comparison_prompt, output_dir,
-    worktree_a, worktree_b, blind_map, timeout=DEFAULT_TIMEOUT, diff_only_attribution=False,
-    revise_after_attribution=False,
-) -> dict:
-    """Run Comparison fresh, then conditionally attribute in that exact session.
-
-    On disk the slot holds what the agent wrote (``comparison_verdict.json`` and, after a
-    directional verdict, ``attribution_verdict.json``) plus the prompt, raw JSONL, stderr
-    and trace of each turn. The returned dict is for the caller's summary only.
-
-    ``diff_only_attribution`` is ablation A3: the attribution turn receives the
-    inlined ``git diff`` instead of worktree paths, a ``git`` stub is first on
-    PATH, and a session that nevertheless used Git is an error. The comparison
-    turn is identical in both modes.
-    """
-    workdir, home, output_dir = map(Path, (workdir, home, output_dir))
-    workdir, home, output_dir = workdir.resolve(), home.resolve(), output_dir.resolve()
+    """Stage 1 only: run blinded comparison in a verified neutral workspace with no worktrees."""
+    workdir, home, output_dir = map(lambda p: Path(p).resolve(), (workdir, home, output_dir))
+    assert_neutral_cwd(workdir)
     output_dir.mkdir(parents=True, exist_ok=True)
     if home.exists() and any(home.iterdir()):
         raise ValueError(f"{backend.home_label} must be empty for an independent judge run: {home}")
@@ -418,21 +438,58 @@ def run_review(
     backend.prepare_home(home, model)
     (output_dir / "comparison_prompt.txt").write_text(comparison_prompt)
     comparison = backend.turn(workdir, home, comparison_prompt, output_dir, "comparison", timeout)
-    # The verdict file is taken as the agent wrote it; only `verdict` is read, to decide on attribution.
-    parsed_comparison = comparison["raw_result"]
-    comparison.update(parsed_comparison)
-    result = {"comparison": comparison, "attribution": None}
-    admitted = {"1_better", "2_better"}
-    if revise_after_attribution:
-        admitted = admitted | {"no_clear_difference"}
-    if parsed_comparison.get("verdict") not in admitted:
-        return result
-    result["attribution"] = attribute_in_session(
-        backend, workdir, home, output_dir, worktree_a, worktree_b, blind_map,
-        parsed_comparison["verdict"], parsed_comparison.get("rationale", ""), comparison["session_id"],
-        timeout, diff_only_attribution, revise_after_attribution=revise_after_attribution,
+    comparison.update(comparison["raw_result"])
+    return comparison
+
+
+def run_codex_review(
+    codex_bin, model, workdir, codex_home, comparison_prompt, output_dir,
+    worktree_a, worktree_b, blind_map, timeout=DEFAULT_TIMEOUT, diff_only_attribution=False,
+    revise_after_attribution=False, stage_worktrees: Callable[[], tuple[Path, Path]] | None = None,
+    with_commits: bool = False,
+) -> dict:
+    """``run_review`` with the Codex backend (the study's entry point, kept for its callers)."""
+    return run_review(
+        CodexBackend(codex_bin), model, workdir, codex_home, comparison_prompt, output_dir,
+        worktree_a, worktree_b, blind_map, timeout, diff_only_attribution, revise_after_attribution,
+        stage_worktrees=stage_worktrees, with_commits=with_commits,
     )
-    return result
+
+
+def run_review(
+    backend, model, workdir, home, comparison_prompt, output_dir,
+    worktree_a, worktree_b, blind_map, timeout=DEFAULT_TIMEOUT, diff_only_attribution=False,
+    revise_after_attribution=False, stage_worktrees: Callable[[], tuple[Path, Path]] | None = None,
+    with_commits: bool = False,
+) -> dict:
+    """Run Comparison fresh in a neutral cwd, then conditionally stage worktrees and attribute.
+
+    On disk the slot holds what the agent wrote (``comparison_verdict.json`` and, after a
+    directional verdict, ``attribution_verdict.json``) plus the prompt, raw JSONL, stderr
+    and trace of each turn. The returned dict is for the caller's summary only.
+
+    ``stage_worktrees``, when given, is called only after Stage 1 records an admitted verdict,
+    enforcing two-stage staging so release source trees do not exist during blinded comparison.
+    """
+    workdir, home, output_dir = map(lambda p: Path(p).resolve(), (workdir, home, output_dir))
+    with neutral_workspace(workdir) as neutral:
+        comparison = run_comparison(backend, model, neutral, home, comparison_prompt, output_dir, timeout)
+        parsed_comparison = comparison["raw_result"]
+        result = {"comparison": comparison, "attribution": None}
+        admitted = {"1_better", "2_better"}
+        if revise_after_attribution:
+            admitted = admitted | {"no_clear_difference"}
+        if parsed_comparison.get("verdict") not in admitted:
+            return result
+        if stage_worktrees is not None:
+            worktree_a, worktree_b = stage_worktrees()
+        result["attribution"] = attribute_in_session(
+            backend, neutral, home, output_dir, worktree_a, worktree_b, blind_map,
+            parsed_comparison["verdict"], parsed_comparison.get("rationale", ""), comparison["session_id"],
+            timeout, diff_only_attribution, revise_after_attribution=revise_after_attribution,
+            with_commits=with_commits,
+        )
+        return result
 
 
 def build_prompt() -> str:
@@ -476,11 +533,13 @@ def main() -> None:
             run_record_a, run_record_b = load_pair(args.run_a, args.run_b)
             ordered = blinded_runs(run_record_a["task_id"], Path(args.run_a), run_record_a, Path(args.run_b), run_record_b, flip=args.flip_orientation)
             blind_map = {label: source_key for label, source_key, _, _ in ordered}
-            attribution = attribute_in_session(
-                backend, output_dir / "workspace", output_dir / backend.home_name, output_dir, args.worktree_a, args.worktree_b,
-                blind_map, verdict_record.get("verdict"), verdict_record.get("rationale", ""), session,
-                args.timeout, args.diff_only_attribution, revise_after_attribution=args.revise_after_attribution,
-            )
+            verdict_val = str(verdict_record.get("verdict") or "")
+            with neutral_workspace(output_dir / "workspace") as neutral:
+                attribution = attribute_in_session(
+                    backend, neutral, output_dir / backend.home_name, output_dir, args.worktree_a, args.worktree_b,
+                    blind_map, verdict_val, verdict_record.get("rationale", ""), session,
+                    args.timeout, args.diff_only_attribution, revise_after_attribution=args.revise_after_attribution,
+                )
             print(f"{run_record_a['task_id']} verdict={verdict_record.get('verdict')} attribution={attribution.get('attribution')}")
             return
         package = prepare_evidence_workspace(args.run_a, args.run_b, output_dir / "workspace", args.flip_orientation)

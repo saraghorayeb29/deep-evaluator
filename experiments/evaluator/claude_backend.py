@@ -108,7 +108,10 @@ class ClaudeBackend:
             output_format={"type": "json_schema", "schema": schema}, stderr=stderr_lines.append,
         )
 
-    def turn(self, workdir, home, prompt, output_dir, record_name, timeout, session_id=None, extra_env=None, schema_name=None) -> dict:
+    def turn(
+        self, workdir, home, prompt, output_dir, record_name, timeout,
+        session_id=None, extra_env=None, schema_name=None, require_tool_use: bool = True,
+    ) -> dict:
         from experiments.evaluator.codex_full_trace_judge import SCHEMAS
         if self.sdk is None:
             import claude_agent_sdk
@@ -146,7 +149,7 @@ class ClaudeBackend:
             raise RuntimeError(f"expected exactly one transcript for session {stdout_session}, found {len(transcripts)}")
         saved_trace.write_text(scrub(transcript_without_signatures(transcripts[0].read_text(errors="replace"))))
         tool_commands = [{"tool": "Bash", "command": command} for command in bash_commands(events)]
-        if not tool_commands:
+        if require_tool_use and not tool_commands:
             raise RuntimeError("Claude returned a result without using an inspection tool")
         final = json.dumps(result["structured_output"]) if result.get("structured_output") is not None else (result.get("result") or "")
         verdict_path = output_dir / f"{record_name}_verdict.json"

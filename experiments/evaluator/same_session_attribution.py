@@ -123,7 +123,26 @@ def _verify_worktree_pair(
     return first, second
 
 
-def build_same_session_prompt(directional_finding: str, worktree_a: str | Path, worktree_b: str | Path, *, diff_only: bool = False, with_revision: bool = False) -> str:
+_COMMITS_PROMPT_TEMPLATE = """Continue this same evaluation session with code attribution.
+
+Keep this directional comparison finding fixed:
+{directional_finding}
+
+{source_access}Do not re-judge the traces. Distinguish causal commits from non-causal or decoy commits. Return only one JSON object with exactly these keys:
+{{
+  "attribution": "supported_connection" | "no_supported_connection" | "insufficient_evidence",
+  "attributed_files": ["<repo-relative path>", ...],
+  "attributed_commits": ["<commit SHA from git log/diff that caused the behavioral difference>", ...],
+  "ruled_out_commits": ["<commit SHA inspected and ruled out as non-causal>", ...],
+  "attributed_change": "<short mechanism or reason no mechanism is supported>",
+  "causal_strength": "single_change_causal" | "plausible_mechanism" | "none",
+  "verification_performed": "<Git inspection and any targeted check performed>",
+  "evidence_cited": ["<file:line, commit, or command output>", ...]
+}}
+"""
+
+
+def build_same_session_prompt(directional_finding: str, worktree_a: str | Path, worktree_b: str | Path, *, diff_only: bool = False, with_revision: bool = False, with_commits: bool = False) -> str:
     """Attribution prompt from the finding and the two verified worktrees.
 
     ``diff_only=False`` is the frozen method (worktree paths, Git allowed).
@@ -132,16 +151,27 @@ def build_same_session_prompt(directional_finding: str, worktree_a: str | Path, 
     including the finding and the return schema, is the same text.
     ``with_revision=True`` uses the eight-key template: attribution plus a possible
     revision of the comparison verdict, in one turn.
+    ``with_commits=True`` adds ``attributed_commits`` and ``ruled_out_commits`` for multi-commit studies.
     """
     first, second = _verify_worktree_pair(worktree_a, worktree_b)
     if diff_only:
         diff = _git(first[0], "diff", "--no-color", "--no-ext-diff", f"{first[1]}..{second[1]}")
         if diff.returncode:
             raise RuntimeError(f"git diff failed: {diff.stderr.strip()}")
-        access = _DIFF_ACCESS.format(head_a=first[1], head_b=second[1], diff_text=diff.stdout)
+        if with_commits:
+            log = _git(first[0], "log", "--oneline", f"{first[1]}..{second[1]}")
+            diff_text = (f"Commits ({first[1][:12]}..{second[1][:12]}):\n{log.stdout}\n" if not log.returncode and log.stdout.strip() else "") + diff.stdout
+        else:
+            diff_text = diff.stdout
+        access = _DIFF_ACCESS.format(head_a=first[1], head_b=second[1], diff_text=diff_text)
     else:
         access = _WORKTREE_ACCESS.format(worktree_a=first[0], worktree_b=second[0])
-    template = _REVISION_PROMPT_TEMPLATE if with_revision else _PROMPT_TEMPLATE
+    if with_revision:
+        template = _REVISION_PROMPT_TEMPLATE
+    elif with_commits:
+        template = _COMMITS_PROMPT_TEMPLATE
+    else:
+        template = _PROMPT_TEMPLATE
     return template.format(directional_finding=directional_finding.strip(), source_access=access)
 
 

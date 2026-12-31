@@ -278,8 +278,14 @@ def agreement(
             if kv is not None:
                 kappas.append(kv)
         hits = sum(c.cell(a, a) for a in SUBSTANTIVE)
+        compared_pairs = {
+            pair_key(r)
+            for r in mrows
+            if pair_key(r) in ref and ref[pair_key(r)] in SUBSTANTIVE and r.label in SUBSTANTIVE
+        }
         if hits in (0, c.n):
-            raw_ci = _clopper_pearson(hits, c.n)
+            n_pairs = len(compared_pairs)
+            raw_ci = _clopper_pearson(0 if hits == 0 else n_pairs, n_pairs)
         elif raws:
             raw_ci = (_percentile(raws, 0.025), _percentile(raws, 0.975))
         if kappa is not None and kappas:
@@ -362,6 +368,11 @@ def repeats(rows: Iterable[Row], *, feature: str = "all", seed: int = 20260908, 
         cs = comparisons(sample)
         if cs:
             boots.append(sum(cs) / len(cs))
+    compared_keys = [k for k in keys if len(by_pair[k]) >= 2]
     hits = sum(comps)
-    ci = _clopper_pearson(hits, len(comps)) if hits in (0, len(comps)) else (_percentile(boots, 0.025), _percentile(boots, 0.975))
+    if hits in (0, len(comps)):
+        n_pairs = len(compared_keys)
+        ci = _clopper_pearson(0 if hits == 0 else n_pairs, n_pairs)
+    else:
+        ci = (_percentile(boots, 0.025), _percentile(boots, 0.975))
     return Repeats(rs[0].method, feature, len(keys), len(comps), point, ci, seed, replicates)

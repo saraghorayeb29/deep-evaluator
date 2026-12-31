@@ -1,0 +1,62 @@
+{
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "attribution",
+  "attributed_files",
+  "attributed_commits",
+  "ruled_out_commits",
+  "attributed_change",
+  "causal_strength",
+  "verification_performed",
+  "evidence_cited"
+ ],
+ "properties": {
+  "attribution": {
+   "type": "string",
+   "enum": [
+    "supported_connection",
+    "no_supported_connection",
+    "insufficient_evidence"
+   ]
+  },
+  "attributed_files": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "attributed_commits": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "ruled_out_commits": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  },
+  "attributed_change": {
+   "type": "string"
+  },
+  "causal_strength": {
+   "type": "string",
+   "enum": [
+    "single_change_causal",
+    "plausible_mechanism",
+    "none"
+   ]
+  },
+  "verification_performed": {
+   "type": "string"
+  },
+  "evidence_cited": {
+   "type": "array",
+   "items": {
+    "type": "string"
+   }
+  }
+ }
+}

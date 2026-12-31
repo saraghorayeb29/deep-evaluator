@@ -13,6 +13,7 @@ in ``build_schedule``), each in ``<out>/slot<k>/`` with the layout of a study sl
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import os
 import random
@@ -61,6 +62,11 @@ def _git(cwd: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout.strip()
 
 
+def _validate_worktree_args(args) -> None:
+    if not ((args.worktree_a and args.worktree_b) or (args.source_a and args.source_b) or (args.repo and args.rev_a and args.rev_b)):
+        raise SystemExit("give --worktree-a/--worktree-b, --source-a/--source-b, or --repo with --rev-a/--rev-b")
+
+
 def worktrees(args, out: Path) -> tuple[Path, Path]:
     """The two verified worktrees: given, built from two source trees, or checked out from one repository."""
     if args.worktree_a and args.worktree_b:
@@ -90,21 +96,39 @@ def worktrees(args, out: Path) -> tuple[Path, Path]:
     return pair
 
 
-def judge_slot(backend, args, slot: int, order: str, worktree_a: Path, worktree_b: Path, out: Path) -> dict:
-    """One fresh judgment in ``<out>/slot<k>``: evidence, comparison, and same-session attribution."""
+def _comparison_stage(backend, args, slot: int, order: str, out: Path, neutral_dir: Path) -> dict:
+    """Stage 1: run blinded comparison in a neutral cwd before any worktree exists on disk."""
     dest = out / f"slot{slot}"
     dest.mkdir(parents=True)
-    package = judge.prepare_evidence_workspace(args.run_a, args.run_b, dest / "workspace", order == "ba",
+    package = judge.prepare_evidence_workspace(args.run_a, args.run_b, neutral_dir, order == "ba",
                                                required_pointers=REQUIRED_POINTERS)
-    row = {"slot": slot, "order": order, "blind_map": package["blind_map"]}
+    state = {"slot": slot, "order": order, "blind_map": package["blind_map"], "dest": dest, "neutral": neutral_dir}
     try:
-        review = judge.run_review(backend, args.model or backend.default_model, dest / "workspace", dest / backend.home_name,
-                                  judge.build_prompt(), dest, worktree_a, worktree_b, package["blind_map"], args.timeout)
+        comparison = judge.run_comparison(
+            backend, args.model or backend.default_model, neutral_dir, dest / backend.home_name,
+            judge.build_prompt(), dest, args.timeout,
+        )
+        return {**state, "comparison": comparison, "error": None}
     except Exception as error:  # one failed judgment is recorded; it never counts toward the majority
-        return {**row, "verdict": "error", "label": "error", "error": str(error)}
-    comparison, attribution = review["comparison"], review["attribution"] or {}
+        return {**state, "comparison": None, "error": str(error)}
+
+
+def _attribution_stage(backend, args, state: dict, worktree_a: Path | None, worktree_b: Path | None) -> dict:
+    """Stage 2: attribute only after Stage 1 recorded a directional verdict and worktrees were staged."""
+    row = {"slot": state["slot"], "order": state["order"], "blind_map": state["blind_map"]}
+    if state["error"] is not None or state["comparison"] is None:
+        return {**row, "verdict": "error", "label": "error", "error": state["error"]}
+    comparison = state["comparison"]
+    verdict = comparison.get("verdict")
+    attribution: dict = {}
+    if verdict in {"1_better", "2_better"} and worktree_a is not None and worktree_b is not None:
+        attribution = judge.attribute_in_session(
+            backend, state["neutral"], state["dest"] / backend.home_name, state["dest"],
+            worktree_a, worktree_b, state["blind_map"], verdict, comparison.get("rationale", ""),
+            comparison["session_id"], args.timeout,
+        )
     return {
-        **row, "verdict": comparison.get("verdict"), "label": release_label(comparison.get("verdict"), package["blind_map"]),
+        **row, "verdict": verdict, "label": release_label(verdict, state["blind_map"]),
         "rationale": comparison.get("rationale"), "session_id": comparison.get("session_id"),
         "comparison_tool_calls": len(comparison.get("tool_commands", [])), "comparison_turns": comparison.get("turns"),
         "attribution": attribution.get("attribution"), "attributed_change": attribution.get("attributed_change"),
@@ -114,22 +138,40 @@ def judge_slot(backend, args, slot: int, order: str, worktree_a: Path, worktree_
     }
 
 
+def judge_slot(backend, args, slot: int, order: str, worktree_a: Path, worktree_b: Path, out: Path) -> dict:
+    """One fresh judgment in ``<out>/slot<k>``: two-stage comparison then conditional attribution."""
+    with judge.neutral_workspace(out / f"slot{slot}" / "workspace") as neutral:
+        state = _comparison_stage(backend, args, slot, order, out, neutral)
+        return _attribution_stage(backend, args, state, worktree_a, worktree_b)
+
+
 def run_judge(args) -> int:
     try:
         check_pair(args.run_a, args.run_b)
     except ContractError as error:
         print(f"cannot_judge, model not called: {error}", file=sys.stderr)
         return 3
+    _validate_worktree_args(args)
     out = Path(args.out).resolve()
     if out.exists() and any(out.glob("slot*")):
         raise SystemExit(f"{out} already holds judgments; choose a fresh --out")
     out.mkdir(parents=True, exist_ok=True)
     backend = judge.make_backend(args.backend, args.codex_bin)
-    worktree_a, worktree_b = worktrees(args, out)
     plan = orders(args.repeats)
-    with ThreadPoolExecutor(len(plan)) as pool:
-        rows = list(pool.map(lambda item: judge_slot(backend, args, item[0], item[1], worktree_a, worktree_b, out),
-                             enumerate(plan, start=1)))
+    with contextlib.ExitStack() as stack:
+        neutrals = [stack.enter_context(judge.neutral_workspace(out / f"slot{slot}" / "workspace"))
+                    for slot in range(1, len(plan) + 1)]
+        # Stage 1: run all blinded comparisons before staging any release worktree on disk.
+        with ThreadPoolExecutor(len(plan)) as pool:
+            states = list(pool.map(
+                lambda item: _comparison_stage(backend, args, item[0], item[1], out, item[2]),
+                [(slot, order, neutral) for slot, (order, neutral) in enumerate(zip(plan, neutrals), start=1)],
+            ))
+        # Stage 2: stage release worktrees only after directional verdicts are recorded.
+        has_directional = any(s["comparison"] and s["comparison"].get("verdict") in {"1_better", "2_better"} for s in states)
+        worktree_a, worktree_b = worktrees(args, out) if has_directional else (None, None)
+        with ThreadPoolExecutor(len(plan)) as pool:
+            rows = list(pool.map(lambda s: _attribution_stage(backend, args, s, worktree_a, worktree_b), states))
     consensus = majority([row["label"] for row in rows])
     summary = {"backend": backend.name, "model": args.model or backend.default_model, "repeats": args.repeats,
                "consensus_rule": CONSENSUS_RULE if args.repeats == 3 else "single judgment", "majority": consensus,

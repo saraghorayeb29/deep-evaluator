@@ -47,29 +47,34 @@ def verdict_from_message(text: str, key: str) -> dict:
     """The judgment object inside the judge's final message.
 
     ``--output-last-message`` writes the final message as the model wrote it, which may carry a
-    sentence or two around the JSON. Every balanced JSON object in the message is parsed and the
-    one carrying ``key`` (``"verdict"`` or ``"attribution"``) is returned. Raises ValueError when
-    there is none: the message holds no judgment.
+    sentence or two around the JSON. Every JSON object in the message is decoded via
+    ``json.JSONDecoder().raw_decode`` (handling braces inside quoted strings cleanly) and the last
+    object carrying ``key`` (``"verdict"`` or ``"attribution"``) is returned.
     """
     if not text or not text.strip():
         raise ValueError("empty final message")
+    stripped = text.strip()
+    try:
+        whole = json.loads(stripped)
+        if isinstance(whole, dict) and key in whole:
+            return whole
+    except json.JSONDecodeError:
+        pass
+    decoder = json.JSONDecoder()
     found = None
-    depth = 0
-    start = None
-    for index, char in enumerate(text):
-        if char == "{":
-            if depth == 0:
-                start = index
-            depth += 1
-        elif char == "}" and depth > 0:
-            depth -= 1
-            if depth == 0:
-                try:
-                    candidate = json.loads(text[start:index + 1])
-                except json.JSONDecodeError:
-                    continue
-                if isinstance(candidate, dict) and key in candidate:
-                    found = candidate
+    pos = 0
+    while True:
+        start = text.find("{", pos)
+        if start < 0:
+            break
+        try:
+            candidate, end = decoder.raw_decode(text, start)
+        except json.JSONDecodeError:
+            pos = start + 1
+            continue
+        if isinstance(candidate, dict) and key in candidate:
+            found = candidate
+        pos = end
     if found is None:
         raise ValueError(f"no JSON object with {key!r} in the final message: {text[:200]!r}")
     return found

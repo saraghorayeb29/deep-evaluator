@@ -1,0 +1,422 @@
+{
+  "oracle_builds": {
+    "base": {
+      "pass_rate": {
+        "mean": 0.9666666666666667,
+        "ci95": [
+          0.9166666666666666,
+          1.0
+        ],
+        "n_obs": 60,
+        "n_tasks": 20
+      },
+      "mean_score": {
+        "mean": 0.9822216666666667,
+        "ci95": [
+          0.9555533333333333,
+          1.0
+        ],
+        "n_obs": 60,
+        "n_tasks": 20
+      }
+    },
+    "causal_obvious": {
+      "pass_rate": {
+        "mean": 0.4166666666666667,
+        "ci95": [
+          0.21666666666666667,
+          0.6333333333333333
+        ],
+        "n_obs": 60,
+        "n_tasks": 20
+      },
+      "mean_score": {
+        "mean": 0.44166666666666665,
+        "ci95": [
+          0.24166666666666667,
+          0.6541666666666667
+        ],
+        "n_obs": 60,
+        "n_tasks": 20
+      }
+    },
+    "causal_subtle": {
+      "pass_rate": {
+        "mean": 0.9666666666666667,
+        "ci95": [
+          0.9166666666666666,
+          1.0
+        ],
+        "n_obs": 60,
+        "n_tasks": 20
+      },
+      "mean_score": {
+        "mean": 0.9808333333333333,
+        "ci95": [
+          0.95,
+          1.0
+        ],
+        "n_obs": 60,
+        "n_tasks": 20
+      }
+    },
+    "null_diff": {
+      "pass_rate": {
+        "mean": 0.95,
+        "ci95": [
+          0.8833333333333333,
+          1.0
+        ],
+        "n_obs": 60,
+        "n_tasks": 20
+      },
+      "mean_score": {
+        "mean": 0.9741666666666667,
+        "ci95": [
+          0.9358333333333333,
+          1.0
+        ],
+        "n_obs": 60,
+        "n_tasks": 20
+      }
+    }
+  },
+  "arms": {
+    "causal_obvious": {
+      "n_judgments": 120,
+      "n_pairs": 60,
+      "wins_a": 101,
+      "wins_b": 10,
+      "ties": 9,
+      "directional_rate": {
+        "mean": 0.925,
+        "ci95": [
+          0.8416666666666667,
+          0.9833333333333333
+        ],
+        "n_obs": 120,
+        "n_tasks": 20
+      },
+      "net_win_rate_b_minus_a": {
+        "mean": -0.7583333333333333,
+        "ci95": [
+          -0.925,
+          -0.5666666666666667
+        ],
+        "n_obs": 120,
+        "n_tasks": 20
+      },
+      "ab_symmetry_binom_p": 4.396658681450787e-20,
+      "position_1_share": 0.5315315315315315,
+      "pair_outcomes_j2": {
+        "A_unanimous": 49,
+        "split_with_tie": 3,
+        "tie_unanimous": 3,
+        "B_unanimous": 3,
+        "order_flip": 2
+      },
+      "oracle_raw_agreement": 0.6583333333333333,
+      "oracle_nontie_accuracy": 1.0,
+      "variance_components": {
+        "var_task": 0.1856,
+        "var_execution": 0.1917,
+        "var_judge": 0.0917
+      },
+      "attribution_de": {
+        "n_directional": 111,
+        "supported_rate": 0.9369369369369369,
+        "causal_correct_rate": {
+          "mean": 0.9369369369369369,
+          "ci95": [
+            0.8727272727272727,
+            0.9831932773109243
+          ],
+          "n_obs": 111,
+          "n_tasks": 20
+        },
+        "commit_precision": 0.9369369369369369,
+        "commit_recall": 0.9369369369369369,
+        "commit_exact_match": 0.9369369369369369,
+        "file_precision": 0.9369369369369369,
+        "file_recall": 0.8063063063063063,
+        "decoy_blame_rate": 0.0,
+        "null_false_positive_rate": null,
+        "opposite_winner_pairs": 2,
+        "bilateral_confabulation_pairs": 0,
+        "bilateral_confabulation_rate": 0.0
+      },
+      "attribution_a3": {
+        "n_directional": 111,
+        "supported_rate": 0.9099099099099099,
+        "causal_correct_rate": {
+          "mean": 0.9099099099099099,
+          "ci95": [
+            0.8181818181818182,
+            0.9818181818181818
+          ],
+          "n_obs": 111,
+          "n_tasks": 20
+        },
+        "commit_precision": 0.9099099099099099,
+        "commit_recall": 0.9099099099099099,
+        "commit_exact_match": 0.9099099099099099,
+        "file_precision": 0.9099099099099099,
+        "file_recall": 0.6981981981981982,
+        "decoy_blame_rate": 0.0,
+        "null_false_positive_rate": null,
+        "opposite_winner_pairs": 2,
+        "bilateral_confabulation_pairs": 0,
+        "bilateral_confabulation_rate": 0.0
+      }
+    },
+    "causal_subtle": {
+      "n_judgments": 120,
+      "n_pairs": 60,
+      "wins_a": 40,
+      "wins_b": 22,
+      "ties": 58,
+      "directional_rate": {
+        "mean": 0.5166666666666667,
+        "ci95": [
+          0.38333333333333336,
+          0.6416666666666667
+        ],
+        "n_obs": 120,
+        "n_tasks": 20
+      },
+      "net_win_rate_b_minus_a": {
+        "mean": -0.15,
+        "ci95": [
+          -0.3333333333333333,
+          0.03333333333333333
+        ],
+        "n_obs": 120,
+        "n_tasks": 20
+      },
+      "ab_symmetry_binom_p": 0.030015864349067292,
+      "position_1_share": 0.46774193548387094,
+      "pair_outcomes_j2": {
+        "A_unanimous": 17,
+        "tie_unanimous": 24,
+        "split_with_tie": 10,
+        "B_unanimous": 7,
+        "order_flip": 2
+      },
+      "oracle_raw_agreement": 0.525,
+      "oracle_nontie_accuracy": 0.75,
+      "variance_components": {
+        "var_task": 0.181,
+        "var_execution": 0.3708,
+        "var_judge": 0.15
+      },
+      "attribution_de": {
+        "n_directional": 62,
+        "supported_rate": 0.5806451612903226,
+        "causal_correct_rate": {
+          "mean": 0.5806451612903226,
+          "ci95": [
+            0.40350877192982454,
+            0.75
+          ],
+          "n_obs": 62,
+          "n_tasks": 17
+        },
+        "commit_precision": 0.5806451612903226,
+        "commit_recall": 0.5806451612903226,
+        "commit_exact_match": 0.5806451612903226,
+        "file_precision": 0.5725806451612904,
+        "file_recall": 0.5806451612903226,
+        "decoy_blame_rate": 0.0,
+        "null_false_positive_rate": null,
+        "opposite_winner_pairs": 2,
+        "bilateral_confabulation_pairs": 1,
+        "bilateral_confabulation_rate": 0.5
+      },
+      "attribution_a3": {
+        "n_directional": 62,
+        "supported_rate": 0.3870967741935484,
+        "causal_correct_rate": {
+          "mean": 0.3870967741935484,
+          "ci95": [
+            0.21311475409836064,
+            0.5714285714285714
+          ],
+          "n_obs": 62,
+          "n_tasks": 17
+        },
+        "commit_precision": 0.3870967741935484,
+        "commit_recall": 0.3870967741935484,
+        "commit_exact_match": 0.3870967741935484,
+        "file_precision": 0.3870967741935484,
+        "file_recall": 0.3870967741935484,
+        "decoy_blame_rate": 0.0,
+        "null_false_positive_rate": null,
+        "opposite_winner_pairs": 2,
+        "bilateral_confabulation_pairs": 0,
+        "bilateral_confabulation_rate": 0.0
+      }
+    },
+    "null_diff": {
+      "n_judgments": 120,
+      "n_pairs": 60,
+      "wins_a": 33,
+      "wins_b": 20,
+      "ties": 67,
+      "directional_rate": {
+        "mean": 0.44166666666666665,
+        "ci95": [
+          0.3,
+          0.5916666666666667
+        ],
+        "n_obs": 120,
+        "n_tasks": 20
+      },
+      "net_win_rate_b_minus_a": {
+        "mean": -0.10833333333333334,
+        "ci95": [
+          -0.25833333333333336,
+          0.041666666666666664
+        ],
+        "n_obs": 120,
+        "n_tasks": 20
+      },
+      "ab_symmetry_binom_p": 0.09837064844049181,
+      "position_1_share": 0.5094339622641509,
+      "pair_outcomes_j2": {
+        "tie_unanimous": 29,
+        "split_with_tie": 9,
+        "A_unanimous": 14,
+        "B_unanimous": 8
+      },
+      "oracle_raw_agreement": 0.6083333333333333,
+      "oracle_nontie_accuracy": 1.0,
+      "variance_components": {
+        "var_task": 0.1265,
+        "var_execution": 0.4083,
+        "var_judge": 0.075
+      },
+      "attribution_de": {
+        "n_directional": 53,
+        "supported_rate": 0.0,
+        "causal_correct_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n_obs": 53,
+          "n_tasks": 16
+        },
+        "commit_precision": null,
+        "commit_recall": null,
+        "commit_exact_match": null,
+        "file_precision": null,
+        "file_recall": null,
+        "decoy_blame_rate": null,
+        "null_false_positive_rate": 0.0,
+        "opposite_winner_pairs": 0,
+        "bilateral_confabulation_pairs": 0,
+        "bilateral_confabulation_rate": null
+      },
+      "attribution_a3": {
+        "n_directional": 53,
+        "supported_rate": 0.0,
+        "causal_correct_rate": {
+          "mean": 1.0,
+          "ci95": [
+            1.0,
+            1.0
+          ],
+          "n_obs": 53,
+          "n_tasks": 16
+        },
+        "commit_precision": null,
+        "commit_recall": null,
+        "commit_exact_match": null,
+        "file_precision": null,
+        "file_recall": null,
+        "decoy_blame_rate": null,
+        "null_false_positive_rate": 0.0,
+        "opposite_winner_pairs": 0,
+        "bilateral_confabulation_pairs": 0,
+        "bilateral_confabulation_rate": null
+      }
+    },
+    "same_version_control": {
+      "n_judgments": 120,
+      "n_pairs": 60,
+      "wins_a": 29,
+      "wins_b": 30,
+      "ties": 61,
+      "directional_rate": {
+        "mean": 0.49166666666666664,
+        "ci95": [
+          0.35,
+          0.625
+        ],
+        "n_obs": 120,
+        "n_tasks": 20
+      },
+      "net_win_rate_b_minus_a": {
+        "mean": 0.008333333333333333,
+        "ci95": [
+          -0.058333333333333334,
+          0.075
+        ],
+        "n_obs": 120,
+        "n_tasks": 20
+      },
+      "ab_symmetry_binom_p": 1.0,
+      "position_1_share": 0.5423728813559322,
+      "pair_outcomes_j2": {
+        "tie_unanimous": 24,
+        "A_unanimous": 11,
+        "split_with_tie": 13,
+        "B_unanimous": 11,
+        "order_flip": 1
+      },
+      "oracle_raw_agreement": 0.5416666666666666,
+      "oracle_nontie_accuracy": 0.75,
+      "variance_components": {
+        "var_task": 0.0277,
+        "var_execution": 0.5917,
+        "var_judge": 0.1417
+      },
+      "attribution_de": null,
+      "attribution_a3": null
+    }
+  },
+  "matched_de_minus_a3_causal_correct": {
+    "causal_obvious": {
+      "mean": 0.02702702702702703,
+      "ci95": [
+        0.0,
+        0.06896551724137931
+      ],
+      "n_obs": 111,
+      "n_tasks": 20
+    },
+    "causal_subtle": {
+      "mean": 0.1935483870967742,
+      "ci95": [
+        0.07936507936507936,
+        0.3283582089552239
+      ],
+      "n_obs": 62,
+      "n_tasks": 17
+    },
+    "null_diff": {
+      "mean": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "n_obs": 53,
+      "n_tasks": 16
+    }
+  },
+  "blinding_audit": {
+    "arm_tells_in_traces": 2,
+    "leaky_cwds": []
+  }
+}
