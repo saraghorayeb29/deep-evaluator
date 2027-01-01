@@ -1,33 +1,44 @@
 # Deep Evaluator
 
-Deep Evaluator compares two versions of a coding agent. It reads the full trace of each version on the same task, decides which one did better, and then investigates the source code to find the change responsible.
+Deep Evaluator compares two versions of a coding agent on the same task. It reads the full execution trace of each version, judges which version performed better, and then inspects both source trees and Git diffs to isolate the code change responsible for the behavioural difference.
 
-I built it because a benchmark score shows whether a new version passes more tasks, but not how its behaviour changed or why.
+Benchmark pass rates show whether a release moved a score, not how behaviour changed or which commit caused it.
 
 ![Two runs of the same task go to three blinded reviews, and each review inspects the source code only after its verdict](studies/results/codex_features/figures/pipeline.png)
 
-## How it works
+## Design
 
-The judge is itself an agent with a shell, so it can search long traces and check the output files. The version names are removed, and the judge has to commit to a verdict before it sees any source code. Otherwise, knowing what changed could influence which run it prefers.
+The judge runs as an agent with shell access so it can search long traces and inspect generated files. Release labels are stripped before comparison, and the judge commits to a verdict before viewing any source code so diff knowledge cannot bias the comparison.
 
-If it picks a winner, it continues in the same session with access to both Git repositories and looks for the change that explains the difference. It can also conclude that no change does. Each pair is judged several times, in both orders, and the majority verdict counts.
+When the judge records a directional difference, the same session receives read access to both Git worktrees to identify the responsible change, or report that no code change explains the difference. Each pair runs across repeated blinded reviews in swapped orders, and the majority label determines the outcome.
 
-## What I learned
+## Repository layout
 
-I tested it on features of the Codex CLI, and on a small agent where I hid one harmful change among unrelated ones. The judge found an obvious fault reliably and a subtle one less often. When it missed the cause, it reported that no change explained the difference and did not blame an unrelated one.
+- `experiments/` contains the CLI (`cli.py`), trace adapters (`harness_runs.py` for Codex, Claude Code, and Hermes Agent), and the two-stage evaluator (`evaluator/`).
+- `studies/` holds the study runners, distraction controls, and figure scripts.
+- `tests/` contains the unit and contract test suite.
+- `docs/STUDY.md` documents the experimental setup, quantitative results, and limitations.
 
-Agents also behave differently from one run to the next, and the judge can prefer one of two runs of the same version. A decision about a release therefore needs several runs of each version.
+## Findings in brief
 
-The [full study](docs/STUDY.md) covers the method, results and limitations.
+Across Codex CLI feature pairs and a controlled agent with one planted fault among unrelated edits, the judge identified clear regressions reliably and subtle faults less often. When it missed a fault, it reported no causal change rather than blaming an unrelated diff. Because agent runs vary from one trial to the next, a release decision requires repeated runs of each version rather than a single pair.
 
-## Try it
+## Quickstart
 
-You need one run from each version, and the source code of both. Traces from Codex, Claude Code and Hermes Agent can be converted with `deep-evaluator adapt`.
+Install the package locally to convert traces or validate run directories:
+
+```bash
+pip install -e .
+deep-evaluator adapt codex path/to/trace.jsonl runs/run_a
+deep-evaluator check runs/run_a runs/run_b
+```
+
+To run the sandboxed judge against two runs and two source trees, build and run the container (Claude Agent SDK or Codex CLI backend):
 
 ```bash
 docker build -t deep-evaluator .
-mkdir -m 777 judgments
-docker run --rm --network host --security-opt seccomp=unconfined \
+mkdir -p judgments
+docker run --rm \
   -e ANTHROPIC_BASE_URL -e ANTHROPIC_API_KEY \
   -v "$PWD/runs:/in:ro" -v "$PWD/judgments:/out" \
   deep-evaluator judge --backend claude \
@@ -35,4 +46,4 @@ docker run --rm --network host --security-opt seccomp=unconfined \
     --out /out/my-pair
 ```
 
-The judge can also run on the Codex CLI. [Input format and options](docs/STUDY.md#run-the-judge-on-your-own-harness).
+Full backend flags, input contracts, and study reproduction commands live in [docs/STUDY.md](docs/STUDY.md#run-the-judge-on-your-own-harness).
