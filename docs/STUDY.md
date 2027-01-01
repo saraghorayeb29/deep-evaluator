@@ -185,7 +185,7 @@ The tests run the `--check` comparison. Full tables, including the per-feature i
 | `studies/same_version_control/` | The same-version control: plan, judgments, analysis and the script that ran it |
 | `studies/` | Three small studies on public data, described below |
 | `figures/` | One figure per study on public data, written by `python -m experiments.analysis.figures --studies` |
-| `tests/` | 237 tests that make no model calls |
+| `tests/` | Offline unit and contract test suite (no model calls) |
 
 Code layout and run commands are in [`experiments/README.md`](../experiments/README.md).
 
@@ -204,12 +204,13 @@ run_a/
 
 The judge sees `task.txt` (written from `task_prompt`), `raw_trace.jsonl` and `artifacts/`. It never sees `run.json` or any score. A run is refused before any model call when a file is missing, `completeness.ok` is not true, `artifacts/` holds a symlink or a `benchmark_result.json`, `run.json` or `changes.diff`, or any text names a study arm. The two runs must have the same `task_id` and `task_prompt`. `deep-evaluator check run_a run_b` applies exactly these checks and prints the reason for a refusal.
 
-Three adapters write a run directory from a harness's own output. Each copies the trace and takes the task, the final message and completeness from it:
+Four adapters write a run directory from a harness's own output. Each copies the trace and takes the task, the final message and completeness from it:
 
 ```bash
-deep-evaluator adapt codex  ~/.codex/sessions/.../rollout-*.jsonl run_a --artifacts path/to/workdir
-deep-evaluator adapt claude ~/.claude/projects/<dir>/<session>.jsonl run_a   # also stream-json, or SDK messages one per line
-deep-evaluator adapt hermes export.jsonl run_a --session-id <id>             # from `hermes sessions export`
+deep-evaluator adapt codex   ~/.codex/sessions/.../rollout-*.jsonl run_a --artifacts path/to/workdir
+deep-evaluator adapt claude  ~/.claude/projects/<dir>/<session>.jsonl run_a   # also stream-json, or SDK messages one per line
+deep-evaluator adapt hermes  export.jsonl run_a --session-id <id>             # from `hermes sessions export`
+deep-evaluator adapt inspect run.eval run_a --sample-id <id> --epoch <n>      # Inspect AI .eval archive or .json log
 ```
 
 The same task text gives the same `task_id`, so two runs of one task pair up. The Hermes adapter keeps the messages and leaves out the session header, which holds the system prompt and the billing endpoint. The frozen comparison prompt says the final message is the last `agent_message` event, which is Codex's name for it. In a Claude or Hermes trace the final message is the last assistant message.
