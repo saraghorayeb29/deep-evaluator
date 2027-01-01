@@ -47,22 +47,23 @@ class ContractError(ValueError):
     """A run directory, or a pair of them, does not meet the input contract."""
 
 
-def check_run(run_dir: str | Path) -> dict:
+def check_run(run_dir: str | Path, *, forbidden_patterns: tuple[str, ...] = ()) -> dict:
     """Load one run directory and build its judge evidence in a scratch folder; raise ContractError on any failure."""
     run_dir = Path(run_dir)
+    extra = tuple((pattern, "custom forbidden pattern") for pattern in forbidden_patterns)
     try:
         record = load_run(run_dir, required_pointers=REQUIRED_POINTERS, include_requirements=False)
         with tempfile.TemporaryDirectory() as scratch:
-            build_full_trace_input(run_dir, Path(scratch) / "evidence")
+            build_full_trace_input(run_dir, Path(scratch) / "evidence", extra_patterns=extra)
     except (RunValidationError, JudgeInputError, OSError) as error:
         raise ContractError(f"{run_dir}: {error}") from error
     return record
 
 
-def check_pair(run_a: str | Path, run_b: str | Path) -> None:
+def check_pair(run_a: str | Path, run_b: str | Path, *, forbidden_patterns: tuple[str, ...] = ()) -> None:
     """Both runs meet the contract and share task_id and task_prompt."""
-    check_run(run_a)
-    check_run(run_b)
+    check_run(run_a, forbidden_patterns=forbidden_patterns)
+    check_run(run_b, forbidden_patterns=forbidden_patterns)
     try:
         load_pair(run_a, run_b, required_pointers=REQUIRED_POINTERS, include_requirements=False)
     except RunValidationError as error:

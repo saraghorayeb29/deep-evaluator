@@ -208,6 +208,12 @@ def test_contract_refuses_a_pair_with_different_tasks(tmp_path):
         check_pair(a, b)
 
 
+def test_check_command_rejects_custom_forbidden_pattern(tmp_path):
+    run = adapt("codex", codex_rollout(tmp_path / "r.jsonl", final="Built with internal-branch-v9."), tmp_path / "run")
+    assert cli.main(["check", str(run)]) == 0
+    assert cli.main(["check", str(run), "--forbidden-pattern", r"internal-branch-v\d+"]) == 3
+
+
 def test_orders_are_two_to_one_and_seeded():
     assert cli.orders(1) == ["ab"]
     assert sorted(cli.orders(3)) == ["ab", "ab", "ba"] and cli.orders(3) == cli.orders(3)

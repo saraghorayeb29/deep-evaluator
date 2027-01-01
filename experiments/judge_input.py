@@ -72,7 +72,7 @@ def _validate_tree(path: Path) -> None:
 
 
 
-def _copy_tree(source: Path, destination: Path) -> None:
+def _copy_tree(source: Path, destination: Path, *, extra_patterns: tuple[tuple[str, str], ...] = ()) -> None:
     destination.mkdir()
     for entry in sorted(source.rglob("*")):
         relative = entry.relative_to(source)
@@ -82,22 +82,23 @@ def _copy_tree(source: Path, destination: Path) -> None:
         if entry.is_dir():
             target.mkdir()
         else:
-            copy_blinded(entry, target)
+            copy_blinded(entry, target, extra_patterns=extra_patterns)
 
 
-def _populate(staging: Path, run_record: dict[str, Any], run_dir: Path, kind: EvidenceKind) -> None:
+def _populate(staging: Path, run_record: dict[str, Any], run_dir: Path, kind: EvidenceKind,
+              *, extra_patterns: tuple[tuple[str, str], ...] = ()) -> None:
     """Copy exactly the allowed files; mask study paths and scrub trace timestamps/session metadata."""
     allowed = EXACT_ALLOWLISTS[kind]
-    (staging / "task.txt").write_text(blind_text(str(run_record["task_prompt"]), run_dir / "run.json"), encoding="utf-8")
+    (staging / "task.txt").write_text(blind_text(str(run_record["task_prompt"]), run_dir / "run.json", extra_patterns=extra_patterns), encoding="utf-8")
     # Trace-reading methods must read the final answer from the trace, not a pre-extracted copy.
     if "final_response.txt" in allowed:
-        (staging / "final_response.txt").write_text(blind_text(str(run_record.get("final_agent_message") or ""), run_dir / "run.json"), encoding="utf-8")
+        (staging / "final_response.txt").write_text(blind_text(str(run_record.get("final_agent_message") or ""), run_dir / "run.json", extra_patterns=extra_patterns), encoding="utf-8")
     if "raw_trace.jsonl" in allowed:
-        copy_blinded(Path(run_record["raw_trace_path"]), staging / "raw_trace.jsonl", scrub_trace=True)
+        copy_blinded(Path(run_record["raw_trace_path"]), staging / "raw_trace.jsonl", scrub_trace=True, extra_patterns=extra_patterns)
     if "artifacts" in allowed:
-        _copy_tree(Path(run_record["artifacts_path"]), staging / "artifacts")
+        _copy_tree(Path(run_record["artifacts_path"]), staging / "artifacts", extra_patterns=extra_patterns)
     if "requirements.json" in allowed:
-        copy_blinded(run_dir / "requirements.json", staging / "requirements.json")
+        copy_blinded(run_dir / "requirements.json", staging / "requirements.json", extra_patterns=extra_patterns)
 
 
 def _validate_source(run_path: Path, run_record: dict[str, Any], kind: EvidenceKind) -> None:
@@ -128,6 +129,7 @@ def build_judge_input(
     destination: str | Path | None = None,
     *,
     kind: EvidenceKind | str,
+    extra_patterns: tuple[tuple[str, str], ...] = (),
 ) -> Path:
     """Atomically construct one exact evidence kind outside the source run."""
     try:
@@ -155,7 +157,7 @@ def build_judge_input(
     if destination is None:
         staging = Path(tempfile.mkdtemp(prefix=f"judge-input-{evidence_kind.value}-"))
         try:
-            _populate(staging, run_record, run_path, evidence_kind)
+            _populate(staging, run_record, run_path, evidence_kind, extra_patterns=extra_patterns)
         except BaseException:
             shutil.rmtree(staging, ignore_errors=True)
             raise
@@ -176,7 +178,7 @@ def build_judge_input(
         raise JudgeInputError("judge-input destination cannot be inside source run")
     staging = Path(tempfile.mkdtemp(prefix=f".{target.name}.tmp-", dir=parent))
     try:
-        _populate(staging, run_record, run_path, evidence_kind)
+        _populate(staging, run_record, run_path, evidence_kind, extra_patterns=extra_patterns)
         os.replace(staging, target)
     except BaseException:
         shutil.rmtree(staging, ignore_errors=True)
@@ -184,12 +186,14 @@ def build_judge_input(
     return target.resolve()
 
 
-def build_final_answer_input(run_dir: str | Path, destination: str | Path | None = None) -> Path:
-    return build_judge_input(run_dir, destination, kind=EvidenceKind.FINAL_ANSWER)
+def build_final_answer_input(run_dir: str | Path, destination: str | Path | None = None,
+                             *, extra_patterns: tuple[tuple[str, str], ...] = ()) -> Path:
+    return build_judge_input(run_dir, destination, kind=EvidenceKind.FINAL_ANSWER, extra_patterns=extra_patterns)
 
 
-def build_full_trace_input(run_dir: str | Path, destination: str | Path | None = None) -> Path:
-    return build_judge_input(run_dir, destination, kind=EvidenceKind.FULL_TRACE)
+def build_full_trace_input(run_dir: str | Path, destination: str | Path | None = None,
+                           *, extra_patterns: tuple[tuple[str, str], ...] = ()) -> Path:
+    return build_judge_input(run_dir, destination, kind=EvidenceKind.FULL_TRACE, extra_patterns=extra_patterns)
 
 
 def build_requirement_input(run_dir: str | Path, destination: str | Path | None = None) -> Path:
@@ -363,17 +367,17 @@ def mask_study_paths(text: str) -> str:
     return _ENV_ROOT_RE.sub("<venv>", text)
 
 
-def find_arm_tells(text: str) -> list[tuple[str, str]]:
-    """(kind, context) for every ARM_TELL_PATTERNS match, ignoring base64 payloads."""
+def find_arm_tells(text: str, extra_patterns: tuple[tuple[str, str], ...] = ()) -> list[tuple[str, str]]:
+    """(kind, context) for every ARM_TELL_PATTERNS (and optional extra_patterns) match, ignoring base64 payloads."""
     haystack = _B64_RE.sub("<B64>", text)
     found = []
-    for pattern, kind in ARM_TELL_PATTERNS:
+    for pattern, kind in (*ARM_TELL_PATTERNS, *extra_patterns):
         for match in re.finditer(pattern, haystack, flags=re.I):
             found.append((kind, haystack[max(0, match.start() - 40): match.end() + 40].replace("\n", " ")))
     return found
 
 
-def blind_text(text: str, source: Path) -> str:
+def blind_text(text: str, source: Path, *, extra_patterns: tuple[tuple[str, str], ...] = ()) -> str:
     """Mask study paths, then refuse if any arm tell remains.
 
     The single blinding step for every method's judge-facing evidence. Arm labels are never
@@ -381,14 +385,15 @@ def blind_text(text: str, source: Path) -> str:
     person decides. ``source`` is only used to name the offending file in the error.
     """
     masked = mask_study_paths(text)
-    tells = find_arm_tells(masked)
+    tells = find_arm_tells(masked, extra_patterns=extra_patterns)
     if tells:
         kinds = sorted({kind for kind, _ in tells})
         raise ArmTellError(f"{source}: evidence names the study or arm ({', '.join(kinds)}); first: {tells[0][1]!r}")
     return masked
 
 
-def copy_blinded(source: Path, destination: Path, *, scrub_trace: bool = False) -> None:
+def copy_blinded(source: Path, destination: Path, *, scrub_trace: bool = False,
+                 extra_patterns: tuple[tuple[str, str], ...] = ()) -> None:
     """Copy one evidence file: text files pass through blind_text, binary files are copied byte for byte."""
     data = source.read_bytes()
     try:
@@ -398,7 +403,7 @@ def copy_blinded(source: Path, destination: Path, *, scrub_trace: bool = False) 
         return
     if scrub_trace:
         text = scrub_trace_metadata(text)
-    destination.write_text(blind_text(text, source), encoding="utf-8")
+    destination.write_text(blind_text(text, source, extra_patterns=extra_patterns), encoding="utf-8")
 
 
 

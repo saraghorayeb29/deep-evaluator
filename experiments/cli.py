@@ -200,6 +200,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--codex-bin", default=judge.DEFAULT_CODEX_BIN)
     check = commands.add_parser("check", help="check run directories against the input contract")
     check.add_argument("runs", nargs="+")
+    check.add_argument("--forbidden-pattern", action="append", default=[],
+                       help="extra case-insensitive regex that must not appear in blinded judge evidence (repeatable)")
     convert = commands.add_parser("adapt", help="write a run directory from a harness's native trace")
     convert.add_argument("harness", choices=HARNESSES)
     convert.add_argument("trace"); convert.add_argument("out")
@@ -210,7 +212,8 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "judge":
             return run_judge(args)
         if args.command == "check":
-            check_pair(*args.runs) if len(args.runs) == 2 else [check_run(run) for run in args.runs]
+            extra = tuple(args.forbidden_pattern)
+            check_pair(*args.runs, forbidden_patterns=extra) if len(args.runs) == 2 else [check_run(run, forbidden_patterns=extra) for run in args.runs]
             print("ok: " + ", ".join(args.runs))
             return 0
         print(adapt(args.harness, args.trace, args.out, task=args.task, task_id=args.task_id,
