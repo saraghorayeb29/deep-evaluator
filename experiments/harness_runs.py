@@ -21,7 +21,10 @@ message and completeness from it:
   ``claude -p --output-format stream-json`` output, or Claude Agent SDK messages saved one per line;
 - ``hermes``: a Hermes Agent session export (``hermes sessions export --session-id ID out.jsonl``),
   one session per line; the trace is its messages, one per line, without the session header
-  (which carries the system prompt and the billing endpoint).
+  (which carries the system prompt and the billing endpoint);
+- ``inspect``: a UK AISI Inspect AI ``.eval`` archive or ``.json`` log; the trace is the selected
+  sample's messages, one per line, with scores, targets, metadata and log headers stripped so no
+  ground truth or release label reaches the judge.
 """
 from __future__ import annotations
 
@@ -29,6 +32,7 @@ import hashlib
 import json
 import shutil
 import tempfile
+import zipfile
 from pathlib import Path
 
 from experiments.judge_input import JudgeInputError, build_full_trace_input
@@ -36,7 +40,7 @@ from experiments.validate_run import RunValidationError, load_pair, load_run
 
 #: The run.json pointers the judge needs; ``changes.diff`` is optional for harness runs.
 REQUIRED_POINTERS = frozenset({"raw_trace_path", "artifacts_path"})
-HARNESSES = ("codex", "claude", "hermes")
+HARNESSES = ("codex", "claude", "hermes", "inspect")
 
 
 class ContractError(ValueError):
@@ -157,8 +161,73 @@ def from_hermes(trace: Path, session_id: str | None = None) -> tuple[str, str, l
     return task, _text(finals[-1]["content"]) if finals else "", reasons, messages
 
 
+def _load_inspect_samples(trace: Path) -> list[dict]:
+    """Read sample dicts from an Inspect AI ``.eval`` zip archive or ``.json`` log."""
+    if zipfile.is_zipfile(trace):
+        samples = []
+        with zipfile.ZipFile(trace) as archive:
+            names = sorted(n for n in archive.namelist() if n.startswith("samples/") and n.endswith(".json"))
+            for name in names:
+                try:
+                    data = json.loads(archive.read(name).decode("utf-8", errors="replace"))
+                except json.JSONDecodeError as error:
+                    raise ContractError(f"{trace}:{name}: invalid JSON: {error}") from error
+                if isinstance(data, dict):
+                    samples.append(data)
+        return samples
+    try:
+        data = json.loads(trace.read_text(errors="replace"))
+    except json.JSONDecodeError as error:
+        raise ContractError(f"{trace}: invalid JSON: {error}") from error
+    if isinstance(data, dict) and isinstance(data.get("samples"), list):
+        return [s for s in data["samples"] if isinstance(s, dict)]
+    if isinstance(data, dict) and isinstance(data.get("messages"), list):
+        return [data]
+    raise ContractError(f"{trace}: expected an Inspect AI .eval archive or JSON log with samples")
+
+
+def from_inspect(trace: Path, sample_id: str | None = None,
+                 epoch: int | None = None) -> tuple[str, str, list[str], list[dict]]:
+    """Task, final message, incompleteness reasons and messages of one Inspect AI sample.
+
+    Only the sample's conversation messages are emitted; scores, targets, metadata and
+    eval headers are excluded so no score or release identifier can leak to the judge.
+    """
+    samples = _load_inspect_samples(trace)
+    if sample_id is not None:
+        samples = [s for s in samples if str(s.get("id")) == str(sample_id)]
+    if epoch is not None:
+        samples = [s for s in samples if s.get("epoch") == epoch]
+    if len(samples) != 1:
+        hint = "pass --sample-id" if sample_id is None else "pass --sample-id and --epoch"
+        raise ContractError(f"{trace}: expected one Inspect sample, found {len(samples)}; {hint}")
+    sample = samples[0]
+    messages = [m for m in (sample.get("messages") or []) if isinstance(m, dict)]
+    raw_input = sample.get("input")
+    if isinstance(raw_input, str):
+        task = raw_input
+    elif isinstance(raw_input, list):
+        task = "\n".join(_text(m.get("content")) for m in raw_input if isinstance(m, dict) and _text(m.get("content")).strip())
+    else:
+        task = ""
+    if not task.strip():
+        task = next((_text(m.get("content")) for m in messages if m.get("role") == "user" and _text(m.get("content")).strip()), "")
+    output = sample.get("output")
+    raw_completion = output.get("completion") if isinstance(output, dict) else None
+    completion = raw_completion if isinstance(raw_completion, str) else ""
+    finals = [m for m in messages if m.get("role") == "assistant" and _text(m.get("content")).strip()]
+    final = completion if completion.strip() else (_text(finals[-1]["content"]) if finals else "")
+    reasons = []
+    if sample.get("error"):
+        reasons.append("the Inspect sample recorded an execution error")
+    elif not final.strip() or (messages and messages[-1].get("role") != "assistant"):
+        reasons.append("the sample does not end with a final assistant message: it may be truncated")
+    return task, final, reasons, messages
+
+
 def adapt(harness: str, trace: str | Path, out: str | Path, *, task: str | None = None, task_id: str | None = None,
-          artifacts: str | Path | None = None, session_id: str | None = None) -> Path:
+          artifacts: str | Path | None = None, session_id: str | None = None,
+          sample_id: str | None = None, epoch: int | None = None) -> Path:
     """Write a run directory at ``out`` from one native trace, then check it against the contract."""
     trace, out = Path(trace), Path(out)
     if harness not in HARNESSES:
@@ -169,6 +238,9 @@ def adapt(harness: str, trace: str | Path, out: str | Path, *, task: str | None 
         raise ContractError(f"output run directory already exists: {out}")
     if harness == "hermes":
         derived_task, final, reasons, messages = from_hermes(trace, session_id)
+        raw = "".join(json.dumps(message) + "\n" for message in messages)
+    elif harness == "inspect":
+        derived_task, final, reasons, messages = from_inspect(trace, sample_id, epoch)
         raw = "".join(json.dumps(message) + "\n" for message in messages)
     else:
         derived_task, final, reasons = (from_codex if harness == "codex" else from_claude)(trace)

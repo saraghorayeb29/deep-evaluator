@@ -4,10 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deep-evaluator-experiments"
-version = "0.0.0"
-description = "Deep Evaluator paper experiment code (packaged so the test suite runs from a clean clone)."
+version = "0.1.0"
+description = "Trace-level pairwise evaluation and code-change attribution for coding agent harnesses."
+readme = "README.md"
+license = {text = "MIT"}
 requires-python = ">=3.11"
 dependencies = ["numpy", "tqdm", "matplotlib"]
+
+[project.urls]
+Repository = "https://github.com/saraghorayeb29/deep-evaluator"
+Issues = "https://github.com/saraghorayeb29/deep-evaluator/issues"
 
 [project.optional-dependencies]
 claude = ["claude-agent-sdk"]

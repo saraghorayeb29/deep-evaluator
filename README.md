@@ -14,7 +14,7 @@ When the judge records a directional difference, the same session receives read 
 
 ## Repository layout
 
-- `experiments/` contains the CLI (`cli.py`), trace adapters (`harness_runs.py` for Codex, Claude Code, and Hermes Agent), and the two-stage evaluator (`evaluator/`).
+- `experiments/` contains the CLI (`cli.py`), trace adapters (`harness_runs.py` for Codex, Claude Code, Hermes Agent, and Inspect AI `.eval`/`.json` logs), and the two-stage evaluator (`evaluator/`).
 - `studies/` holds the study runners, distraction controls, and figure scripts.
 - `tests/` contains the unit and contract test suite.
 - `docs/STUDY.md` documents the experimental setup, quantitative results, and limitations.
@@ -25,11 +25,11 @@ Across Codex CLI feature pairs and a controlled agent with one planted fault amo
 
 ## Quickstart
 
-Install the package locally to convert traces or validate run directories:
+Install the package locally to convert traces (Codex, Claude Code, Hermes Agent, or Inspect AI `.eval`/`.json` logs) and validate run directories:
 
 ```bash
 pip install -e .
-deep-evaluator adapt codex path/to/trace.jsonl runs/run_a
+deep-evaluator adapt inspect path/to/run.eval runs/run_a --sample-id 1
 deep-evaluator check runs/run_a runs/run_b
 ```
 

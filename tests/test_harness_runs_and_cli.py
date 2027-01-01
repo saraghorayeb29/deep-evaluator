@@ -3,6 +3,7 @@ import json
 import os
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -116,6 +117,73 @@ def test_hermes_adapter_needs_a_session_id_when_the_export_holds_several(tmp_pat
     with pytest.raises(ContractError, match="found 2; pass --session-id"):
         adapt("hermes", export, tmp_path / "run")
     assert adapt("hermes", export, tmp_path / "run", session_id="session-1").is_dir()
+
+
+def _inspect_sample(sample_id: str = "1", epoch: int = 1, error: dict | None = None) -> dict:
+    sample = {
+        "id": sample_id,
+        "epoch": epoch,
+        "input": TASK,
+        "target": "SECRET_GROUND_TRUTH",
+        "scores": {"match": {"value": "C", "answer": "4"}},
+        "metadata": {"arm": "release_candidate"},
+        "messages": [
+            {"role": "user", "content": TASK},
+            {"role": "assistant", "content": [{"type": "text", "text": "Checking files."}],
+             "tool_calls": [{"id": "c1", "function": "bash", "arguments": {"cmd": "echo 4 > answer.txt"}}]},
+            {"role": "tool", "tool_call_id": "c1", "content": ""},
+            {"role": "assistant", "content": "The answer is 4."},
+        ],
+        "output": {"completion": "The answer is 4."},
+    }
+    if error is not None:
+        sample["error"] = error
+    return sample
+
+
+def inspect_eval_archive(path: Path, samples: list[dict]) -> Path:
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("header.json", json.dumps({"eval": {"model": "secret-release-name"}}))
+        for sample in samples:
+            archive.writestr(f"samples/{sample['id']}_epoch_{sample['epoch']}.json", json.dumps(sample))
+    return path
+
+
+def test_inspect_adapter_reads_eval_archive_and_strips_scores_and_headers(tmp_path):
+    log = inspect_eval_archive(tmp_path / "run.eval", [_inspect_sample("1", 1)])
+    run = adapt("inspect", log, tmp_path / "run")
+    raw = (run / "raw_trace.jsonl").read_text()
+    assert len(raw.splitlines()) == 4
+    for leaked in ("SECRET_GROUND_TRUTH", "secret-release-name", "release_candidate", "scores"):
+        assert leaked not in raw
+    record = json.loads((run / "run.json").read_text())
+    assert record["task_prompt"] == TASK
+    assert record["final_agent_message"] == "The answer is 4."
+    assert record["completeness"] == {"ok": True, "reasons": []}
+
+
+def test_inspect_adapter_reads_json_log_and_selects_by_sample_id_and_epoch(tmp_path):
+    log = tmp_path / "log.json"
+    log.write_text(json.dumps({
+        "eval": {"model": "secret-release-name"},
+        "samples": [_inspect_sample("1", 1), _inspect_sample("1", 2), _inspect_sample("2", 1)],
+    }))
+    with pytest.raises(ContractError, match="found 3; pass --sample-id"):
+        adapt("inspect", log, tmp_path / "run_all")
+    with pytest.raises(ContractError, match="found 2; pass --sample-id and --epoch"):
+        adapt("inspect", log, tmp_path / "run_id", sample_id="1")
+    out = adapt("inspect", log, tmp_path / "run_ok", sample_id="1", epoch=2)
+    assert json.loads((out / "run.json").read_text())["final_agent_message"] == "The answer is 4."
+
+
+def test_inspect_adapter_rejects_errored_sample_and_works_via_cli(tmp_path):
+    bad = inspect_eval_archive(tmp_path / "bad.eval", [_inspect_sample("1", 1, error={"message": "timeout"})])
+    with pytest.raises(ContractError, match="execution error"):
+        adapt("inspect", bad, tmp_path / "run_bad")
+    good = inspect_eval_archive(tmp_path / "good.eval", [_inspect_sample("7", 1)])
+    out_dir = tmp_path / "cli_run"
+    assert cli.main(["adapt", "inspect", str(good), str(out_dir), "--sample-id", "7", "--epoch", "1"]) == 0
+    assert cli.main(["check", str(out_dir)]) == 0
 
 
 def test_the_same_task_gives_the_same_task_id_across_harnesses(tmp_path):

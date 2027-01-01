@@ -4,7 +4,7 @@
         (--worktree-a DIR --worktree-b DIR | --source-a DIR --source-b DIR | --repo DIR --rev-a REV --rev-b REV) \\
         --out DIR [--repeats 3] [--model NAME]
     deep-evaluator check RUN_DIR [RUN_DIR]
-    deep-evaluator adapt codex|claude|hermes TRACE OUT_DIR [--task TEXT] [--task-id ID] [--artifacts DIR] [--session-id ID]
+    deep-evaluator adapt codex|claude|hermes|inspect TRACE OUT_DIR [--task TEXT] [--task-id ID] [--artifacts DIR] [--session-id ID] [--sample-id ID] [--epoch N]
 
 ``judge`` runs ``--repeats`` fresh judgments (3 in the method, presentation orders 2:1, seeded as
 in ``build_schedule``), each in ``<out>/slot<k>/`` with the layout of a study slot, and writes
@@ -203,7 +203,8 @@ def main(argv: list[str] | None = None) -> int:
     convert = commands.add_parser("adapt", help="write a run directory from a harness's native trace")
     convert.add_argument("harness", choices=HARNESSES)
     convert.add_argument("trace"); convert.add_argument("out")
-    convert.add_argument("--task"); convert.add_argument("--task-id"); convert.add_argument("--artifacts"); convert.add_argument("--session-id")
+    convert.add_argument("--task"); convert.add_argument("--task-id"); convert.add_argument("--artifacts")
+    convert.add_argument("--session-id"); convert.add_argument("--sample-id"); convert.add_argument("--epoch", type=int)
     args = parser.parse_args(argv)
     try:
         if args.command == "judge":
@@ -213,7 +214,8 @@ def main(argv: list[str] | None = None) -> int:
             print("ok: " + ", ".join(args.runs))
             return 0
         print(adapt(args.harness, args.trace, args.out, task=args.task, task_id=args.task_id,
-                    artifacts=args.artifacts, session_id=args.session_id))
+                    artifacts=args.artifacts, session_id=args.session_id,
+                    sample_id=args.sample_id, epoch=args.epoch))
         return 0
     except ContractError as error:
         print(f"contract: {error}", file=sys.stderr)
